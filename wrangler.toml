@@ -1,7 +1,13 @@
-# Cloudflare Pages project for the dowsy marketing site (dowsy.starstucklab.com).
-# Like the sibling spokes, the Pages project is Git-connected: pushing main to
-# github.com/m-anish/dowsy deploys. No build command; output directory is site/.
-# The cloud API (cloud/) gets its own Worker config and its own hostname.
+# Cloudflare Worker "dowsy" — serves dowsy.starstucklab.com.
+# Git-connected (Workers Builds): pushing main to github.com/m-anish/dowsy runs
+# `npx wrangler deploy` with this file. No build step; site/ is served as-is,
+# including its _headers and _redirects.
+#
+# Today this is static assets only. The cloud API (docs/architecture.md §7)
+# can join later as a `main` script here, with /api/* routed to it and
+# everything else falling through to site/.
 name = "dowsy"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "site"
+
+[assets]
+directory = "./site"
