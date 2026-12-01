@@ -1,0 +1,33 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Build artifacts
+*.elf
+*.o
+
+# Node / Workers
+node_modules/
+dist/
+.wrangler/
+
+# Secrets — WiFi credentials and device tokens never enter git
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+firmware/include/secrets.h
+
+# EDA backups
+hardware/**/*-backups/
+hardware/**/*.bak
+
+# AI / editor tool local state
+.claude/
+.vscode/
+.cursor/

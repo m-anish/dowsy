@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dowsy — it finds the water, then goes back to sleep</title>
+  <meta name="description" content="A small, sleepy water tank level sensor for rooftop tanks and sumps. It wakes a few times a day, listens for the echo off the water, reports over WiFi, and dozes off again. A starstucklab project." />
+  <meta property="og:title" content="dowsy" />
+  <meta property="og:description" content="It finds the water four times a day, then goes back to sleep. A water tank level sensor for rooftop tanks and sumps: an echo off the surface, one line over the house WiFi, and a long nap, on sunlight or a single cell." />
+  <meta property="og:image" content="https://dowsy.starstucklab.com/assets/og.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dowsy.starstucklab.com" />
+  <meta name="theme-color" content="#0a0e12" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;1,300&family=Figtree:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/kit/tokens.css" />
+  <link rel="stylesheet" href="assets/kit/base.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-inner sl-wrap">
+    <a href="#" class="brand">
+      <img class="brand-mark" src="assets/mark.svg" alt="" width="22" height="22" />
+      dowsy
+    </a>
+    <span class="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="status-text">Node 000 · Dozing</span>
+    </span>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="sl-wrap hero-grid">
+    <div class="hero-text">
+      <span class="sl-kicker">Water tank level, for rooftops and sumps</span>
+      <h1>It finds the water four times a day, then goes back to sleep.</h1>
+      <p class="lede">
+        dowsy is a small node that sits on the lid of a water tank. It wakes,
+        listens for the echo off the water, tells the house WiFi how far down
+        the surface was, and dozes off again. What <strong>full</strong> means,
+        and how many litres that is, is kept somewhere else. It has enough to
+        think about.
+      </p>
+    </div>
+
+    <figure class="tank-fig">
+      <!-- A section through a rooftop tank. Scale: 1 unit = 6 mm, measured from
+           the probe face (y = 92). The overflow sits at y = 130, the floor at
+           y = 420, so the drawing holds a tank about 1.9 m deep. -->
+      <svg class="tank asleep" id="tank" viewBox="0 0 360 450" role="img"
+           aria-label="A section through a water tank. A small node on the lid sends an ultrasonic ping down to the water surface and back, then goes to sleep.">
+        <defs>
+          <clipPath id="inside">
+            <path d="M64 112 Q66 78 112 76 L248 76 Q294 78 296 112 L296 410 Q296 420 286 420 L74 420 Q64 420 64 410 Z"/>
+          </clipPath>
+        </defs>
+
+        <!-- roof -->
+        <line class="roof" x1="10" y1="428" x2="350" y2="428"/>
+        <g class="roof-hatch">
+          <line x1="20" y1="428" x2="12" y2="440"/><line x1="44" y1="428" x2="36" y2="440"/>
+          <line x1="68" y1="428" x2="60" y2="440"/><line x1="92" y1="428" x2="84" y2="440"/>
+          <line x1="116" y1="428" x2="108" y2="440"/><line x1="140" y1="428" x2="132" y2="440"/>
+          <line x1="164" y1="428" x2="156" y2="440"/><line x1="188" y1="428" x2="180" y2="440"/>
+          <line x1="212" y1="428" x2="204" y2="440"/><line x1="236" y1="428" x2="228" y2="440"/>
+          <line x1="260" y1="428" x2="252" y2="440"/><line x1="284" y1="428" x2="276" y2="440"/>
+          <line x1="308" y1="428" x2="300" y2="440"/><line x1="332" y1="428" x2="324" y2="440"/>
+        </g>
+
+        <!-- water, clipped to the inside of the tank -->
+        <g clip-path="url(#inside)">
+          <g id="water" class="water" style="transform: translateY(194px)">
+            <rect x="50" y="0" width="260" height="460"/>
+            <path class="surface" d="M50 0 H310"/>
+          </g>
+        </g>
+
+        <!-- tank wall, with the moulded ribs -->
+        <path class="wall" d="M60 112 Q62 72 112 70 L248 70 Q298 72 300 112 L300 410 Q300 426 284 426 L76 426 Q60 426 60 410 Z"/>
+        <g class="ribs">
+          <line x1="56" y1="180" x2="64" y2="180"/><line x1="296" y1="180" x2="304" y2="180"/>
+          <line x1="56" y1="250" x2="64" y2="250"/><line x1="296" y1="250" x2="304" y2="250"/>
+          <line x1="56" y1="320" x2="64" y2="320"/><line x1="296" y1="320" x2="304" y2="320"/>
+        </g>
+
+        <!-- manhole lid -->
+        <rect class="lid" x="132" y="61" width="66" height="9" rx="2"/>
+
+        <!-- overflow pipe: the highest the water is allowed to be -->
+        <path class="pipe" d="M300 126 H334 V146"/>
+        <line class="overflow-mark" x1="64" y1="130" x2="296" y2="130"/>
+        <text class="note" x="292" y="124" text-anchor="end">overflow</text>
+
+        <!-- inlet -->
+        <path class="pipe" d="M18 96 H62"/>
+
+        <!-- the node, and its probe through the lid -->
+        <rect class="node" x="214" y="38" width="50" height="30" rx="4"/>
+        <circle class="led" id="led" cx="226" cy="53" r="3.2"/>
+        <rect class="probe" x="243" y="66" width="14" height="26" rx="2"/>
+
+        <!-- the beam: a dashed plumb line from probe to surface, with its reading -->
+        <line class="beam" id="beam" x1="250" y1="92" x2="250" y2="262"/>
+        <text class="reading" id="reading" x="242" y="180" text-anchor="end"></text>
+
+        <!-- the ping and its echo -->
+        <path class="ping" id="ping" d="M238 0 Q250 7 262 0"/>
+        <path class="ping echo" id="echo" d="M238 0 Q250 -7 262 0"/>
+
+        <!-- asleep -->
+        <g class="zs" aria-hidden="true">
+          <text x="270" y="34">z</text>
+          <text x="280" y="22">z</text>
+          <text x="292" y="12">z</text>
+        </g>
+      </svg>
+
+      <figcaption>
+        <table class="log" aria-label="The last few readings">
+          <thead><tr><th scope="col">woke at</th><th scope="col">to water</th><th scope="col">full</th><th scope="col"><span class="visually-hidden">note</span></th></tr></thead>
+          <tbody id="log">
+            <tr><td>06:00</td><td>1,248 mm</td><td>41%</td><td></td></tr>
+            <tr><td>12:00</td><td>1,416 mm</td><td>32%</td><td></td></tr>
+            <tr><td>18:00</td><td>432 mm</td><td>88%</td><td>pump ran</td></tr>
+            <tr><td>00:00</td><td>612 mm</td><td>78%</td><td></td></tr>
+          </tbody>
+        </table>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ ONE PASS PER WAKE ============ -->
+<section class="band alt">
+  <div class="sl-wrap">
+    <h2>One pass per wake.</h2>
+    <ol class="pass">
+      <li>
+        <h3>Wake</h3>
+        <p>A timer goes off. The sensor rail comes up. Until now, nothing on the board that could be switched off was switched on.</p>
+      </li>
+      <li>
+        <h3>Listen</h3>
+        <p>A sealed ultrasonic probe pings the water seven times and keeps the median. The air temperature corrects the speed of sound, so noon and midnight agree on where the water is.</p>
+      </li>
+      <li>
+        <h3>Report</h3>
+        <p>It joins the house WiFi, posts the raw distance and the battery voltage, and takes its next bedtime from the reply.</p>
+      </li>
+      <li>
+        <h3>Sleep</h3>
+        <p>Back to almost nothing. Litres, percentages and the word <em>low</em> are worked out in the cloud, so a tank is recalibrated from a dashboard, never by reflashing.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ FACTS ============ -->
+<section class="band">
+  <div class="sl-wrap">
+    <dl class="facts">
+      <div><dt>about 2 m</dt><dd>The tank depth the new board is being drawn for</dd></div>
+      <div><dt>4 a day</dt><dd>Reports by default, set anywhere from every 15 minutes to once a day</dd></div>
+      <div><dt>WiFi</dt><dd>The house network. No hub, no gateway, no second box</dd></div>
+      <div><dt>sun or cell</dt><dd>A small panel on the lid, or one long-lived primary cell</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ POWER ============ -->
+<section class="band alt">
+  <div class="sl-wrap">
+    <h2>Two ways to keep it fed.</h2>
+    <div class="feed">
+      <div>
+        <h3>A panel on the lid</h3>
+        <p>A palm-sized solar panel keeps a rechargeable cell topped up. The node needs so little that the panel is sized by what fits, not by what it eats. Report as often as you like. For rooftop tanks, which already get more sun than they want.</p>
+      </div>
+      <div>
+        <h3>One cell, and patience</h3>
+        <p>No panel. A single lithium thionyl chloride cell, the kind that sits in utility meters for years, and fewer reports in exchange: a few a day, or one. For sumps, shaded tanks, and places a panel would be borrowed permanently.</p>
+      </div>
+    </div>
+    <p class="aside">How many years, exactly, is a question the bench has not been asked yet.</p>
+  </div>
+</section>
+
+<!-- ============ WHAT IT PUTS UP WITH ============ -->
+<section class="band">
+  <div class="sl-wrap narrow">
+    <h2>A rooftop is not a laboratory.</h2>
+    <ul class="holds">
+      <li><b>A sweating lid</b>Tanks condense. A drop on the probe gives a short, false echo. Seven pings outvote it, and a wide spread is reported, so the dashboard knows the probe is wet.</li>
+      <li><b>A hot afternoon</b>Sound is faster in warm air. Left alone, that error is a few centimetres over a full tank. The reading is corrected for it.</li>
+      <li><b>No WiFi</b>It tries again later, then less often, up to a day apart. It does not sulk. It also does not yet remember what it missed.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ STATUS ============ -->
+<section class="band alt">
+  <div class="sl-wrap narrow">
+    <span class="sl-kicker">Where this stands</span>
+    <h2>Node 000.</h2>
+    <p class="lede">
+      Nothing is built yet. There is a design study, firmware that compiles,
+      and a first board that was drawn and is now being redrawn: fewer parts,
+      deeper tanks, and the choice of sunlight or a single cell. The cloud
+      half is still an empty folder. For now the water is checked the old way,
+      by someone climbing a ladder.
+    </p>
+    <p style="margin-top:1.1rem"><a class="sl-link" href="https://github.com/m-anish/dowsy">The build, in full ↗</a></p>
+  </div>
+</section>
+
+<!-- ============ FAMILY (canonical kit partial) ============ -->
+<section class="band">
+  <div class="sl-wrap">
+    <div class="sl-family">
+      <span class="sl-kicker">Family</span>
+      <h2>Part of <a class="sl-link" href="https://starstucklab.com">starstucklab</a>.</h2>
+      <p>A small ecosystem of personal engineering instruments, each built to solve one specific problem and then, ideally, stop demanding attention.</p>
+      <p>Where science met poetry, had a brief fling with engineering, and now raises mildly disillusioned but talented offspring.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER (canonical kit partial) ============ -->
+<footer class="sl-footer">
+  <div class="sl-wrap">
+    <div class="sl-footer-cols">
+      <div>
+        <h4>The build</h4>
+        <p>Schematics, firmware, BOM, wiring:<br><a href="https://github.com/m-anish/dowsy">github&nbsp;↗</a></p>
+      </div>
+      <div>
+        <h4>The family</h4>
+        <p><a href="https://starstucklab.com">starstucklab&nbsp;↗</a><br>Other small machines.</p>
+      </div>
+    </div>
+    <div class="sl-support">
+      <span class="sl-support-note">Keep the lab caffeinated:</span>
+      <a href="https://buymeachai.ezee.li/anishmg" target="_blank" rel="noopener">☕ Buy me a chai</a>
+      <a href="https://ko-fi.com/P5P7BMO10" target="_blank" rel="noopener">♥ Ko-fi</a>
+    </div>
+    <div class="sl-signoff">
+      <span>A starstucklab project</span>
+      <span>Building small machines for an indifferent universe.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------------------------
+   The hero is the product's whole day, compressed: every six seconds is six
+   hours. The household draws water while the node sleeps; the node wakes,
+   pings, writes one line, and sleeps again. Scale matches the drawing:
+   1 unit = 6 mm from the probe face.
+   --------------------------------------------------------------------------- */
+(function () {
+  var svg = document.getElementById('tank');
+  var water = document.getElementById('water');
+  var led = document.getElementById('led');
+  var beam = document.getElementById('beam');
+  var reading = document.getElementById('reading');
+  var ping = document.getElementById('ping');
+  var echo = document.getElementById('echo');
+  var log = document.getElementById('log');
+  if (!svg || !water || !log) return;
+
+  var FACE = 92, FULL = 130, FLOOR = 420, MM = 6;
+  var level = 194;          // y of the water surface
+  var hour = 0;             // the last row in the static log is 00:00
+
+  function fmt(n) { return n.toLocaleString('en-IN'); }
+  function pct(y) { return Math.round((FLOOR - y) / (FLOOR - FULL) * 100); }
+  function hh(h) { return (h < 10 ? '0' : '') + h + ':00'; }
+
+  function show(y) {
+    water.style.transform = 'translateY(' + y + 'px)';
+    beam.setAttribute('y2', y);
+    reading.setAttribute('y', (FACE + y) / 2 + 4);
+    reading.textContent = fmt((y - FACE) * MM) + ' mm';
+  }
+  show(level);
+  beam.classList.add('on');
+  reading.classList.add('on');
+
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var motion = !!ping.animate;
+
+  function row(time, mm, full, note) {
+    var tr = document.createElement('tr');
+    tr.className = 'fresh';
+    [time, mm, full, note].forEach(function (v) {
+      var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+    });
+    log.appendChild(tr);
+    while (log.children.length > 4) log.removeChild(log.firstElementChild);
+  }
+
+  function cycle() {
+    hour = (hour + 6) % 24;
+    var note = '';
+
+    /* Six hours of a household, while it sleeps. Nights are quiet. */
+    var draw = hour === 6 ? 6 + Math.random() * 8 : 24 + Math.random() * 30;
+    var next = level + draw;
+    if (next > 360) { next = FULL + 14 + Math.random() * 16; note = 'pump ran'; }
+    level = Math.round(Math.min(next, 400));
+
+    svg.classList.add('asleep');
+    water.style.transition = 'transform 1.6s ease-in-out';
+    water.style.transform = 'translateY(' + level + 'px)';
+    beam.classList.remove('on');
+    reading.classList.remove('on');
+
+    setTimeout(function () {                 // wake
+      svg.classList.remove('asleep');
+      led.classList.add('on');
+    }, 2200);
+
+    setTimeout(function () {                 // ping down, echo up
+      var dist = level - FACE;
+      var t = 380 + dist * 1.6;
+      if (motion) {
+        ping.animate([
+          { transform: 'translateY(' + FACE + 'px)', opacity: 1 },
+          { transform: 'translateY(' + level + 'px)', opacity: 0.9 }
+        ], { duration: t, easing: 'linear' });
+        echo.animate([
+          { transform: 'translateY(' + level + 'px)', opacity: 0.7 },
+          { transform: 'translateY(' + FACE + 'px)', opacity: 0 }
+        ], { duration: t, delay: t, easing: 'linear' });
+      }
+      setTimeout(function () {
+        show(level);
+        beam.classList.add('on');
+        reading.classList.add('on');
+        row(hh(hour), fmt((level - FACE) * MM) + ' mm', pct(level) + '%', note);
+      }, t * 2);
+    }, 2600);
+
+    setTimeout(function () {                 // and back to sleep
+      led.classList.remove('on');
+      svg.classList.add('asleep');
+    }, 5200);
+  }
+
+  setTimeout(function loop() { cycle(); setTimeout(loop, 6400); }, 1800);
+})();
+</script>
+
+</body>
+</html>

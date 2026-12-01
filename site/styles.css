@@ -1,0 +1,270 @@
+/* ==========================================================================
+   dowsy — spoke stylesheet
+   Loads after kit/tokens.css + kit/base.css, so token overrides and bespoke
+   rules win. The kit owns .sl-wrap, .sl-kicker, .sl-link, .sl-family,
+   .sl-footer; everything below is dowsy's own layer.
+
+   A rooftop at night, and the water in the tank. Dark only, one cool accent
+   for water, one warm one for the status LED. Every colour is defined once,
+   on :root.
+   ========================================================================== */
+
+:root {
+  --sl-bg:        #0a0e12;   /* a roof, after dark */
+  --sl-surface:   #10161b;
+  --sl-border:    #1d272e;
+  --sl-text:      #e4e8e6;
+  --sl-text-dim:  #8d999b;
+  --sl-text-mute: #5b676b;
+  --sl-accent:    #5cc3c9;   /* tank water, lit from above */
+  --sl-accent-2:  #e3a857;   /* the LED, awake */
+
+  --sl-font-display: 'Spectral', Georgia, 'Times New Roman', serif;
+  --sl-font-body:    'Figtree', system-ui, -apple-system, sans-serif;
+  --sl-font-mono:    'DM Mono', ui-monospace, Menlo, monospace;
+
+  --sl-maxw: 1100px;
+
+  /* The drawing. */
+  --ink:       #3a4a53;      /* tank wall, pipes, roof */
+  --ink-faint: #1f2a31;
+  --water:     rgba(92, 195, 201, 0.17);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--sl-bg);
+  color: var(--sl-text);
+  font-family: var(--sl-font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+  font-family: var(--sl-font-display);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  margin: 0 0 0.55em;
+}
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); max-width: 15ch; }
+h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); }
+h3 {
+  font-family: var(--sl-font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.28rem;
+  margin: 0 0 0.35rem;
+  color: var(--sl-text);
+}
+p { margin: 0; }
+em { font-style: italic; }
+
+a:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── Top bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--sl-bg) 88%, transparent);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  border-bottom: 1px solid var(--sl-border);
+}
+.topbar-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding-block: 0.7rem;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--sl-font-display); font-size: 1.25rem; font-weight: 400;
+  color: var(--sl-text); text-decoration: none;
+}
+.brand-mark { display: block; border-radius: 5px; }
+.status {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--sl-font-mono); font-size: 0.78rem;
+  color: var(--sl-text-mute);
+}
+.status .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sl-accent-2);
+  animation: doze 6.4s ease-in-out infinite;
+}
+@keyframes doze { 0%, 70%, 100% { opacity: 0.25; } 80%, 90% { opacity: 1; } }
+@media (max-width: 560px) { .status-text { display: none; } }
+
+/* ── Sections ── */
+.hero { padding: clamp(2.2rem, 6vw, 4.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
+.band { padding: clamp(2.6rem, 6vw, 4.5rem) 0; border-top: 1px solid var(--sl-border); }
+.band.alt { background: var(--sl-surface); }
+.narrow { max-width: 760px; }
+.lede { font-size: clamp(1.02rem, 1.4vw, 1.15rem); max-width: 52ch; color: var(--sl-text-dim); }
+.lede strong { color: var(--sl-text); font-weight: 500; }
+
+/* ── Hero: words left, the tank right ── */
+.hero-grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+@media (min-width: 880px) {
+  .hero-grid { grid-template-columns: 1fr minmax(320px, 420px); }
+}
+.hero-text h1 { margin-top: 0.2rem; }
+
+.tank-fig { margin: 0; }
+.tank { display: block; width: 100%; max-width: 420px; height: auto; margin-inline: auto; overflow: visible; }
+
+.tank .roof { stroke: var(--ink); stroke-width: 1.5; }
+.tank .roof-hatch line { stroke: var(--ink-faint); stroke-width: 1; }
+.tank .wall { fill: none; stroke: var(--ink); stroke-width: 2; }
+.tank .ribs line { stroke: var(--ink); stroke-width: 2; }
+.tank .lid { fill: var(--sl-bg); stroke: var(--ink); stroke-width: 1.5; }
+.tank .pipe { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.tank .overflow-mark { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 5; }
+.tank .note {
+  font-family: var(--sl-font-mono); font-size: 10px; fill: var(--sl-text-mute);
+}
+
+.tank .water rect { fill: var(--water); }
+.tank .water .surface { stroke: var(--sl-accent); stroke-width: 1.5; fill: none; }
+
+.tank .node { fill: var(--sl-surface); stroke: #4a5c66; stroke-width: 1.5; }
+.tank .probe { fill: #26323a; stroke: #4a5c66; stroke-width: 1.2; }
+.tank .led { fill: #3a2c1c; transition: fill 200ms ease, filter 200ms ease; }
+.tank .led.on { fill: var(--sl-accent-2); filter: drop-shadow(0 0 4px var(--sl-accent-2)); }
+
+.tank .beam {
+  stroke: var(--sl-accent); stroke-width: 1; stroke-dasharray: 3 4;
+  opacity: 0; transition: opacity 400ms ease;
+}
+.tank .beam.on { opacity: 0.7; }
+.tank .reading {
+  font-family: var(--sl-font-mono); font-size: 12px; fill: var(--sl-accent);
+  opacity: 0; transition: opacity 400ms ease;
+}
+.tank .reading.on { opacity: 1; }
+
+.tank .ping { fill: none; stroke: var(--sl-accent); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+
+.tank .zs text {
+  font-family: var(--sl-font-display); font-style: italic; font-size: 13px;
+  fill: var(--sl-text-mute); opacity: 0; transition: opacity 600ms ease;
+}
+.tank.asleep .zs text { opacity: 1; animation: z 3s ease-in-out infinite; }
+.tank.asleep .zs text:nth-child(2) { animation-delay: 0.4s; font-size: 15px; }
+.tank.asleep .zs text:nth-child(3) { animation-delay: 0.8s; font-size: 17px; }
+@keyframes z {
+  0%   { opacity: 0;   transform: translateY(4px); }
+  40%  { opacity: 0.9; }
+  100% { opacity: 0;   transform: translateY(-6px); }
+}
+
+/* The log under the drawing: one line per wake. */
+.log {
+  width: 100%; max-width: 420px; margin: 1.1rem auto 0;
+  border-collapse: collapse;
+  font-family: var(--sl-font-mono); font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--sl-text-dim);
+}
+.log th {
+  text-align: left; font-weight: 400; color: var(--sl-text-mute);
+  padding: 0 0 0.4rem; border-bottom: 1px solid var(--sl-border);
+}
+.log td { padding: 0.32rem 0; border-bottom: 1px solid var(--ink-faint); }
+.log td:nth-child(2), .log td:nth-child(3),
+.log th:nth-child(2), .log th:nth-child(3) { text-align: right; padding-right: 0.2rem; }
+.log td:nth-child(4) { text-align: right; color: var(--sl-accent-2); }
+.log tr.fresh td { animation: ink 1.6s ease-out; }
+@keyframes ink { from { color: var(--sl-accent); } }
+
+/* ── One pass per wake: a real sequence, so it is numbered ── */
+.pass {
+  list-style: none; counter-reset: pass;
+  margin: 1.6rem 0 0; padding: 0;
+  display: grid; gap: 1.6rem;
+}
+@media (min-width: 760px) { .pass { grid-template-columns: repeat(4, 1fr); gap: 1.8rem; } }
+.pass li { counter-increment: pass; position: relative; padding-top: 2.2rem; }
+.pass li::before {
+  content: counter(pass);
+  position: absolute; top: 0; left: 0;
+  font-family: var(--sl-font-mono); font-size: 0.8rem; color: var(--sl-accent);
+  width: 1.6rem; height: 1.6rem; line-height: 1.6rem; text-align: center;
+  border: 1px solid var(--sl-border); border-radius: 50%;
+}
+@media (min-width: 760px) {
+  /* the thread from one step to the next */
+  .pass li:not(:last-child)::after {
+    content: ''; position: absolute; top: 0.8rem; left: 2.2rem; right: -1.2rem;
+    border-top: 1px dashed var(--sl-border);
+  }
+}
+.pass p { color: var(--sl-text-dim); font-size: 0.98rem; }
+.pass em { color: var(--sl-text); }
+
+/* ── Facts strip ── */
+.facts {
+  display: grid; gap: 1px; margin: 0;
+  grid-template-columns: repeat(2, 1fr);
+  background: var(--sl-border); border: 1px solid var(--sl-border); border-radius: 10px;
+  overflow: hidden;
+}
+@media (min-width: 760px) { .facts { grid-template-columns: repeat(4, 1fr); } }
+.facts div { background: var(--sl-bg); padding: 1.15rem 1.05rem; }
+.facts dt {
+  font-family: var(--sl-font-display); font-weight: 400; font-style: italic;
+  font-size: clamp(1.3rem, 2.3vw, 1.65rem); color: var(--sl-accent); line-height: 1.2;
+}
+.facts dd { margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--sl-text-dim); line-height: 1.45; }
+
+/* ── Power: two columns, two temperaments ── */
+.feed { display: grid; gap: 1.8rem; margin-top: 1.4rem; }
+@media (min-width: 760px) { .feed { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+.feed > div { border-left: 2px solid var(--sl-border); padding-left: 1.2rem; }
+.feed > div:first-child { border-left-color: var(--sl-accent-2); }
+.feed > div:last-child  { border-left-color: var(--sl-accent); }
+.feed p { color: var(--sl-text-dim); max-width: 46ch; }
+.aside {
+  margin-top: 1.8rem; font-family: var(--sl-font-display); font-style: italic;
+  font-size: 1.1rem; color: var(--sl-text-mute);
+}
+
+/* ── What it puts up with ── */
+.holds { list-style: none; padding: 0; margin: 1.3rem 0 0; display: grid; gap: 1.1rem; }
+@media (min-width: 720px) { .holds { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; } }
+.holds li { color: var(--sl-text-dim); font-size: 0.97rem; }
+.holds b {
+  display: block; font-family: var(--sl-font-display); font-style: italic; font-weight: 400;
+  font-size: 1.15rem; color: var(--sl-text); margin-bottom: 0.25rem;
+}
+
+/* ── Kit overrides ── */
+.sl-family h2 { font-family: var(--sl-font-display); font-weight: 300; }
+.sl-footer { border-top: 1px solid var(--sl-border); }
+@media (max-width: 560px) { .sl-wrap { padding-inline: 18px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .status .dot { animation: none; opacity: 0.6; }
+  .tank.asleep .zs text { animation: none; opacity: 0.6; }
+  .tank .led, .tank .beam, .tank .reading { transition: none; }
+  .log tr.fresh td { animation: none; }
+}
+
+/* On a phone the drawing would otherwise fill a whole screen. */
+@media (max-width: 560px) { .tank { max-width: 290px; } }
