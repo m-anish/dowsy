@@ -1,6 +1,6 @@
 """Draw dowsy_node.kicad_sch from the SKiDL circuit in circuit.py.
 
-circuit.py owns the connectivity; this file owns the drawing. With ~65 parts a
+circuit.py owns the connectivity; this file owns the drawing. With ~90 parts a
 fully wired drawing would be unreadable, so this is a net-label schematic:
 every pin gets a short stub that ends in a net label (or a GND symbol), parts
 are grouped into titled blocks that follow the signal flow, and design notes,
@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 KICAD_SYMBOLS = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 JLC_SYM = os.path.join(HERE, "lib", "jlcpcb", "jlcpcb.kicad_sym")
-SRC_SYM = os.path.join(HERE, "lib", "src", "dowsy_src.kicad_sym")   # project-drawn symbols (E220)
+SRC_SYM = os.path.join(HERE, "lib", "src", "dowsy_src.kicad_sym")   # project-drawn symbols (SX1262, S09)
 os.environ.setdefault("KICAD_SYMBOL_DIR", KICAD_SYMBOLS)
 
 import kicad_sch_api as ksa  # noqa: E402
@@ -39,6 +39,7 @@ ksa.get_symbol_cache().add_library_path(JLC_SYM)
 ksa.get_symbol_cache().add_library_path(SRC_SYM)
 
 G = 2.54     # schematic grid
+CROWDED = {"J3"}  # pins ~2.7 mm apart: their GND symbols go without the "GND" text
 STUB = 2 * G  # pin -> label wire
 
 
@@ -99,12 +100,13 @@ def _lib_id(p):
 class Sheet:
     def __init__(self):
         self.sch = ksa.create_schematic("dowsy_node")
-        self.sch.set_paper_size("A3")
+        self.sch.set_paper_size("A2")
         self.placed = {}      # ref -> (lib_id, (x, y), rot)
         self.n_pwr = 0
         self.n_flg = 0
         self.parts = {p.ref: p for p in default_circuit.parts}
         self.label_angles = {}  # (name, x, y) -> intended angle
+        self.quiet_gnd = []     # GND symbols drawn without their "GND" text
         self.nets = {}
         for p in default_circuit.parts:
             for pin in p.pins:
@@ -154,6 +156,8 @@ class Sheet:
             self.sch.add_wire(end, tip)
             if net == "GND":
                 self.gnd(tip, (dx, dy))
+                if ref in CROWDED:
+                    self.quiet_gnd.append(f"#PWR{self.n_pwr:02d}")
             else:
                 self.label(net, tip, (dx, dy))
 
@@ -215,37 +219,42 @@ class Sheet:
         return x
 
 
-# Blocks: (title, x0, y0, x1, y1, rows of (y offset, refs)). A3 is 420 x 297 mm.
+# Blocks: (title, x0, y0, x1, y1, rows of (y, refs, gap[, x start])). A2 is 594 x 420 mm.
+R3 = [f"R3{n}" for n in range(1, 9)]
+R4 = [f"R4{n}" for n in range(1, 9)]
+R5 = [f"R5{n}" for n in range(1, 9)]
 BLOCKS = [
-    ("SOLAR INPUT & CHARGER  (CN3058E, 81 mA, 0-50 degC window)", 10, 12, 150, 105,
-     [(36, ["J1", "D1", "DZ1", "C1", "U1"], 5), (75, ["R1", "R2", "R3", "RT1", "R4", "LED1", "C2"], 6)]),
-    ("BATTERY & 3V3  (reverse-polarity FET, RT9080, 2.93 V supervisor)", 150, 12, 275, 105,
-     [(36, ["J2", "F1", "Q1", "C3", "C4"], 6), (75, ["U2", "C5", "C6", "U3"], 3)]),
-    ("ESP32-C3-WROOM-02", 275, 12, 410, 152,
-     [(50, ["U4", "C7", "C8"], 6), (105, ["R5", "C9", "SW1", "SW2", "R6"], 3), (135, ["R7", "R8", "LED2", "R9"], 6)]),
-    ("SENSOR SWITCH & 5.1 V BOOST  (soft-start, MT3608, 0R bypass)", 10, 105, 165, 200,
-     [(130, ["Q2", "R10", "R11", "C10", "C11"], 6), (172, ["U5", "L1", "D2", "R12", "R13", "C12", "C13", "JP1"], 5)]),
-    ("ULTRASONIC PROBES  (AJ-SR04M / JSN-SR04T)", 165, 105, 275, 200,
-     [(130, ["J3", "R14", "R16", "R17"], 6), (172, ["J4", "R15", "R18", "R19"], 6)]),
-    ("SENSING  (all on VSW)", 275, 152, 410, 200,
-     [(178, ["J5", "R20", "R22", "R23", "C15"], 6)]),
-    ("PROGRAMMING", 10, 200, 50, 262,
-     [(220, ["J8"], 6)]),
-    ("LoRa RADIO  (E220-900T22D, 865-867 MHz)  &  RELAY OUTPUT", 50, 200, 165, 262,
-     [(217, ["U6", "C16", "C14"], 6), (247, ["J7", "Q3", "D3", "R21"], 6)]),
+    ("SOLAR INPUT & CHARGER  (CN3058E, 81 mA, 0-50 degC window)", 10, 12, 150, 110,
+     [(38, ["J1", "D1", "DZ1", "C1", "U1"], 5), (80, ["R1", "R2", "R3", "RT1", "R4", "LED1", "C2", "R24"], 4)]),
+    ("BATTERY & 3V3  (reverse-polarity FET, RT9080)", 150, 12, 265, 110,
+     [(38, ["J2", "F1", "Q1", "C3", "C4"], 6), (80, ["U2", "C5", "C6"], 6)]),
+    ("LoRa RADIO  (ISC-SX1262-B, IPEX antenna, 865-867 MHz)", 265, 12, 400, 110,
+     [(55, ["U6", "C16", "C14", "R28"], 5)]),
+    ("PROBE 5 V  (SRBI-S09, EN; JP1 or Q2 fallback)", 400, 12, 584, 110,
+     [(38, ["JP1", "Q2", "R10", "R11"], 6), (80, ["U5", "R12", "R13", "C11", "C12"], 5)]),
+    ("MCU  (ATmega4809, UPDI)", 10, 110, 200, 245,
+     [(178, ["U7"], 6), (148, ["C7", "C8", "C9", "C10"], 5, 95), (210, ["SW1", "J9", "R8", "LED2"], 4, 95)]),
+    ("WiFi - COORDINATOR ONLY  (ESP-12F, not fitted on tank and motor nodes)", 200, 110, 420, 245,
+     [(178, ["U8"], 6), (148, ["C17", "C18", "R5", "R6", "R7"], 4, 290), (210, ["R9", "R25", "R26", "R27", "SW2", "J8"], 3, 290)]),
+    ("SENSING & RELAY OUTPUT", 420, 110, 584, 245,
+     [(150, ["J5", "R20", "R22", "R23", "C15", "Q4", "R29"], 4), (210, ["J7", "Q3", "D3", "R21"], 6)]),
+    ("ULTRASONIC PROBES 1-8  (JSN-SR04T; RJ11 6P4C: 1 5V, 2 TRIG, 3 ECHO, 4 GND)", 10, 245, 584, 338,
+     [(292, ["J3", "J4"], 8), (268, R3 + R4, 3, 230), (316, R5, 3, 230)]),
 ]
 
 NOTES = [
     "NOTES",
-    "1. SENSE_EN_N is open-drain: low = sensors on, high-Z = off (R10 holds Q2's gate at VBAT). Never drive it high.",
-    "2. Soft-start: R11/C10 ramp Q2 on over ~1 ms; off takes ~10 ms (R10 x C10), so stop the probes before releasing SENSE_EN_N.",
-    "3. Boost: Vout = 0.6 V x (1 + R12/R13) = 0.6 V x (1 + 75k/10k) = 5.10 V.",
-    "4. Echo dividers 10k/15k: 5.1 V -> 3.06 V. Bypass build: fit JP1 0R, leave off U5, L1, D2; R16/R18 -> 1k, leave off R17/R19.",
-    "5. Charger: I = 1011 x 1.205 V / R1 = 81 mA. RT1 sits beside J2 (it senses the cell). FB is a Kelvin trace to the J2 side of VBAT.",
-    "6. Sleep path: only U2, U3 and U1's BAT/FB pins draw from VBAT while SENSE_EN_N is released. U3 watches VBAT (not 3V3) and holds EN below 2.93 V.",
-    "7. Radio: IO2 drives M0+M1. Released (ESP32 asleep) R9 holds them high: mode 3, 5 uA sleep. Low = mode 0. Set channel 15/16 (865/866 MHz).",
-    "8. Relay: IO4 high turns Q3 on and pulls RELAY- low. R21 keeps it off through reset and sleep. VIN is the J1 input after D1.",
-    "9. Drawn by schematic.py from circuit.py (SKiDL); check_netlist.py proves the two agree.",
+    "1. PROBE_EN drives the S09's EN. R13 (fitted) holds it low through reset: EN assumed active-high. Bench-check the S09; if EN is active-low fit R12 instead of R13.",
+    "2. Fallback: if the S09 draws too much while disabled, fit Q2 + R10, remove JP1, and drive PROBE_PWR_N open-drain (low = on). Never drive it high.",
+    "3. Echo dividers 10k/15k: 5.1 V -> 3.06 V, and an empty port reads 0. TRIG through 1k. Probe sequence: S09 on, wait, ports in turn ~60 ms apart, S09 off.",
+    "4. Charger: I = 1011 x 1.205 V / R1 = 81 mA. RT1 sits beside J2 (it senses the cell). CHRG# reaches PF1 through R24 (100k): low = charging.",
+    "5. Sleep path: only U2 and U1's BAT/FB pins draw from VBAT, plus the S09 while disabled (JP1). Q4 cuts off the battery divider; PE1 high to measure.",
+    "6. Clock: the 4809 runs from 3V3, so prescale its 20 MHz oscillator to <= 10 MHz. Program over UPDI (J9). The brown-out detector replaces rev C's supervisor.",
+    "7. Radio: SPI0 on PA4-PA7, RESET PA0, TXEN PA1, BUSY PA2, DIO1 PA3, RXEN PB3; set TXEN/RXEN in the driver. Antenna on the IPEX; ANT pad unconnected.",
+    "8. ESP-12F (coordinator only): R5 holds EN low, so a fitted module stays off until the 4809 (PB2 via R27) or J8 pin 5 lifts it. J8 flashes it (hold SW2).",
+    "9. Relay: PE3 high turns Q3 on and pulls RELAY- low. R21 keeps it off through reset. VIN is the J1 input after D1.",
+    "10. Single-probe build: fit J4 instead of J3, and leave off R32-R38, R42-R48, R52-R58.",
+    "11. Drawn by schematic.py from circuit.py (SKiDL); check_netlist.py proves the two agree.",
 ]
 
 
@@ -253,30 +262,30 @@ def main():
     s = Sheet()
     for title, x0, y0, x1, y1, rows in BLOCKS:
         s.box(title, x0, y0, x1, y1)
-        for y, refs, gap in rows:
-            end = s.row(refs, x0 + 2 * G, y, gap * G)
+        for y, refs, gap, *start in rows:
+            end = s.row(refs, start[0] if start else x0 + 2 * G, y, gap * G)
             assert end - gap * G <= x1 + 1, f"{title}: row {refs} ends at {end - gap * G:.0f} > {x1}"
     missing = set(s.parts) - set(s.placed) - {r for r in s.parts if r.startswith("#")}
     assert not missing, f"not drawn: {sorted(missing)}"
 
-    # power flags, out of the way at the foot of the sensing block
-    for k, net in enumerate(("VBAT", "VSW", "V5", "3V3", "GND")):
-        s.flag(net, ((114 + 4 * k) * G, 76 * G))
-    s.text("ERC power flags", (114 * G, 74 * G), size=1.0)
+    # power flags, out of the way beside the notes
+    for k, net in enumerate(("VBAT", "VSW", "3V3", "GND")):
+        s.flag(net, ((168 + 4 * k) * G, 138 * G))
+    s.text("ERC power flags", (168 * G, 136 * G), size=1.0)
 
     for k, line in enumerate(NOTES):
-        s.text(line, (170, 207 + k * 4.2), size=1.6 if k == 0 else 1.27, bold=(k == 0))
+        s.text(line, (15, 346 + k * 4.2), size=1.6 if k == 0 else 1.27, bold=(k == 0))
 
     png = logo_svg.to_png(os.path.join(HERE, "lib", "dowsy", "art", "starstucklab_logo.png"), 600)
     data = base64.b64encode(open(png, "rb").read()).decode()
-    s.sch.add_image((395, 250), scale=0.24, data=data)
-    s.text("Starstuck Lab", (365, 251), size=2.0, bold=True)
+    s.sch.add_image((565, 352), scale=0.24, data=data)
+    s.text("Starstuck Lab", (535, 353), size=2.0, bold=True)
 
     s.sch.set_title_block(
-        title="dowsy node rev C (LoRa, solar, 2 x ultrasonic, relay out)",
-        date="2026-12-02", rev="C", company="Starstuck Lab",
-        comments={1: "ESP32-C3 + E220 LoRa: tank node (solar), motor node or coordinator (5 V adapter)",
-                  2: "Rev A minus the 4-20 mA port; 5.1 V probe boost with 0R bypass",
+        title="dowsy node rev D (4809, SX1262, 8 probes)",
+        date="2026-12-02", rev="D", company="Starstuck Lab",
+        comments={1: "Tank node (solar), motor node (relay) or coordinator (+ ESP-12F)",
+                  2: "S09 5 V probe rail; 8-port RJ11 block; IPEX antenna",
                   3: "Generated from circuit.py; ERC and netlist checked"})
 
     out = os.path.join(HERE, "dowsy_node.kicad_sch")
@@ -287,6 +296,8 @@ def main():
     _dnp(out, sorted(DNP))
     _board_only(out, sorted(BOARD_ONLY | HAND_SMD))
     _hide_flag_values(out)
+    _hide_values(out, s.quiet_gnd)
+    _ref_beside_value(out, "J3", -16.0)
     _fields_beside(out, s)
     _justify_labels(out, s.label_angles)
     _justify_text(out)
@@ -358,6 +369,28 @@ def _hide_flag_values(path):
     text = open(path).read()
     text = re.sub(r'(\(property "Value" "PWR_FLAG"\n\t\t\t\(at [^)]*\))(?!\n\t\t\t\(hide yes\))',
                   r"\1\n\t\t\t(hide yes)", text)
+    open(path, "w").write(text)
+
+
+def _hide_values(path, refs):
+    """Hide the Value text of these symbols (crowded GND symbols)."""
+    text = open(path).read()
+    for ref in refs:
+        k = text.index(f'(property "Reference" "{ref}"')
+        m = re.compile(r'(\(property "Value" "[^"]*"\n\t\t\t\(at [^)]*\))(?!\n\t\t\t\(hide yes\))').search(text, k)
+        text = text[:m.end()] + "\n\t\t\t(hide yes)" + text[m.end():]
+    open(path, "w").write(text)
+
+
+def _ref_beside_value(path, ref, dx):
+    """Move a part's reference onto its value's line, dx mm to the side."""
+    text = open(path).read()
+    k = text.index(f'(property "Reference" "{ref}"')
+    start = text.rfind("\n\t(symbol\n", 0, k)
+    v = re.compile(r'\(property "Value" "[^"]*"\n\t\t\t\(at ([-\d.]+) ([-\d.]+) [-\d.]+\)').search(text, start)
+    r = re.compile(r'(\(property "Reference" "%s"\n\t\t\t\(at )[-\d.]+ [-\d.]+ ([-\d.]+)\)' % re.escape(ref)).search(text, start)
+    x, y = float(v.group(1)) + dx, float(v.group(2))
+    text = text[:r.start()] + f"{r.group(1)}{x:.3f} {y:.3f} {r.group(2)})" + text[r.end():]
     open(path, "w").write(text)
 
 
