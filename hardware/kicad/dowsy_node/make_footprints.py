@@ -74,6 +74,7 @@ SHARE = "/Applications/KiCad/KiCad.app/Contents/SharedSupport"
 VENDORED = (
     ("Connector_JST", "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"),
     ("Connector_PinHeader_2.54mm", "PinHeader_1x06_P2.54mm_Vertical"),
+    ("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical"),
     ("MountingHole", "MountingHole_3.2mm_M3"),
     ("RF_Module", "ESP-12E"),
 )

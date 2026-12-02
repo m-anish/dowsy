@@ -1,17 +1,14 @@
-"""dowsy node rev C, described in SKiDL: the single source of connectivity.
+"""dowsy node rev D, described in SKiDL: the single source of connectivity.
 
     .venv/bin/python circuit.py --no-schematic     # -> dowsy_node.net
 
-Rev A (hardware/atopile-prompt.md) minus the 4-20 mA loop port, with the 5.1 V
-probe boost taken from the reviewed dowsy_boost board and a 0 R bypass (JP1,
-not fitted). Design: docs/superpowers/specs/2026-12-01-dowsy-node-board-design.md.
+Design: docs/superpowers/specs/2026-12-02-dowsy-node-rev-d-design.md; pin map
+in docs/superpowers/plans/2026-12-02-dowsy-node-rev-d.md.
 
     panel -> D1 -> VIN_CHG -> U1 CN3058E -> VBAT <- Q1 <- F1 <- J2 (LiFePO4)
-    VBAT -> U2 RT9080 -> 3V3 -> U4 ESP32-C3      (U3 holds EN while VBAT < 2.93 V)
-    VBAT -> Q2 (SENSE_EN_N) -> VSW -> U5 MT3608 -> V5 -> probes J3, J4
-                                  \\-> DS18B20 J5, VBAT/2 divider
-    3V3 -> U6 E220-900T22D LoRa (UART on IO10/IO3, M0+M1 on IO2)
-    IO4 -> Q3 -> J7 RELAY- (open drain, D3 flyback to VIN_CHG)
+    VBAT -> U2 RT9080 -> 3V3 -> U7 ATmega4809, U6 SX1262 (SPI), U8 ESP-12F (coordinator)
+    VBAT -> JP1 (or Q2) -> VSW -> U5 SRBI-S09 (EN = PROBE_EN) -> V5 -> J3 ports 1-8
+    PE3 -> Q3 -> J7 RELAY- (open drain, D3 flyback to VIN)
 
 Parts, footprints and LCSC numbers: parts.py.
 """
@@ -28,7 +25,7 @@ os.environ.setdefault("KICAD10_FOOTPRINT_DIR", f"{KICAD_SHARE}/footprints")
 from skidl import *  # noqa: E402,F403  (also provides NC, the no-connect net)
 import skidl  # noqa: E402
 
-from parts import DNP, MPN, PARTS  # noqa: E402
+from parts import DNP, MPN, PARTS, RJ_PORT_PADS  # noqa: E402
 
 set_default_tool(KICAD10)  # noqa: F405
 lib_search_paths[KICAD10].append(os.path.join(HERE, "lib", "jlcpcb"))  # noqa: F405
@@ -52,12 +49,13 @@ def part(ref):
 
 N = {name: Net(name) for name in (  # noqa: F405
     "PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "3V3", "VSW", "V5", "GND",
-    "TEMP", "ISET", "CHRG_N", "CHRG_LED_A",
-    "EN", "BOOT", "LED_N", "LED2_A", "RF_M", "U0RXD", "U0TXD", "RF_TXD", "RF_RXD", "RELAY_EN", "RELAY_N",
-    "SENSE_EN_N", "Q2_GATE", "SW", "FB",
-    "TRIG_A", "TRIG_B", "PROBE_A_TRIG", "PROBE_B_TRIG",
-    "ECHO_A", "ECHO_B", "ECHO_A_IO", "ECHO_B_IO",
-    "ONEWIRE", "VBAT_ADC",
+    "TEMP", "ISET", "CHRG_N", "CHRG_LED_A", "CHRG_IO", "LED_N", "LED2_A", "RESET_N", "UPDI",
+    "RF_RESET", "RF_TXEN", "RF_RXEN", "RF_BUSY", "RF_DIO1", "RF_MOSI", "RF_MISO", "RF_SCK", "RF_NSS",
+    "PROBE_EN", "PROBE_PWR_N", "Q2_GATE",
+    *[f"TRIG{n}" for n in range(1, 9)], *[f"TRIG{n}_P" for n in range(1, 9)],
+    *[f"ECHO{n}" for n in range(1, 9)], *[f"ECHO{n}_IO" for n in range(1, 9)],
+    "ONEWIRE", "VBAT_ADC", "VBAT_LO", "VBAT_MEAS", "RELAY_EN", "RELAY_N",
+    "AVR_TXD", "ESP_TXD", "ESP_RXD", "ESP_EN", "ESP_EN_IO", "ESP_RST", "ESP_BOOT", "ESP_IO2", "ESP_IO15",
 )}
 
 
@@ -87,8 +85,8 @@ u1 = part("U1")
 for pin, net in ((1, "TEMP"), (2, "ISET"), (3, "GND"), (4, "VIN_CHG"),
                  (5, "VBAT"), (6, "GND"), (7, "CHRG_N"), (8, "VBAT"), (9, "GND")):
     u1[pin] += N[net]
-# DONE# (open drain) is unused in rev B; the datasheet says to ground an unused
-# status output.
+# DONE# (open drain) is unused; the datasheet says to ground an unused status
+# output.
 two("R1", "ISET", "GND")
 two("R2", "VIN_CHG", "TEMP")
 two("R3", "TEMP", "GND")
@@ -106,78 +104,137 @@ q1 = part("Q1")                       # reverse-polarity P-FET: body diode D->S
 q1["D"] += N["BAT_F"]
 q1["S"] += N["VBAT"]
 q1["G"] += N["GND"]
-two("C3", "VBAT", "GND")              # WiFi TX peaks
+two("C3", "VBAT", "GND")              # radio and WiFi TX peaks
 two("C4", "VBAT", "GND")
 
+# CHRG# reaches the 4809 (PF1) through R24: with no panel it is pulled up by
+# the LED from VIN_CHG (up to 5.6 V), so 100k limits the clamp current into the
+# 3.3 V pin to a few uA. Low = charging.
+two("R24", "CHRG_N", "CHRG_IO")
+
 # ---------------------------------------------------------------- 3V3 rail
-# The charger tops out at 3.65 V, above the ESP32-C3's 3.6 V maximum.
+# The charger tops out at 3.65 V, above the SX1262's 3.6 V maximum; the RT9080
+# (2 uA quiescent) feeds everything on 3V3. No supervisor: the 4809's
+# brown-out detector holds it in reset on a flat cell.
 u2 = part("U2")
 for pin, net in ((1, "VBAT"), (2, "GND"), (3, "VBAT"), (5, "3V3")):
     u2[pin] += N[net]
 u2[4] += NC  # noqa: F405
 two("C5", "VBAT", "GND")
 two("C6", "3V3", "GND")
-# U3 watches the cell and holds EN low while VBAT < 2.93 V (a flat cell, or a
-# slow recovery in weak sun). It watches VBAT, not 3V3: during a WiFi burst 3V3
-# sits ~0.3 V under the cell (LDO dropout, F1, Q1), which would trip it with
-# the LiFePO4 cell still on its plateau. R5 is 100k so the pull-up costs only
-# ~33 uA while U3 holds reset.
-u3 = part("U3")
-u3[1] += N["GND"]
-u3[2] += N["EN"]
-u3[3] += N["VBAT"]
 
 # ---------------------------------------------------------------- MCU
-u4 = part("U4")
-gpio = {1: "3V3", 2: "EN", 3: "RELAY_EN", 4: "SENSE_EN_N", 5: "TRIG_A", 6: "ECHO_A_IO",
-        7: "LED_N", 8: "BOOT", 9: "GND", 10: "RF_RXD", 11: "U0RXD", 12: "U0TXD",
-        13: "TRIG_B", 14: "ECHO_B_IO", 15: "RF_TXD", 16: "RF_M", 17: "ONEWIRE",
-        18: "VBAT_ADC", 19: "GND"}
-for pin, net in gpio.items():
-    u4[pin] += N[net]
-two("C7", "3V3", "GND")
-two("C8", "3V3", "GND")
-two("R5", "3V3", "EN")
-two("C9", "EN", "GND")
-for ref, net in (("SW1", "EN"), ("SW2", "BOOT")):
-    sw = part(ref)                    # pads A+B joined, C+D joined
-    sw[1] += N[net]
-    sw[2] += N[net]
-    sw[3] += N["GND"]
-    sw[4] += N["GND"]
-two("R6", "3V3", "BOOT")              # IO9 strapping: high = normal boot
-two("R7", "3V3", "LED_N")             # IO8 strapping: must be high at boot
+# ATmega4809 on 3V3: run its 20 MHz oscillator prescaled to <= 10 MHz (20 MHz
+# needs 4.5 V). Pin map: docs/superpowers/plans/2026-12-02-dowsy-node-rev-d.md.
+# SPI0 (PA4-PA7) to the radio, USART3 (PB0/PB1) to the ESP-12F, TRIG on port C,
+# ECHO on port D (event system -> TCB capture), battery ADC on PE0 (AIN8).
+u7 = part("U7")
+gpio = {44: "RF_RESET", 45: "RF_TXEN", 46: "RF_BUSY", 47: "RF_DIO1", 48: "RF_MOSI",
+        1: "RF_MISO", 2: "RF_SCK", 3: "RF_NSS", 4: "AVR_TXD", 5: "ESP_TXD", 6: "ESP_EN_IO",
+        7: "RF_RXEN", 8: "PROBE_EN", 9: "PROBE_PWR_N",
+        30: "VBAT_ADC", 31: "VBAT_MEAS", 32: "ONEWIRE", 33: "RELAY_EN", 34: "LED_N",
+        35: "CHRG_IO", 40: "RESET_N", 41: "UPDI",
+        14: "3V3", 42: "3V3", 28: "3V3", 15: "GND", 29: "GND", 43: "GND"}
+for n, pad in enumerate((10, 11, 12, 13, 16, 17, 18, 19), start=1):    # PC0-PC7
+    gpio[pad] = f"TRIG{n}"
+for n, pad in enumerate(range(20, 28), start=1):                      # PD0-PD7
+    gpio[pad] = f"ECHO{n}_IO"
+for pad, net in gpio.items():
+    u7[pad] += N[net]
+for pad in (36, 37, 38, 39):                                          # PF2-PF5 spare
+    u7[pad] += NC  # noqa: F405
+two("C7", "3V3", "GND")               # at VCC pad 14
+two("C8", "3V3", "GND")               # at VCC pad 42
+two("C9", "3V3", "GND")               # at AVCC pad 28
+two("C10", "3V3", "GND")
+sw1 = part("SW1")                     # RESET (PF6 has an internal pull-up)
+sw1[1] += N["RESET_N"]
+sw1[2] += N["RESET_N"]
+sw1[3] += N["GND"]
+sw1[4] += N["GND"]
+j9 = part("J9")                       # UPDI (SerialUPDI order: GND, UPDI, VCC)
+for pin, net in enumerate(("GND", "UPDI", "3V3"), start=1):
+    j9[pin] += N[net]
 two("R8", "3V3", "LED2_A")
 led2 = part("LED2")
 led2["A"] += N["LED2_A"]
 led2["K"] += N["LED_N"]
-# IO2 strapping: held high at reset. It also drives the radio's M0+M1, so
-# while the ESP32 sleeps (IO2 released) R9 holds the E220 in mode 3, its
-# 5 uA sleep/config mode. Firmware drives IO2 low for mode 0 (transmit/receive).
-two("R9", "3V3", "RF_M")
-j8 = part("J8")
-for pin, net in enumerate(("GND", "3V3", "U0TXD", "U0RXD", "EN", "BOOT"), start=1):
-    j8[pin] += N[net]
 
 # ---------------------------------------------------------------- LoRa radio
-# E220-900T22D on 3V3 (2.3/3.0-5.5 V, 3.3 V UART, 110 mA at 22 dBm): always
-# powered, asleep in mode 3 (M0 = M1 = 1, 5 uA) whenever IO2 is released.
-# Powering it from 3V3 rather than VSW means nothing back-feeds an unpowered
-# module through R9 or the UART. AUX is left open: EBYTE warns that holding it
-# low at power-up forces the module's bootloader.
+# ISC-SX1262-B on 3V3 (2.7-3.6 V, >200 mA peak at +22 dBm). The antenna is a
+# pigtail on its IPEX socket, so ANT (pad 1) stays open; DIO2/DIO3 are unused
+# (crystal module, TXEN/RXEN driven by the 4809). R28 deselects it while the
+# 4809 is in reset.
 u6 = part("U6")
-for pin, net in ((1, "RF_M"), (2, "RF_M"), (3, "RF_RXD"), (4, "RF_TXD"), (6, "3V3"),
-                 (7, "GND"), (8, "GND"), (9, "GND"), (10, "GND")):
-    u6[pin] += N[net]
-u6[5] += NC  # noqa: F405
-two("C16", "3V3", "GND")              # bulk for the 110 mA transmit burst
+for pad, net in ((2, "GND"), (9, "GND"), (16, "GND"), (3, "3V3"), (4, "RF_RESET"),
+                 (5, "RF_TXEN"), (6, "RF_DIO1"), (10, "RF_BUSY"), (11, "RF_RXEN"),
+                 (12, "RF_SCK"), (13, "RF_MISO"), (14, "RF_MOSI"), (15, "RF_NSS")):
+    u6[pad] += N[net]
+for pad in (1, 7, 8):
+    u6[pad] += NC  # noqa: F405
+two("C16", "3V3", "GND")              # bulk for the transmit burst
 two("C14", "3V3", "GND")
+two("R28", "3V3", "RF_NSS")
+
+# ---------------------------------------------------------------- probe 5 V
+# The S09 is a SEPIC: disabled, its output is 0 V. JP1 (0R, fitted) feeds it
+# from VBAT. If the bench check finds its off-current too high, fit Q2 + R10,
+# remove JP1, and drive PROBE_PWR_N open-drain (low = on). R13 holds EN low
+# through reset (EN assumed active-high); fit R12 instead if it proves
+# active-low.
+two("JP1", "VBAT", "VSW")
+q2 = part("Q2")
+q2["S"] += N["VBAT"]
+q2["D"] += N["VSW"]
+q2["G"] += N["Q2_GATE"]
+two("R10", "VBAT", "Q2_GATE")
+two("R11", "PROBE_PWR_N", "Q2_GATE")
+u5 = part("U5")
+for pad, net in ((1, "PROBE_EN"), (2, "VSW"), (3, "GND"), (4, "V5"), (5, "GND")):
+    u5[pad] += N[net]
+two("R12", "VSW", "PROBE_EN")
+two("R13", "PROBE_EN", "GND")
+two("C11", "VSW", "GND")
+two("C12", "V5", "GND")
+
+# ---------------------------------------------------------------- probes
+# Eight JSN-SR04T-class probes on the RJ11 block, rev B/C pinout on every port:
+# 1 5V, 2 TRIG, 3 ECHO, 4 GND. TRIG through 1k (cable protection); ECHO (5 V)
+# through 10k/15k to the 4809: 3.0 V, and an empty port reads 0. J4 (not
+# fitted) is the single-probe build's jack, in parallel with port 1.
+j3 = part("J3")
+for n, pads in RJ_PORT_PADS.items():
+    for pad, net in zip(pads, ("V5", f"TRIG{n}_P", f"ECHO{n}", "GND")):
+        j3[pad] += N[net]
+    two(f"R3{n}", f"TRIG{n}", f"TRIG{n}_P")
+    two(f"R4{n}", f"ECHO{n}", f"ECHO{n}_IO")
+    two(f"R5{n}", f"ECHO{n}_IO", "GND")
+for pad in ("33", "34", "35", "36"):  # shield
+    j3[pad] += N["GND"]
+j4 = part("J4")
+for pin, net in enumerate(("V5", "TRIG1_P", "ECHO1", "GND"), start=1):
+    j4[pin] += N[net]
+
+# ---------------------------------------------------------------- sensing
+# DS18B20 on 3V3 (about 1 uA standby). The battery divider (470k/470k) is cut
+# off by Q4 between readings: PE1 high closes it, R29 holds it open.
+j5 = part("J5")
+for pin, net in enumerate(("3V3", "ONEWIRE", "GND"), start=1):
+    j5[pin] += N[net]
+two("R20", "3V3", "ONEWIRE")
+two("R22", "VBAT", "VBAT_ADC")
+two("R23", "VBAT_ADC", "VBAT_LO")
+two("C15", "VBAT_ADC", "GND")
+q4 = part("Q4")
+q4["G"] += N["VBAT_MEAS"]
+q4["S"] += N["GND"]
+q4["D"] += N["VBAT_LO"]
+two("R29", "VBAT_MEAS", "GND")
 
 # ---------------------------------------------------------------- relay output
-# Motor node: IO4 switches Q3, which sinks a 5 V relay coil (or an active-low
+# Motor node: PE3 switches Q3, which sinks a 5 V relay coil (or an active-low
 # relay module's input) on J7 RELAY- from VIN on J7 pin 1. VIN is the J1 input
-# after D1: the 5 V adapter on a motor node. R21 holds Q3 off through reset and
-# deep sleep, so the relay drops out whenever the ESP32 isn't running.
+# after D1: the 5 V adapter on a motor node. R21 holds Q3 off through reset.
 q3 = part("Q3")
 q3["G"] += N["RELAY_EN"]
 q3["S"] += N["GND"]
@@ -190,65 +247,40 @@ j7 = part("J7")
 for pin, net in enumerate(("VIN_CHG", "RELAY_N", "GND"), start=1):
     j7[pin] += N[net]
 
-# ---------------------------------------------------------------- sensor switch
-# P-FET high side, off by default (R10). Firmware drives SENSE_EN_N open-drain:
-# low = on, high-Z = off. R11/C10 soft-start (dowsy_boost review M1): ~1 ms
-# gate ramp keeps the inrush into C11/L1 under 1 A; turn-off takes ~10 ms, so
-# firmware stops the probes before releasing SENSE_EN_N.
-q2 = part("Q2")
-q2["S"] += N["VBAT"]
-q2["D"] += N["VSW"]
-q2["G"] += N["Q2_GATE"]
-two("R10", "VBAT", "Q2_GATE")
-two("R11", "SENSE_EN_N", "Q2_GATE")
-two("C10", "Q2_GATE", "VBAT")
-
-# ---------------------------------------------------------------- 5.1 V boost
-# Vout = 0.6 V x (1 + R12/R13) = 0.6 x (1 + 75k/10k) = 5.1 V.
-two("C11", "VSW", "GND")
-u5 = part("U5")
-u5["SW"] += N["SW"]
-u5["GND"] += N["GND"]
-u5["FB"] += N["FB"]
-u5["EN"] += N["VSW"]
-u5["IN"] += N["VSW"]
-u5["NC"] += NC  # noqa: F405
-two("L1", "VSW", "SW")
-d2 = part("D2")
-d2["A"] += N["SW"]
-d2["K"] += N["V5"]
-two("R12", "V5", "FB")
-two("R13", "FB", "GND")
-two("C12", "V5", "GND")
-two("C13", "V5", "GND")
-# Bypass: fit JP1 and leave off U5/L1/D2 to run the probes at VSW (README).
-two("JP1", "VSW", "V5")
-
-# ---------------------------------------------------------------- probes
-for j, side in (("J3", "A"), ("J4", "B")):
-    jp = part(j)
-    for pin, net in enumerate(("V5", f"PROBE_{side}_TRIG", f"ECHO_{side}", "GND"), start=1):
-        jp[pin] += N[net]
-two("R14", "TRIG_A", "PROBE_A_TRIG")
-two("R15", "TRIG_B", "PROBE_B_TRIG")
-two("R16", "ECHO_A", "ECHO_A_IO")     # 5.1 V echo -> 3.06 V (under VIH max even with 3V3 in dropout)
-two("R17", "ECHO_A_IO", "GND")
-two("R18", "ECHO_B", "ECHO_B_IO")
-two("R19", "ECHO_B_IO", "GND")
-
-# ---------------------------------------------------------------- sensing (all on VSW)
-j5 = part("J5")
-for pin, net in enumerate(("VSW", "ONEWIRE", "GND"), start=1):
-    j5[pin] += N[net]
-two("R20", "VSW", "ONEWIRE")
-two("R22", "VSW", "VBAT_ADC")         # VSW/2
-two("R23", "VBAT_ADC", "GND")
-two("C15", "VBAT_ADC", "GND")
+# ---------------------------------------------------------------- WiFi (coordinator only)
+# ESP-12F, fitted only on the coordinator. R5 holds EN low, so a fitted module
+# stays off until the 4809 (through R27) or J8 pin 5 lifts it; unfitted, its
+# pads float harmlessly. The 4809's TX reaches it through R26, so a USB-serial
+# adapter on J8 wins while flashing. Straps: RST, GPIO0, GPIO2 up; GPIO15 down.
+u8 = part("U8")
+for pad, net in ((1, "ESP_RST"), (3, "ESP_EN"), (8, "3V3"), (15, "GND"), (16, "ESP_IO15"),
+                 (17, "ESP_IO2"), (18, "ESP_BOOT"), (21, "ESP_RXD"), (22, "ESP_TXD")):
+    u8[pad] += N[net]
+for pad in (2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 19, 20):
+    u8[pad] += NC  # noqa: F405
+two("C17", "3V3", "GND")              # WiFi bursts (~300 mA)
+two("C18", "3V3", "GND")
+two("R5", "ESP_EN", "GND")
+two("R27", "ESP_EN_IO", "ESP_EN")
+two("R6", "3V3", "ESP_RST")
+two("R7", "3V3", "ESP_BOOT")
+two("R9", "3V3", "ESP_IO2")
+two("R25", "ESP_IO15", "GND")
+two("R26", "AVR_TXD", "ESP_RXD")
+sw2 = part("SW2")                     # BOOT: hold while lifting EN to flash
+sw2[1] += N["ESP_BOOT"]
+sw2[2] += N["ESP_BOOT"]
+sw2[3] += N["GND"]
+sw2[4] += N["GND"]
+j8 = part("J8")
+for pin, net in enumerate(("GND", "3V3", "ESP_TXD", "ESP_RXD", "ESP_EN", "ESP_BOOT"), start=1):
+    j8[pin] += N[net]
 
 # ---------------------------------------------------------------- ERC flags
-# VBAT and GND arrive through the connector and FETs, VSW and V5 through
-# switches, 3V3 from a JLC symbol with unspecified pin types.
-for i, net in enumerate(("VBAT", "VSW", "V5", "3V3", "GND"), start=1):
+# VBAT and GND arrive through the connector and FETs, VSW through JP1/Q2, 3V3
+# from a JLC symbol with unspecified pin types. V5 is driven by the S09's
+# power-output pin.
+for i, net in enumerate(("VBAT", "VSW", "3V3", "GND"), start=1):
     flag = Part("power", "PWR_FLAG", ref=f"#FLG0{i}", tag=f"FLG{i}")  # noqa: F405
     flag[1] += N[net]
 
