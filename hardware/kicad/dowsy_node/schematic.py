@@ -25,16 +25,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 KICAD_SYMBOLS = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 JLC_SYM = os.path.join(HERE, "lib", "jlcpcb", "jlcpcb.kicad_sym")
+SRC_SYM = os.path.join(HERE, "lib", "src", "dowsy_src.kicad_sym")   # project-drawn symbols (E220)
 os.environ.setdefault("KICAD_SYMBOL_DIR", KICAD_SYMBOLS)
 
 import kicad_sch_api as ksa  # noqa: E402
 
 import circuit  # noqa: E402,F401  (builds the SKiDL circuit)
 import logo_svg  # noqa: E402
-from parts import BOARD_ONLY, DNP  # noqa: E402
+from parts import BOARD_ONLY, DNP, HAND_SMD  # noqa: E402
 
 default_circuit = builtins.default_circuit  # SKiDL installs it as a builtin
 ksa.get_symbol_cache().add_library_path(JLC_SYM)
+ksa.get_symbol_cache().add_library_path(SRC_SYM)
 
 G = 2.54     # schematic grid
 STUB = 2 * G  # pin -> label wire
@@ -45,7 +47,7 @@ _pin_cache = {}
 
 
 def _lib_file(lib):
-    return JLC_SYM if lib == "jlcpcb" else os.path.join(KICAD_SYMBOLS, f"{lib}.kicad_sym")
+    return {"jlcpcb": JLC_SYM, "dowsy_src": SRC_SYM}.get(lib, os.path.join(KICAD_SYMBOLS, f"{lib}.kicad_sym"))
 
 
 def _lib_pins(lib_id):
@@ -226,9 +228,11 @@ BLOCKS = [
     ("ULTRASONIC PROBES  (AJ-SR04M / JSN-SR04T)", 165, 105, 275, 200,
      [(130, ["J3", "R14", "R16", "R17"], 6), (172, ["J4", "R15", "R18", "R19"], 6)]),
     ("SENSING  (all on VSW)", 275, 152, 410, 200,
-     [(178, ["J5", "R20", "R21", "RT2", "C14", "R22", "R23", "C15"], 5)]),
-    ("PROGRAMMING & AUX  (spare IO3, IO10, IO2 + switched VSW)", 10, 200, 165, 240,
-     [(220, ["J8", "J7"], 6)]),
+     [(178, ["J5", "R20", "R22", "R23", "C15"], 6)]),
+    ("PROGRAMMING", 10, 200, 50, 262,
+     [(220, ["J8"], 6)]),
+    ("LoRa RADIO  (E220-900T22D, 865-867 MHz)  &  RELAY OUTPUT", 50, 200, 165, 262,
+     [(217, ["U6", "C16", "C14"], 6), (247, ["J7", "Q3", "D3", "R21"], 6)]),
 ]
 
 NOTES = [
@@ -239,7 +243,9 @@ NOTES = [
     "4. Echo dividers 10k/15k: 5.1 V -> 3.06 V. Bypass build: fit JP1 0R, leave off U5, L1, D2; R16/R18 -> 1k, leave off R17/R19.",
     "5. Charger: I = 1011 x 1.205 V / R1 = 81 mA. RT1 sits beside J2 (it senses the cell). FB is a Kelvin trace to the J2 side of VBAT.",
     "6. Sleep path: only U2, U3 and U1's BAT/FB pins draw from VBAT while SENSE_EN_N is released. U3 watches VBAT (not 3V3) and holds EN below 2.93 V.",
-    "7. Drawn by schematic.py from circuit.py (SKiDL); check_netlist.py proves the two agree.",
+    "7. Radio: IO2 drives M0+M1. Released (ESP32 asleep) R9 holds them high: mode 3, 5 uA sleep. Low = mode 0. Set channel 15/16 (865/866 MHz).",
+    "8. Relay: IO4 high turns Q3 on and pulls RELAY- low. R21 keeps it off through reset and sleep. VIN is the J1 input after D1.",
+    "9. Drawn by schematic.py from circuit.py (SKiDL); check_netlist.py proves the two agree.",
 ]
 
 
@@ -253,10 +259,10 @@ def main():
     missing = set(s.parts) - set(s.placed) - {r for r in s.parts if r.startswith("#")}
     assert not missing, f"not drawn: {sorted(missing)}"
 
-    # power flags, out of the way in the programming block
+    # power flags, out of the way at the foot of the sensing block
     for k, net in enumerate(("VBAT", "VSW", "V5", "3V3", "GND")):
-        s.flag(net, ((40 + 4 * k) * G, 85 * G))
-    s.text("ERC power flags", (40 * G, 83 * G), size=1.0)
+        s.flag(net, ((114 + 4 * k) * G, 76 * G))
+    s.text("ERC power flags", (114 * G, 74 * G), size=1.0)
 
     for k, line in enumerate(NOTES):
         s.text(line, (170, 207 + k * 4.2), size=1.6 if k == 0 else 1.27, bold=(k == 0))
@@ -267,9 +273,9 @@ def main():
     s.text("Starstuck Lab", (365, 251), size=2.0, bold=True)
 
     s.sch.set_title_block(
-        title="dowsy node rev B (solar, 2 x ultrasonic, DS18B20)",
-        date="2026-12-01", rev="B", company="Starstuck Lab",
-        comments={1: "ESP32-C3 water-tank level node; LiFePO4 + 5 V panel",
+        title="dowsy node rev C (LoRa, solar, 2 x ultrasonic, relay out)",
+        date="2026-12-02", rev="C", company="Starstuck Lab",
+        comments={1: "ESP32-C3 + E220 LoRa: tank node (solar), motor node or coordinator (5 V adapter)",
                   2: "Rev A minus the 4-20 mA port; 5.1 V probe boost with 0R bypass",
                   3: "Generated from circuit.py; ERC and netlist checked"})
 
@@ -279,7 +285,7 @@ def main():
     _vendor_symbols(out)
     _upgrade_format(out)
     _dnp(out, sorted(DNP))
-    _board_only(out, sorted(BOARD_ONLY))
+    _board_only(out, sorted(BOARD_ONLY | HAND_SMD))
     _hide_flag_values(out)
     _fields_beside(out, s)
     _justify_labels(out, s.label_angles)
@@ -356,7 +362,8 @@ def _hide_flag_values(path):
 
 
 def _board_only(path, refs):
-    """Copper-only parts (test pads): out of the BOM and placement files."""
+    """Out of the BOM and placement files: copper-only parts (test pads), and
+    the hand-fitted Extended parts (HAND_SMD), so JLC places Basic parts only."""
     text = open(path).read()
     for ref in refs:
         k = text.index(f'(property "Reference" "{ref}"')

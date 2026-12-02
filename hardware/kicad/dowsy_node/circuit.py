@@ -1,4 +1,4 @@
-"""dowsy node rev B, described in SKiDL: the single source of connectivity.
+"""dowsy node rev C, described in SKiDL: the single source of connectivity.
 
     .venv/bin/python circuit.py --no-schematic     # -> dowsy_node.net
 
@@ -9,7 +9,9 @@ not fitted). Design: docs/superpowers/specs/2026-12-01-dowsy-node-board-design.m
     panel -> D1 -> VIN_CHG -> U1 CN3058E -> VBAT <- Q1 <- F1 <- J2 (LiFePO4)
     VBAT -> U2 RT9080 -> 3V3 -> U4 ESP32-C3      (U3 holds EN while VBAT < 2.93 V)
     VBAT -> Q2 (SENSE_EN_N) -> VSW -> U5 MT3608 -> V5 -> probes J3, J4
-                                  \\-> DS18B20 J5, board NTC, VBAT/2 divider
+                                  \\-> DS18B20 J5, VBAT/2 divider
+    3V3 -> U6 E220-900T22D LoRa (UART on IO10/IO3, M0+M1 on IO2)
+    IO4 -> Q3 -> J7 RELAY- (open drain, D3 flyback to VIN_CHG)
 
 Parts, footprints and LCSC numbers: parts.py.
 """
@@ -36,8 +38,8 @@ def part(ref):
     """Instantiate a part from the PARTS table."""
     sym, fp, value, lcsc = PARTS[ref]
     lib, name = sym.split(":", 1)
-    if lib == "jlcpcb":
-        lib = os.path.join(HERE, "lib", "jlcpcb", "jlcpcb.kicad_sym")
+    if lib in ("jlcpcb", "dowsy_src"):
+        lib = os.path.join(HERE, "lib", "jlcpcb" if lib == "jlcpcb" else "src", f"{lib}.kicad_sym")
     p = Part(lib, name, ref=ref, footprint=fp, tag=ref)  # noqa: F405
     p.value = value
     if lcsc:
@@ -51,11 +53,11 @@ def part(ref):
 N = {name: Net(name) for name in (  # noqa: F405
     "PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "3V3", "VSW", "V5", "GND",
     "TEMP", "ISET", "CHRG_N", "CHRG_LED_A",
-    "EN", "BOOT", "LED_N", "LED2_A", "AUX_IO2", "U0RXD", "U0TXD", "AUX_IO3", "AUX_IO10",
+    "EN", "BOOT", "LED_N", "LED2_A", "RF_M", "U0RXD", "U0TXD", "RF_TXD", "RF_RXD", "RELAY_EN", "RELAY_N",
     "SENSE_EN_N", "Q2_GATE", "SW", "FB",
     "TRIG_A", "TRIG_B", "PROBE_A_TRIG", "PROBE_B_TRIG",
     "ECHO_A", "ECHO_B", "ECHO_A_IO", "ECHO_B_IO",
-    "ONEWIRE", "NTC_ADC", "VBAT_ADC",
+    "ONEWIRE", "VBAT_ADC",
 )}
 
 
@@ -127,9 +129,9 @@ u3[3] += N["VBAT"]
 
 # ---------------------------------------------------------------- MCU
 u4 = part("U4")
-gpio = {1: "3V3", 2: "EN", 3: "NTC_ADC", 4: "SENSE_EN_N", 5: "TRIG_A", 6: "ECHO_A_IO",
-        7: "LED_N", 8: "BOOT", 9: "GND", 10: "AUX_IO10", 11: "U0RXD", 12: "U0TXD",
-        13: "TRIG_B", 14: "ECHO_B_IO", 15: "AUX_IO3", 16: "AUX_IO2", 17: "ONEWIRE",
+gpio = {1: "3V3", 2: "EN", 3: "RELAY_EN", 4: "SENSE_EN_N", 5: "TRIG_A", 6: "ECHO_A_IO",
+        7: "LED_N", 8: "BOOT", 9: "GND", 10: "RF_RXD", 11: "U0RXD", 12: "U0TXD",
+        13: "TRIG_B", 14: "ECHO_B_IO", 15: "RF_TXD", 16: "RF_M", 17: "ONEWIRE",
         18: "VBAT_ADC", 19: "GND"}
 for pin, net in gpio.items():
     u4[pin] += N[net]
@@ -149,15 +151,43 @@ two("R8", "3V3", "LED2_A")
 led2 = part("LED2")
 led2["A"] += N["LED2_A"]
 led2["K"] += N["LED_N"]
-two("R9", "3V3", "AUX_IO2")           # IO2 strapping: held high (also on J7: must not be pulled low at reset)
+# IO2 strapping: held high at reset. It also drives the radio's M0+M1, so
+# while the ESP32 sleeps (IO2 released) R9 holds the E220 in mode 3, its
+# 5 uA sleep/config mode. Firmware drives IO2 low for mode 0 (transmit/receive).
+two("R9", "3V3", "RF_M")
 j8 = part("J8")
 for pin, net in enumerate(("GND", "3V3", "U0TXD", "U0RXD", "EN", "BOOT"), start=1):
     j8[pin] += N[net]
-# AUX port (todo #37): the three spare GPIOs for an extra sensor or a motor
-# controller's logic inputs, with switched VSW (off in sleep) and GND. IO3 is
-# also ADC1_CH3; IO3/IO10 can be an I2C pair. Direct to the module, 3.3 V logic.
+
+# ---------------------------------------------------------------- LoRa radio
+# E220-900T22D on 3V3 (2.3/3.0-5.5 V, 3.3 V UART, 110 mA at 22 dBm): always
+# powered, asleep in mode 3 (M0 = M1 = 1, 5 uA) whenever IO2 is released.
+# Powering it from 3V3 rather than VSW means nothing back-feeds an unpowered
+# module through R9 or the UART. AUX is left open: EBYTE warns that holding it
+# low at power-up forces the module's bootloader.
+u6 = part("U6")
+for pin, net in ((1, "RF_M"), (2, "RF_M"), (3, "RF_RXD"), (4, "RF_TXD"), (6, "3V3"),
+                 (7, "GND"), (8, "GND"), (9, "GND"), (10, "GND")):
+    u6[pin] += N[net]
+u6[5] += NC  # noqa: F405
+two("C16", "3V3", "GND")              # bulk for the 110 mA transmit burst
+two("C14", "3V3", "GND")
+
+# ---------------------------------------------------------------- relay output
+# Motor node: IO4 switches Q3, which sinks a 5 V relay coil (or an active-low
+# relay module's input) on J7 RELAY- from VIN on J7 pin 1. VIN is the J1 input
+# after D1: the 5 V adapter on a motor node. R21 holds Q3 off through reset and
+# deep sleep, so the relay drops out whenever the ESP32 isn't running.
+q3 = part("Q3")
+q3["G"] += N["RELAY_EN"]
+q3["S"] += N["GND"]
+q3["D"] += N["RELAY_N"]
+two("R21", "RELAY_EN", "GND")
+d3 = part("D3")                       # coil flyback
+d3["A"] += N["RELAY_N"]
+d3["K"] += N["VIN_CHG"]
 j7 = part("J7")
-for pin, net in enumerate(("VSW", "AUX_IO3", "AUX_IO10", "AUX_IO2", "GND"), start=1):
+for pin, net in enumerate(("VIN_CHG", "RELAY_N", "GND"), start=1):
     j7[pin] += N[net]
 
 # ---------------------------------------------------------------- sensor switch
@@ -211,9 +241,6 @@ j5 = part("J5")
 for pin, net in enumerate(("VSW", "ONEWIRE", "GND"), start=1):
     j5[pin] += N[net]
 two("R20", "VSW", "ONEWIRE")
-two("R21", "VSW", "NTC_ADC")
-two("RT2", "NTC_ADC", "GND")
-two("C14", "NTC_ADC", "GND")
 two("R22", "VSW", "VBAT_ADC")         # VSW/2
 two("R23", "VBAT_ADC", "GND")
 two("C15", "VBAT_ADC", "GND")

@@ -31,6 +31,34 @@ node each. Every node of a site lands on one dashboard at
                                                              dashboard /tanks/
 ```
 
+### Rev C: one board, three roles, LoRa between them
+
+From rev C every board carries an EBYTE E220-900T22D LoRa radio (UART,
+22 dBm, run in India's licence-free 865–867 MHz band). The same PCB takes
+one of three roles, set by what is fitted, how it is powered and the
+firmware's role setting:
+
+| Role | Power | Fitted | Radio |
+|---|---|---|---|
+| **(A) Tank node** | solar + LiFePO4 | probes, DS18B20 | sleeps; wakes, measures, sends one packet |
+| **(B) Motor node** | 5 V adapter on J1, cell as backup | relay module on J7 | always listening |
+| **(C) Coordinator** | 5 V adapter, cell as backup | nothing extra | always listening; bridges to WiFi and the cloud |
+
+```
+ tank node A ─┐                                   ┌─► motor node B ─► relay ─► pump contactor
+ tank node A ─┼── LoRa 865–867 MHz ──► coordinator C ──WiFi──► Cloudflare Worker + D1 ─► dashboard
+ tank node A ─┘          ▲                        │
+                         └── rules: B listens to A directly ┘
+```
+
+**(D) Orchestration** ("ground tank has water and the roof tank is low: run the
+pump until the roof tank is full, or for at most N minutes") runs on the
+motor node, which hears the tank nodes' packets directly. The pump then never
+depends on WiFi or the cloud. The coordinator and dashboard show state and
+edit the rules. WiFi on a tank node is only a fallback (setup, or no
+coordinator in range). A small site can make one adapter-powered board both B
+and C.
+
 The node sends **raw physics** (millimetres, microamps, millivolts). All
 geometry — what "full" means, litres, percent — lives in the cloud, so a tank
 is recalibrated from the dashboard, never by reflashing.
@@ -59,7 +87,9 @@ is recalibrated from the dashboard, never by reflashing.
   shade under the lid.
 - **Speed of sound.** 331.3 + 0.606·T m/s. Over a 1.5 m air column a ±15 °C
   error is ±40 mm. The firmware compensates with the tank-air temperature from
-  an optional DS18B20 on port T, else the board NTC (enclosure air, worse).
+  an optional DS18B20 on port T, else the ESP32-C3's internal temperature
+  sensor (die temperature, close to enclosure air after deep sleep; worse).
+  Rev C dropped the board NTC.
 - **Supply.** The modules are specified 3.0–5.5 V but range falls at 3.3 V, so
   the board boosts to 5.1 V only while measuring.
 
@@ -113,15 +143,18 @@ forget about it for a decade.
 Deliberately "dumb": the load is under 1 mAh/day, so a switching MPPT charger
 (the CN3801 of the first draft) buys nothing but parts.
 
-Rev B board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, review in
-`reviews/2026-12-01-kicad-happy.md`). Rev A (`hardware/atopile-prompt.md`) was never built.
+Rev C board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, rev B
+review in `reviews/2026-12-01-kicad-happy.md`). Rev A (`hardware/atopile-prompt.md`)
+was never built, and rev B was never ordered.
 
 ```
- 5 V 0.5 W panel ───► SS34 ─┬─► CN3058E linear charger ─► VBAT ─┬─► RT9080 LDO ─► 3V3 ─► ESP32-C3-WROOM-02
+ 5 V 0.5 W panel ───► SS34 ─┬─► CN3058E linear charger ─► VBAT ─┬─► RT9080 LDO ─► 3V3 ─┬─► ESP32-C3-WROOM-02
+ (or 5 V adapter)           │                                   │                      └─► E220 LoRa (sleeps with M0/M1 high)
+                            └─► J7 VIN ─► relay coil ─► Q3 (IO4) ─► GND
                             │   (3.6 V CV, 81 mA, TEMP          │
                        5.6 V zener   window 0–50 °C)            ├─► P-FET ─► VSW ─┬─► MT3608 ─► 5.1 V ─► ultrasonic A, B
                        (VIN ≤ 6.5 V abs)                        │  (SENSE_EN#)    ├─► DS18B20 (port T)
-                                                                │   soft-start    ├─► NTC divider
+                                                                │   soft-start    │
  LiFePO4 ─► PTC 0.75 A ─► P-FET (reverse polarity) ─────────────┘                 ├─► VBAT/2 divider
                                                                                   └─► 0 R bypass (JP1, not fitted) ─► probes
 ```
@@ -145,11 +178,20 @@ Rev B board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, review in
 - **Bypass:** if the probes reach 2.3 m at battery voltage, a board can skip
   the boost (fit JP1, leave off U5/L1/D2, adjust the echo dividers; see the
   board README).
-- **Supervisor TPV803S-3STR** (2.93 V, open-drain) watches the cell and holds EN
+- **Supervisor TLV803SDBZR** (2.93 V, open-drain) watches the cell and holds EN
   low while VBAT < 2.93 V. It replaced the APX803L-29, which JLC no longer
-  stocks. It watches VBAT rather than 3V3: during a WiFi burst, 3V3 sits about
+  stocks, by way of the TPV803S-3STR (not sold in India). It watches VBAT rather than 3V3: during a WiFi burst, 3V3 sits about
   0.3 V under the cell (LDO dropout, PTC, FET), which would trip a 2.93 V
   monitor with the cell still on its plateau.
+- **Radio from 3V3.** The E220 takes 2.3–5.5 V. On 3V3 its UART levels match
+  the ESP32, and nothing back-feeds an unpowered module. TX peaks at ~110 mA;
+  the RT9080 gives 600 mA.
+- **Relay output (J7):** VIN, RELAY-, GND. Q3 (AO3400A) is a low-side switch
+  driven by IO4, with a 100 k gate pull-down and a B5819W flyback to VIN. On
+  an adapter-powered node VIN is the regulated 5 V, for a 5 V relay module or
+  coil. Mains never comes onto the board.
+- **Adapter-powered nodes:** R1 = 6.8 k gives ~180 mA charge. The cell rides
+  through power cuts, and the motor node keeps its rules running.
 - **No USB.** A 6-pin header (GND, 3V3, TX, RX, EN, BOOT) takes any USB-UART
   dongle. Flash: hold BOOT, tap RESET. The battery must be fitted.
 
@@ -159,14 +201,14 @@ Rev B board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, review in
 |---|---|---|
 | 0 | VBAT_ADC | VSW/2, 470 k/470 k, 10 nF |
 | 1 | ONEWIRE | DS18B20, 4.7 k to VSW |
-| 2 | AUX_IO2 | AUX port J7 pin 4; strapping pin, 10 k pull-up keeps it high at boot ✓ (was LOOP_EN# in rev A) |
-| 3 | AUX_IO3 | AUX port J7 pin 2; ADC1_CH3 (was LOOP_ADC in rev A) |
-| 4 | NTC_ADC | 10 k / NTC 10 k B3950 from VSW (enclosure air, speed of sound) |
+| 2 | RF_M | E220 M0 + M1. Strapping pin: R9 10 k pull-up keeps it high at boot ✓. High (released) = mode 3 sleep; low = mode 0 normal |
+| 3 | RF_TXD | E220 TXD → ESP32 UART1 RX |
+| 4 | RELAY_EN | Q3 gate, 100 k pull-down; high = relay on |
 | 5 | SENSE_EN# | open-drain; 100 k pull-up on Q2's gate, 10 k series |
 | 6 / 7 | TRIG_A / ECHO_A | echo via 10 k/15 k divider (5.1 V → 3.06 V, under VIH max even with 3V3 in dropout) |
 | 8 | STATUS LED (active low) | strapping pin — 10 k pull-up ✓ |
 | 9 | BOOT button | strapping, 10 k pull-up, also on J8 |
-| 10 | AUX_IO10 | AUX port J7 pin 3. J7: 1 VSW (switched), 2 IO3, 3 IO10, 4 IO2, 5 GND |
+| 10 | RF_RXD | ESP32 UART1 TX → E220 RXD. The E220's AUX pin is not wired (held low at power-up it forces the module's bootloader) |
 | 18 / 19 | TRIG_B / ECHO_B | former USB pads; firmware releases them from USB-Serial-JTAG |
 | 20 / 21 | U0RXD / U0TXD | J8 programming header |
 
@@ -174,11 +216,21 @@ Rev B board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, review in
 
 ## 5. Power budget ⟨calc⟩
 
-**Asleep:** ESP32-C3 deep sleep 5 µA + RT9080 2 µA + TPV803S ~4 µA (2.2 µA is
-specified at 1.8 V, 6 µA at 5 V) + CN3058E battery-side sleep current < 3 µA
-(datasheet max) ≈ **14 µA → 0.34 mAh/day.**
+**Asleep:** ESP32-C3 deep sleep 5 µA + RT9080 2 µA + TLV803S < 1 µA + CN3058E
+battery-side sleep current < 3 µA (datasheet max) + E220 in mode 3 ~5 µA
+≈ **16 µA → 0.4 mAh/day.**
 
-**Each report** (one ultrasonic tank, DHCP, HTTPS):
+**Each LoRa report (rev C tank node):** boot, measure (as below, 56 mAs), then
+one packet: the E220 wakes (~10 ms), sends ~30 bytes at 2.4 kbps air rate
+(~0.3 s at ~110 mA ≈ 35 mAs) and sleeps. Per report ≈ **~100 mAs ≈ 0.03 mAh**,
+a third of a WiFi report. At every 15 min: 0.4 + 96 × 0.03 ≈ **3.3 mAh/day**;
+the 5 V 0.5 W panel's ~40 mAh on a bad day still covers it twelve times over.
+The always-listening roles (B, C) draw ~17 mA RX plus the ESP32, so they run on
+an adapter.
+
+**Each WiFi report** (rev B, or a rev C node with no coordinator):
+
+(one ultrasonic tank, DHCP, HTTPS):
 
 | Phase | Current | Time | Charge |
 |---|---|---|---|
@@ -233,7 +285,11 @@ Keys are random 32-byte tokens; only SHA-256 hashes are stored. A site is create
 
 ## 8. Open items (honest list)
 
-- Nothing is built. Rev B is fab-ready (`hardware/kicad/dowsy_node/`), not ordered; no bench current measured.
+- Nothing is built. Rev C is fab-ready (`hardware/kicad/dowsy_node/`), not ordered; no bench current measured.
+- LoRa: confirm the E220's 865–867 MHz use (channel 15/16, 22 dBm) against India's current WPC
+  licence-exemption notification before deploying. Range through the enclosure with the whip
+  lying flat: test.
+- Firmware for rev C: LoRa packet format, the tank → motor rules engine, coordinator bridge.
 - CN3058E TEMP window with the chosen divider: bench-verify at 0 °C (freezer) and 50 °C.
 - Actual sleep current: measure.
 - Zener dissipation with a full battery in full sun: use a 0.5 W panel and measure DZ1's temperature (rev B review H1).

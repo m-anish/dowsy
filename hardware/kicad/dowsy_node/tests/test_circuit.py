@@ -1,10 +1,11 @@
 """Electrical intent of circuit.py, checked on the netlist it writes.
 
 Pin numbers are the footprint pad numbers (what gets soldered), not symbol
-pin names: Q AO3401A 1 G 2 S 3 D; D 1 K 2 A; LED (JLC) 1 A 2 K;
+pin names: Q AO3401A / AO3400A 1 G 2 S 3 D; D 1 K 2 A; LED (JLC) 1 A 2 K;
 CN3058E 1 TEMP 2 ISET 3 GND 4 VIN 5 BAT 6 DONE# 7 CHRG# 8 FB 9 EP;
-RT9080 1 VIN 2 GND 3 EN 4 NC 5 VOUT; TPV803S 1 GND 2 RESET# 3 VCC;
-MT3608 1 SW 2 GND 3 FB 4 EN 5 IN 6 NC; tact switch 1 A 2 B 3 C 4 D (A+B, C+D).
+RT9080 1 VIN 2 GND 3 EN 4 NC 5 VOUT; TLV803S/TPV803S 1 GND 2 RESET# 3 VCC;
+MT3608 1 SW 2 GND 3 FB 4 EN 5 IN 6 NC; tact switch 1 A 2 B 3 C 4 D (A+B, C+D);
+E220-900T22D 1 M0 2 M1 3 RXD 4 TXD 5 AUX 6 VCC 7 GND, 8-10 fixing holes.
 """
 
 import re
@@ -86,7 +87,7 @@ def test_passives_at_least_0805():
 
 def test_no_loop_port(N, C):
     assert not [n for n in N if "LOOP" in n.upper()]
-    assert not {"U6", "Q3", "J6"} & set(C)
+    assert "J6" not in C
 
 
 # ------------------------------------------------------------------ values
@@ -115,7 +116,7 @@ def test_sleep_path(N):
 
 
 def test_dividers_on_vsw(N):
-    for ref in ("R20", "R21", "R22"):
+    for ref in ("R20", "R22"):
         assert ref in refs_on(N, "VSW"), ref
     assert net_of(N, "J5", 1) == "VSW"
 
@@ -192,9 +193,10 @@ def test_strapping_pullups(N, C):
 
 
 def test_gpio_map(N):
-    want = {18: "VBAT_ADC", 17: "ONEWIRE", 16: "AUX_IO2", 15: "AUX_IO3", 3: "NTC_ADC",
+    # pad -> net: 16 IO2, 15 IO3, 3 IO4, 10 IO10 carry the radio and relay (rev C)
+    want = {18: "VBAT_ADC", 17: "ONEWIRE", 16: "RF_M", 15: "RF_TXD", 3: "RELAY_EN",
             4: "SENSE_EN_N", 5: "TRIG_A", 6: "ECHO_A_IO", 7: "LED_N", 8: "BOOT",
-            10: "AUX_IO10", 13: "TRIG_B", 14: "ECHO_B_IO", 11: "U0RXD", 12: "U0TXD"}
+            10: "RF_RXD", 13: "TRIG_B", 14: "ECHO_B_IO", 11: "U0RXD", 12: "U0TXD"}
     for pin, net in want.items():
         assert net_of(N, "U4", pin) == net, f"U4 pin {pin}"
 
@@ -258,14 +260,34 @@ def test_echo_dividers(N, C):
 def test_sensing(N):
     assert other_net(N, "R20", "ONEWIRE") == "VSW"
     assert net_of(N, "J5", 2) == "ONEWIRE" and net_of(N, "J5", 3) == "GND"
-    assert other_net(N, "R21", "NTC_ADC") == "VSW"
-    assert other_net(N, "RT2", "NTC_ADC") == "GND"
-    assert other_net(N, "C14", "NTC_ADC") == "GND"
     assert other_net(N, "R22", "VBAT_ADC") == "VSW"
     assert other_net(N, "R23", "VBAT_ADC") == "GND"
     assert other_net(N, "C15", "VBAT_ADC") == "GND"
 
 
-def test_aux_port(N):
-    aux = ("VSW", "AUX_IO3", "AUX_IO10", "AUX_IO2", "GND")
-    assert [net_of(N, "J7", p) for p in range(1, 6)] == list(aux)
+def test_no_board_ntc(N, C):
+    """Rev C reads temperature from the ESP32-C3's internal sensor."""
+    assert "RT2" not in C and "NTC_ADC" not in N
+
+
+# ------------------------------------------------------------------ radio, relay
+def test_radio(N, C):
+    """E220 UART LoRa on 3V3. M0+M1 share IO2 with a 10k pull-up, so the module
+    sits in mode 3 (sleep) whenever the ESP32 isn't driving it. Crossed UART.
+    AUX is left open (it must not be held low at power-up)."""
+    assert [net_of(N, "U6", p) for p in range(1, 7)] == ["RF_M", "RF_M", "RF_RXD", "RF_TXD", None, "3V3"]
+    for p in range(7, 11):
+        assert net_of(N, "U6", p) == "GND", p
+    assert other_net(N, "R9", "RF_M") == "3V3" and value(C["R9"]["value"]) == 10e3
+    for c in ("C14", "C16"):
+        assert {net_of(N, c, 1), net_of(N, c, 2)} == {"3V3", "GND"}, c
+    assert value(C["C16"]["value"]) >= 22e-6
+
+
+def test_relay_port(N, C):
+    """J7: VIN, RELAY- (AO3400A low side), GND. Gate pulled down so the relay
+    stays off through reset; flyback diode from RELAY- to VIN."""
+    assert [net_of(N, "J7", p) for p in range(1, 4)] == ["VIN_CHG", "RELAY_N", "GND"]
+    assert [net_of(N, "Q3", p) for p in range(1, 4)] == ["RELAY_EN", "GND", "RELAY_N"]
+    assert other_net(N, "R21", "RELAY_EN") == "GND" and value(C["R21"]["value"]) == 100e3
+    assert net_of(N, "D3", 1) == "VIN_CHG" and net_of(N, "D3", 2) == "RELAY_N"

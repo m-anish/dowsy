@@ -16,55 +16,100 @@
 | ---: | --- | --- | --- | --- |
 | 3 | 10uF 25V | C1, C2, C7 | C0805 | [C15850](https://www.lcsc.com/product-detail/C15850.html), CL21A106KAYNNNE |
 | 1 | 100uF 6.3V | C3 | C1206 | [C15008](https://www.lcsc.com/product-detail/C15008.html), CL31A107MQHNNNE |
-| 3 | 100nF | C4, C8, C10 | C0805 | [C49678](https://www.lcsc.com/product-detail/C49678.html), CC0805KRX7R9BB104 |
+| 4 | 100nF | C4, C8, C10, C14 | C0805 | [C49678](https://www.lcsc.com/product-detail/C49678.html), CC0805KRX7R9BB104 |
 | 3 | 1uF | C5, C6, C9 | C0805 | [C28323](https://www.lcsc.com/product-detail/C28323.html), CL21B105KBFNNNE |
-| 3 | 22uF 25V | C11, C12, C13 | C0805 | [C45783](https://www.lcsc.com/product-detail/C45783.html), CL21A226MAQNNNE |
-| 2 | 10nF | C14, C15 | C0805 | [C1710](https://www.lcsc.com/product-detail/C1710.html), CL21B103KBANNNC |
+| 4 | 22uF 25V | C11, C12, C13, C16 | C0805 | [C45783](https://www.lcsc.com/product-detail/C45783.html), CL21A226MAQNNNE |
+| 1 | 10nF | C15 | C0805 | [C1710](https://www.lcsc.com/product-detail/C1710.html), CL21B103KBANNNC |
 | 1 | SS34 | D1 | SMA_L4.3-W2.6-LS5.2-RD | [C8678](https://www.lcsc.com/product-detail/C8678.html), SS34 |
-| 1 | B5819W | D2 | SOD-123_L2.7-W1.6-LS3.7-RD-1 | [C8598](https://www.lcsc.com/product-detail/C8598.html), B5819W |
-| 1 | 5V6 1.5W | DZ1 | SMA_L4.3-W2.6-LS5.2-RD | [C20555](https://www.lcsc.com/product-detail/C20555.html), 1SMA5919BT3G |
-| 1 | 0.75A hold | F1 | R1206 | [C269118](https://www.lcsc.com/product-detail/C269118.html), SMD1206B075TF/16 |
+| 2 | B5819W | D2, D3 | SOD-123_L2.7-W1.6-LS3.7-RD-1 | [C8598](https://www.lcsc.com/product-detail/C8598.html), B5819W |
 | 1 | SOLAR | J1 | CONN-TH_P3.50_KF350-3.5-2P | [C474892](https://www.lcsc.com/product-detail/C474892.html), KF350-3.5-2P |
 | 1 | BATTERY | J2 | CONN-TH_P3.50_KF350-3.5-2P | [C474892](https://www.lcsc.com/product-detail/C474892.html), KF350-3.5-2P |
 | 1 | PROBE A | J3 | RJ11_DS1133-S40BPX | [C77856](https://www.lcsc.com/product-detail/C77856.html), DS1133-S40BPX |
 | 1 | PROBE B | J4 | RJ11_DS1133-S40BPX | [C77856](https://www.lcsc.com/product-detail/C77856.html), DS1133-S40BPX |
 | 1 | DS18B20 | J5 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | [C144394](https://www.lcsc.com/product-detail/C144394.html), B3B-XH-A(LF)(SN) |
-| 1 | AUX | J7 | JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical | [C157991](https://www.lcsc.com/product-detail/C157991.html), B5B-XH-A(LF)(SN) |
+| 1 | RELAY | J7 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | [C144394](https://www.lcsc.com/product-detail/C144394.html), B3B-XH-A(LF)(SN) |
 | 1 | PROG | J8 | PinHeader_1x06_P2.54mm_Vertical | [C492405](https://www.lcsc.com/product-detail/C492405.html), PZ254V-11-06P |
-| 1 | 22uH 1A | L1 | IND-SMD_L4.0-W4.0 | [C431278](https://www.lcsc.com/product-detail/C431278.html), CMLW4030S220MST |
 | 1 | CHRG red | LED1 | LED0805-RD | [C84256](https://www.lcsc.com/product-detail/C84256.html), NCD0805R1 |
 | 1 | STATUS red | LED2 | LED0805-RD | [C84256](https://www.lcsc.com/product-detail/C84256.html), NCD0805R1 |
 | 2 | AO3401A | Q1, Q2 | SOT-23_L2.9-W1.3-P1.90-LS2.4-BR | [C15127](https://www.lcsc.com/product-detail/C15127.html), AO3401A |
+| 1 | AO3400A | Q3 | SOT-23_L2.9-W1.3-P1.90-LS2.4-BR | [C20917](https://www.lcsc.com/product-detail/C20917.html), AO3400A |
 | 1 | 15k 1% | R1 | R0805 | [C17475](https://www.lcsc.com/product-detail/C17475.html), 0805W8F1502T5E |
 | 1 | 3.9k 1% | R2 | R0805 | [C17614](https://www.lcsc.com/product-detail/C17614.html), 0805W8F3901T5E |
 | 1 | 30k 1% | R3 | R0805 | [C17621](https://www.lcsc.com/product-detail/C17621.html), 0805W8F3002T5E |
 | 4 | 1k | R4, R8, R14, R15 | R0805 | [C17513](https://www.lcsc.com/product-detail/C17513.html), 0805W8F1001T5E |
-| 2 | 100k | R5, R10 | R0805 | [C149504](https://www.lcsc.com/product-detail/C149504.html), 0805W8F1003T5E |
-| 6 | 10k | R6, R7, R9, R16, R18, R21 | R0805 | [C17414](https://www.lcsc.com/product-detail/C17414.html), 0805W8F1002T5E |
+| 3 | 100k | R5, R10, R21 | R0805 | [C149504](https://www.lcsc.com/product-detail/C149504.html), 0805W8F1003T5E |
+| 5 | 10k | R6, R7, R9, R16, R18 | R0805 | [C17414](https://www.lcsc.com/product-detail/C17414.html), 0805W8F1002T5E |
 | 2 | 10k 1% | R11, R13 | R0805 | [C17414](https://www.lcsc.com/product-detail/C17414.html), 0805W8F1002T5E |
 | 1 | 75k 1% | R12 | R0805 | [C17819](https://www.lcsc.com/product-detail/C17819.html), 0805W8F7502T5E |
 | 2 | 15k | R17, R19 | R0805 | [C17475](https://www.lcsc.com/product-detail/C17475.html), 0805W8F1502T5E |
 | 1 | 4.7k | R20 | R0805 | [C17673](https://www.lcsc.com/product-detail/C17673.html), 0805W8F4701T5E |
 | 2 | 470k | R22, R23 | R0805 | [C17709](https://www.lcsc.com/product-detail/C17709.html), 0805W8F4703T5E |
-| 2 | 10k B3950 | RT1, RT2 | R0805 | [C51597](https://www.lcsc.com/product-detail/C51597.html), CMFB103F3950FANT |
 | 1 | RESET | SW1 | SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5 | [C318884](https://www.lcsc.com/product-detail/C318884.html), TS-1187A-B-A-B |
 | 1 | BOOT | SW2 | SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5 | [C318884](https://www.lcsc.com/product-detail/C318884.html), TS-1187A-B-A-B |
-| 1 | CN3058E | U1 | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3 | [C112011](https://www.lcsc.com/product-detail/C112011.html), CN3058E |
-| 1 | RT9080-33 | U2 | TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL | [C841192](https://www.lcsc.com/product-detail/C841192.html), RT9080-33GJ5 |
-| 1 | TPV803S 2.93V | U3 | SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR | [C2842356](https://www.lcsc.com/product-detail/C2842356.html), TPV803S-3STR |
-| 1 | ESP32-C3-WROOM-02-N4 | U4 | BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB | [C2934560](https://www.lcsc.com/product-detail/C2934560.html), ESP32-C3-WROOM-02-N4 |
-| 1 | MT3608 | U5 | SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL | [C84817](https://www.lcsc.com/product-detail/C84817.html), MT3608 |
+| 1 | E220-900T22D | U6 | EBYTE_E220-900T22D |  |
 
 <!-- kifab:end -->
 
 ## What this is
 
-The dowsy node, rev B: one 80 x 50 mm board that sits in a printed ASA box near
-a water tank, measures up to two tanks with waterproof ultrasonic probes
-(AJ-SR04M / JSN-SR04T), reports over WiFi and runs on one LiFePO4 cell charged
-by a small 5 V solar panel. Design: `docs/superpowers/specs/2026-12-01-dowsy-node-board-design.md`
-in the dowsy repo. Rev A (`hardware/atopile-prompt.md`) was never built; rev B
-is rev A with these changes:
+The dowsy node, rev C: one 103 x 50 mm board that sits in a printed ASA box.
+Every board carries the same LoRa radio, and its role is set by what is
+fitted and how it is powered (`docs/architecture.md` §1):
+
+- **(A) Tank node:** solar + LiFePO4. Measures up to two tanks with waterproof
+  ultrasonic probes (AJ-SR04M / JSN-SR04T) and reports over LoRa.
+- **(B) Motor node:** a 5 V adapter on J1 (the cell stays as backup), with
+  the pump contactor's relay module on J7. Its radio is always listening, and
+  it runs the site's rules ("ground tank has water and the roof tank is low:
+  pump until full").
+- **(C) Coordinator:** a 5 V adapter. It listens on LoRa and bridges to WiFi
+  and the dashboard.
+
+Design: `docs/superpowers/specs/2026-12-01-dowsy-node-board-design.md` in the
+dowsy repo. Rev A (`hardware/atopile-prompt.md`) was never built. Rev B was
+never ordered.
+
+Rev C is rev B with these changes:
+
+- **LoRa radio U6, EBYTE E220-900T22D** (LLCC68, 22 dBm, UART), hand-fitted on
+  header pins in a 23 mm strip on the right, which widens the board from
+  80 to 103 mm. Its SMA jack stands out of the bottom edge at the right. The
+  right-angle whip lies flat and runs left along that edge, outside the
+  board (x ~131-187), clear of the probe jacks on the top edge. So the screw
+  terminals moved to the bottom-left corner, left of the whip's tip. It runs from
+  3V3 (C16 22 uF + C14 100 nF at its pins), so nothing back-feeds it.
+  - UART on IO10 (to RXD) and IO3 (from TXD).
+  - M0 and M1 are tied together on IO2, with R9 (10k) to 3V3. While the
+    ESP32 sleeps they float high, which puts the module in mode 3 (sleep,
+    ~5 uA). The same pull-up keeps the IO2 strapping pin high at reset.
+  - AUX is left open (held low at power-up it forces the module's
+    bootloader).
+  - **India: set channel 15 or 16** (865.125 / 866.125 MHz, inside the
+    865-867 MHz licence-free band). The factory default, 873.125 MHz, is
+    outside it.
+- **Relay output J7** (JST B3B-XH-A): 1 VIN, 2 RELAY-, 3 GND. VIN is J1's
+  input, so it is 5 V on an adapter-powered node. RELAY- is Q3 (AO3400A),
+  low-side and open-drain, switched by IO4. R21 (100k) holds the gate low
+  through reset. D3 (B5819W) is the flyback diode to VIN. It drives a 5 V
+  relay module or a bare 5 V relay coil, which then switches the pump's
+  contactor. Mains never comes onto this board.
+- **AUX port gone.** Its GPIOs now serve the radio and the relay.
+- **Board NTC (RT2) gone.** The firmware uses the ESP32-C3's internal
+  temperature sensor for speed-of-sound compensation; the DS18B20 port is
+  still there for tank-air temperature. RT1, the charger's cell NTC, stays.
+- **Probe jacks turned 180 degrees.** Rev B had their mouths facing into the
+  board. The footprint's panel line now sits on the top edge, so the mouth
+  overhangs by 1.3 mm.
+- **Adapter-powered nodes (B, C):** fit R1 = 6.8k 1% 0805 instead of
+  15k. That gives ~180 mA charge instead of 81 mA, since the adapter isn't
+  limited like a panel. DZ1 still clamps J1 at 5.6 V, so use a regulated 5 V
+  adapter.
+- **3D models** for the E220 and its antenna (`lib/src/E220-900T22D.FCStd`,
+  built in FreeCAD). The antenna is a 50 mm right-angle SMA whip, shown
+  turned flat and pointing left along the bottom edge, as it sits in the
+  enclosure. The upright variant is in the footprint, hidden.
+
+Rev B was rev A with these changes:
 
 - **No 4-20 mA port.** Tanks are at most 1.5-2 m deep, which the ultrasonic
   probes cover; the 15 V loop boost, shunt and J6 are gone.
@@ -73,21 +118,18 @@ is rev A with these changes:
   (JP1, not fitted) bypasses it, see below.
 - **Probe ports are 6P4C modular jacks** (J3, J4: Connfly DS1133-S40BPX,
   C77856), which take a standard RJ11 4-wire plug. They latch and are sturdier
-  than JST-XH (todo #37). They sit on the top edge with the plug opening
-  facing out; the jack front overhangs the edge by ~4 mm.
-- **AUX port J7** (JST B5B-XH-A, C157991): 1 VSW (switched, off in sleep),
-  2 IO3, 3 IO10, 4 IO2, 5 GND. It carries the spare GPIOs, for an extra sensor or a motor
-  controller's logic inputs (todo #37). IO3 is also ADC1_CH3, and IO3/IO10 can
-  be an I2C pair. IO2 is a strapping pin with a 10k pull-up (R9): nothing on J7
-  may pull it low at reset. The pins are 3.3 V logic, straight to the module.
-  It replaces test pads TP1/TP2.
+  than JST-XH (todo #37). They sit on the top edge (rev C turned them so the
+  plug opening really faces out).
+- **AUX port J7** (JST B5B-XH-A): spare GPIOs IO2, IO3, IO10 with VSW. It
+  replaced test pads TP1/TP2, and rev C replaced it with the radio and relay.
 - **Both LEDs in the bottom-right corner:** LED1 CHRG and LED2 STAT side by
   side, with R4. Fit different colours to tell them apart (both are red
   0805s in the BOM).
 - **Only the red "charging" LED** on the charger (the green "done" LED is gone).
 - **Two parts swapped for stock:** F1 SMD1206B075TF/16 (C269118) replaces the
-  out-of-stock SMD1206P075TF; U3 TPV803S-3STR (C2842356, 2.93 V, open-drain,
-  same SOT-23 pinout) replaces the APX803L-29 (3 in stock). The boost parts
+  out-of-stock SMD1206P075TF; U3 is now TI's TLV803SDBZR (C132016, 2.93 V,
+  open-drain, same SOT-23 pinout; stocked in India), replacing the APX803L-29
+  (3 in stock) by way of the TPV803S-3STR. The boost parts
   needed no swap (inductor stock 812; the 75k is a JLC "preferred" part).
 - **Every resistor and capacitor is 0805 or larger** (all JLC Basic except the
   75k), so any part can be reworked with an ordinary iron.
@@ -96,11 +138,12 @@ is rev A with these changes:
   swap: ESP32-C3-WROOM-02U-N4, C2926676.
 
 Layout: each block sits by the connector it serves.
-- **Top edge:** the AUX port, the two probe jacks and the DS18B20 connector, each with its resistors below. The probe resistors stand upright, with labels beside them.
-- **Bottom-right corner:** both LEDs (CHRG, STAT) and R4.
+- **Top edge:** the relay output (J7, Q3, D3, R21), the two probe jacks and the DS18B20 connector, each with its parts below. The probe resistors stand upright, with labels beside them.
+- **Right strip:** the E220 radio, flush with the bottom edge, its pin row at the top with C14 and C16 above VCC and GND; the SMA jack out of the bottom edge.
+- **Bottom, left of the radio:** both LEDs (CHRG, STAT) and R4.
 - **Left edge:** the module, with the 3V3 regulator and its caps under it.
-- **Bottom edge:** the solar input J1 with the charger around it, and the battery J2 with its fuse, FET, bulk caps and the charge-temperature NTC.
-- **Right edge:** the programming header and buttons with the reset/boot parts.
+- **Bottom-left corner:** the solar input J1 and battery J2, side by side and left of the whip's tip. The charger (D1, DZ1, U1 and its resistors) sits above them. Along the edge to J2's right: the cell NTC RT1, fuse, reverse-polarity FET and bulk caps. The LDO and its caps are behind the whip in the middle.
+- **Left of the radio:** the programming header and buttons with the reset/boot parts.
 - **Middle:** the sensing dividers, sensor switch and 5.1 V boost.
 
 Parts sit in aligned rows, 0805s horizontal at ~4.5 mm pitch. Every part carries its reference
@@ -112,7 +155,7 @@ over (`test_back_pin_labels`):
 - DS18B20: VSW, DATA, GND;
 - solar: PV+, PV-;
 - battery: BAT+, BAT-;
-- AUX: VSW, IO3, IO10, IO2, GND;
+- relay: VIN, RLY-, GND;
 - J8: GND, 3V3, TX, RX, EN, IO9.
 
 It also carries the panel and cell notes, the Starstuck Lab mark (7.5 mm) and
@@ -120,13 +163,36 @@ dowsy.starstucklab.com.
 
 Board facts: 2 layers, 1.6 mm, JLC standard rules. The antenna end of U4
 overhangs the left edge (Espressif's preferred placement; no copper beyond the
-pad field). The probe jacks overhang the top edge by ~4 mm. Four M3 holes, 4 mm from the corners, for heat-set inserts in the
-printed box. The CN3058E's exposed pad has six GND vias. GND is poured on both
+pad field). The probe jacks overhang the top edge by 1.3 mm, and the E220's SMA jack the
+bottom edge by 12.5 mm. Four M3 holes for heat-set inserts in the printed box:
+three 4 mm from the corners, and the bottom-right one at x = 176, left of
+the radio (it sits where rev B's corner was). The CN3058E's exposed pad has six GND vias. GND is poured on both
 layers.
 
 ## Hand-fitted parts
 
-JLC assembles the 56 SMD parts (BOM/CPL in `build/`). Solder these yourself:
+JLC places the 49 Basic SMD parts (BOM/CPL in `build/`). The nine JLC Extended
+parts are out of JLC's BOM and placement file (`HAND_SMD` in `parts.py`): buy
+them in India and fit them after the boards arrive. That saves JLC's $3-per-type
+Extended fee and the import duty on their value (`assembly-options.md`).
+
+| Ref | Part | MPN | Notes |
+| --- | --- | --- | --- |
+| U4 | ESP32-C3 module | ESP32-C3-WROOM-02-N4 | Hotplate: paste on all pads including the 3 x 3 ground grid. Antenna end overhangs the left edge |
+| U1 | Li charger, SOP-8 + exposed pad | CN3058E | Hotplate: the exposed pad is the charger's heatsink and GND |
+| L1 | 22 uH, 4 x 4 mm, >= 1 A | CMLW4030S220MST | Terminals underneath: hotplate or hot air |
+| U5 | Boost, SOT-23-6 | MT3608 | |
+| U2 | 3.3 V LDO, TSOT-23-5 | RT9080-33GJ5 | |
+| U3 | 2.93 V supervisor, SOT-23 | TLV803SDBZR | Or TPV803S-3STR / APX803S-29: same pinout |
+| DZ1 | 5.6 V 1.5 W zener, SMA | 1SMA5919BT3G | Mind the band (cathode) |
+| F1 | 0.75 A hold PTC, 1206 | SMD1206B075TF/16 | |
+| RT1 | 10k B3950 NTC, 0805 | CMFB103F3950FANT | The charger's cell sensor, beside J2 |
+
+Fit them first (hotplate parts, then the iron parts), and the connectors last:
+the connector housings shouldn't go on the hotplate. JLC's stencil may also
+paste the hand-fit pads; if they arrive tinned, flux them and reflow.
+
+Then solder the connectors:
 
 | Ref | Part | LCSC | Notes |
 | --- | --- | --- | --- |
@@ -134,10 +200,11 @@ JLC assembles the 56 SMD parts (BOM/CPL in `build/`). Solder these yourself:
 | J2 | KF350-3.5-2P screw terminal | C474892 | BAT: pin 1 (left, "+") cell +, pin 2 GND |
 | J3, J4 | Connfly DS1133-S40BPX 6P4C jack (RJ11 plug) | C77856 | Probe A, B: 1 5V, 2 TRIG, 3 ECHO, 4 GND. One plug per cable, at the board end; hand-wire the probe end. Phone cords are often wired reversed (pin 1 to 4), so buzz each cable out with a meter before powering: a reversed cable puts 5 V on the probe's GND. |
 | J5 | JST B3B-XH-A (3-pin) | C144394 | DS18B20: 1 VSW (switched 3.2-3.6 V), 2 DATA, 3 GND |
-| J7 | JST B5B-XH-A (5-pin) | C157991 | AUX: 1 VSW (switched), 2 IO3, 3 IO10, 4 IO2 (strap: keep high at reset), 5 GND |
+| J7 | JST B3B-XH-A (3-pin) | C144394 | RELAY: 1 VIN (J1's input), 2 RELAY- (open drain, Q3), 3 GND. Motor nodes only; leave unfitted elsewhere |
 | J8 | 1x6 2.54 mm header | C492405 | Programming: GND, 3V3, TX, RX, EN, IO9 (BOOT) |
+| U6 | EBYTE E220-900T22D on 2.54 mm header pins | — | Buy in India ([Hubtronics](https://hubtronics.in/e220-900t22d)). Solder a 7-pin header (pins 1-7) and three single pins (holes 8-10, GND) into the module, then into the board, so the module stands 2.5 mm up and the SMA end is anchored. Fit an 868 MHz SMA-male whip (right-angle, ~50 mm). Never transmit without the antenna. |
 
-Fitted parts: **63** (56 SMD by JLC + 7 connectors by hand). JP1 is not fitted.
+Fitted parts: **66** (49 SMD by JLC; 9 SMD, 7 connectors and the radio by hand). JP1 is not fitted.
 
 ## Bypass build (no 5.1 V boost)
 
@@ -156,14 +223,16 @@ dropout and 3V3 sits near 2.9 V.
 
 ## Ordering at JLC
 
-Economic PCBA, top side, 56 SMD parts. The connectors (J1-J5, J7, J8) are left out
-of the BOM and CPL; order them with the boards and solder them by hand.
+Economic PCBA, top side, 49 SMD parts, all JLC Basic (no Extended fees). The
+connectors (J1-J5, J7, J8), the radio U6 and the nine Extended parts (U1-U5,
+L1, RT1, F1, DZ1) are left out of the BOM and CPL; fit them by hand (see
+Hand-fitted parts).
 
 - **Edge rails: required.** JLC wants component bodies at least 2.5 mm from
-  the edges the machine grips. On the bare 80 x 50 board, U4's antenna
-  overhangs the left edge, C9 sits 0.6 mm from it and RT1 is 2.2 mm from the
-  bottom edge. Choose "Edge rails: added by JLCPCB", on the two 80 mm edges
-  (top and bottom). All three parts then clear the clamped edges.
+  the edges the machine grips. On the bare 103 x 50 board the bottom row
+  (F1, Q1, C3, C4, the LEDs) sits 2.3-2.9 mm from the bottom edge, and C9
+  0.6 mm from the left edge. Choose "Edge rails: added by JLCPCB", on the
+  two 103 mm edges (top and bottom). The parts then clear the clamped edges.
 - Everything else is within Economic limits: top side only, SMD only,
   smallest part 0805, nothing finer than the ESP32 module's pads.
 - Board options: 2 layers, 1.6 mm, HASL, any colour. Board-level DFM is
@@ -183,6 +252,9 @@ labelled (addendum in the review).
 TP1/TP2, and both LEDs moved to the bottom-right corner (todo #37). Pads grown to JLC's 0.25 mm
 annular ring (`make_footprints.py`), and `route.py`'s stub cleanup now keeps traces that tee
 into a hand-routed track.
+2026-12-02: rev C. E220 LoRa radio, relay output, RT2 removed, probe jacks turned 180 degrees,
+JLC BOM cut to Basic parts only. `route.py` now gives Freerouting an outline 0.12 mm inside the
+real one, so tracks keep JLC's 0.3 mm from the edge. Not yet reviewed with kicad-happy.
 
 ## Flashing and wiring notes
 
@@ -201,8 +273,17 @@ into a hand-routed track.
   Never drive it high: at VBAT 3.6 V a 3.3 V high leaves Q2 slightly on.
 - Soft-start makes turn-off slow (~10 ms, R10 x C10): stop the probes before
   releasing SENSE_EN_N.
-- IO2, IO3 and IO10 go to the AUX port J7, with switched VSW: turn VSW on
-  (SENSE_EN_N low) before talking to anything there.
+- Radio: UART1 with TX on IO10 and RX on IO3, 9600 baud (the E220's
+  default). Drive IO2 low for mode 0 (normal) before sending. Release it
+  (input) before deep sleep, so R9 puts the module in mode 3. Wait for the
+  module to settle after a mode change (the E220 manual gives the timing;
+  AUX isn't wired, so use a fixed delay). Set the channel once in mode 3
+  (registers, 9600 8N1). Channel 15 or 16 for India.
+- Temperature: the ESP32-C3's internal sensor (`temperature_sensor` driver)
+  reads die temperature, close to enclosure air after deep sleep. Use the
+  DS18B20 when fitted.
+- Relay: IO4 high turns Q3 on. It is low through reset and deep sleep (R21),
+  but hold the pin low in deep sleep anyway, as the motor node never sleeps.
 
 ## How it is built
 
@@ -213,7 +294,7 @@ kifab finds kicad-cli).
 
 | Step | Command | What |
 | --- | --- | --- |
-| Footprints | `make footprints` | logo + vendored KiCad footprints and 3D models -> `lib/dowsy/` |
+| Footprints | `make footprints` | logo, the E220 footprint (with FreeCAD-built 3D models of it and its antenna) and vendored KiCad footprints and 3D models -> `lib/dowsy/` |
 | Circuit | `make net` | `circuit.py` (SKiDL 3, parts from `parts.py`) -> `dowsy_node.net` |
 | Schematic | `make sch` | `schematic.py` (kicad-sch-api) draws a net-label schematic; `make pdf` -> `build/dowsy_node_schematic.pdf` |
 | Drawing == circuit | `make check` | `check_netlist.py`: kicad-cli netlist vs SKiDL netlist |

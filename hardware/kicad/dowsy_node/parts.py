@@ -1,4 +1,4 @@
-"""dowsy node rev B: every part, by reference designator.
+"""dowsy node rev C: every part, by reference designator.
 
 Single table shared by circuit.py (connectivity), schematic.py (drawing) and the
 README. Each entry: (symbol "lib:name", footprint "lib:name", value, LCSC#).
@@ -27,6 +27,24 @@ search). Changes from rev A (hardware/atopile-prompt.md):
     soldered; Anish 2026-12-02, todo #37: sturdier, latching probe cables).
   - TP1/TP2 (IO3/IO10 test pads) -> J7 AUX, JST B5B-XH-A (C157991): VSW,
     IO3, IO10, IO2, GND for an extra sensor or a motor controller (todo #37).
+  - U3   TPV803S-3STR -> TI TLV803SDBZR (C132016; Evelta stocks it in India):
+         same 2.93 V open-drain reset and SOT-23 pinout, so the JLC TPV803S
+         symbol and footprint stay.
+  - JLC places Basic parts only (Anish 2026-12-02): the nine Extended types
+    (HAND_SMD) are bought in India and hand-fitted, saving the $3-per-type
+    fee and duty on their value. See assembly-options.md.
+
+Rev C (Anish 2026-12-02): every board carries a LoRa radio, so one board
+serves as tank node (solar), motor node (5 V adapter, relay out) or
+coordinator (5 V adapter, WiFi):
+  - U6   EBYTE E220-900T22D (LLCC68 LoRa, UART, 850-930 MHz; run in India's
+         865-867 MHz band), soldered by its header pins, SMA jack out of the
+         bottom edge, the whip lying flat along it. On IO10 (to its RXD), IO3 (from its TXD) and IO2 (M0+M1).
+  - J7 AUX (5-pin) -> J7 RELAY (3-pin JST-XH): VIN, RELAY- (Q3 open drain,
+    D3 flyback to VIN), GND. Q3 is driven from IO4.
+  - RT2/R21/C14 (board NTC on IO4) removed: firmware uses the ESP32-C3's
+    internal temperature sensor for speed-of-sound correction. R21 and C14
+    are reused for the relay gate pull-down and the radio's 100 nF.
 
 ESP32-C3-WROOM-02 vs -02U (checked from JLC's vendored footprints, since the
 Espressif PDFs would not download): pins 1-18 sit at the same 1.5 mm pitch,
@@ -46,8 +64,12 @@ copper on both layers.
 # Board outline (mm): origin and size, and the four M3 holes (4 mm in from the
 # corners). 80 x 50 is the spec's ceiling; the labelled, hand-solderable layout
 # uses all of it.
-X0, Y0, W, H = 100.0, 100.0, 80.0, 50.0
-HOLES = ((X0 + 4, Y0 + 4), (X0 + W - 4, Y0 + 4), (X0 + 4, Y0 + H - 4), (X0 + W - 4, Y0 + H - 4))
+X0, Y0, W, H = 100.0, 100.0, 103.0, 50.0
+# Rev C widened the board 23 mm for the radio, which sits flush with the
+# bottom edge of the new strip. So the top-right hole moves out to the new
+# corner, above the radio, and the bottom-right one stays at rev B's x (176),
+# left of it.
+HOLES = ((X0 + 4, Y0 + 4), (X0 + W - 4, Y0 + 4), (X0 + 4, Y0 + H - 4), (X0 + 76, Y0 + H - 4))
 
 # Keep-out in U4 footprint coordinates (mm): x0, y0, x1, y1.
 ANTENNA_KEEPOUT = (-9.0, -13.1, 9.0, -7.0)
@@ -80,7 +102,7 @@ PARTS = {
     "U2": ("jlcpcb:RT9080-33GJ5", "jlcpcb:TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL", "RT9080-33", "C841192"),
     "C5": ("Device:C", C0805, "1uF", "C28323"),
     "C6": ("Device:C", C0805, "1uF", "C28323"),
-    "U3": ("jlcpcb:TPV803S-3STR", "jlcpcb:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR", "TPV803S 2.93V", "C2842356"),
+    "U3": ("jlcpcb:TPV803S-3STR", "jlcpcb:SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR", "TLV803S 2.93V", "C132016"),
     # ---- MCU
     "U4": ("RF_Module:ESP32-C3-WROOM-02", "jlcpcb:BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB",
            "ESP32-C3-WROOM-02-N4", "C2934560"),
@@ -124,16 +146,21 @@ PARTS = {
     # ---- sensing
     "J5": ("Connector_Generic:Conn_01x03", "dowsy:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical", "DS18B20", "C144394"),
     "R20": ("Device:R", R0805, "4.7k", "C17673"),
-    "R21": ("Device:R", R0805, "10k", "C17414"),
-    "RT2": ("Device:Thermistor_NTC", "jlcpcb:R0805", "10k B3950", "C51597"),
-    "C14": ("Device:C", C0805, "10nF", "C1710"),
     "R22": ("Device:R", R0805, "470k", "C17709"),
     "R23": ("Device:R", R0805, "470k", "C17709"),
     "C15": ("Device:C", C0805, "10nF", "C1710"),
+    # ---- LoRa radio (rev C)
+    "U6": ("dowsy_src:E220-900T22D", "dowsy:EBYTE_E220-900T22D", "E220-900T22D", ""),
+    "C16": ("Device:C", C0805, "22uF 25V", "C45783"),
+    "C14": ("Device:C", C0805, "100nF", "C49678"),
+    # ---- relay output (motor node)
+    "J7": ("Connector_Generic:Conn_01x03", "dowsy:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical", "RELAY", "C144394"),
+    "Q3": ("Transistor_FET:AO3400A", "jlcpcb:SOT-23_L2.9-W1.3-P1.90-LS2.4-BR", "AO3400A", "C20917"),
+    "D3": ("Device:D_Schottky", "jlcpcb:SOD-123_L2.7-W1.6-LS3.7-RD-1", "B5819W", "C8598"),
+    "R21": ("Device:R", R0805, "100k", "C149504"),
     # ---- programming and test
     "J8": ("Connector_Generic:Conn_01x06", "dowsy:PinHeader_1x06_P2.54mm_Vertical", "PROG", "C492405"),
     # ---- AUX: spare GPIOs + switched supply (todo #37)
-    "J7": ("Connector_Generic:Conn_01x05", "dowsy:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical", "AUX", "C157991"),
 }
 
 # Manufacturer part numbers, by LCSC number (from JLC's catalogue, 2026-12-01).
@@ -168,18 +195,23 @@ MPN = {
     "C45783": "CL21A226MAQNNNE",
     "C17477": "0805W8F0000T5E",
     "C77856": "DS1133-S40BPX",
-    "C157991": "B5B-XH-A(LF)(SN)",
+    "C20917": "AO3400A",
     "C144394": "B3B-XH-A(LF)(SN)",
     "C492405": "PZ254V-11-06P",
     "C269118": "SMD1206B075TF/16",
-    "C2842356": "TPV803S-3STR",
+    "C132016": "TLV803SDBZR",
 }
 
 # Not fitted in the default build (BOM/CPL exclude them).
 DNP = {"JP1"}
 
 # Hand-soldered through-hole parts (not in the JLC BOM/CPL; listed in the README).
-HAND_FITTED = {"J1", "J2", "J3", "J4", "J5", "J7", "J8"}
+HAND_FITTED = {"J1", "J2", "J3", "J4", "J5", "J7", "J8", "U6"}
+
+# JLC Extended parts, hand-fitted after JLC places the Basic ones: out of the
+# JLC BOM/CPL, bought in India (assembly-options.md). Paste and hotplate for
+# U4 and U1's ground pads.
+HAND_SMD = {"U1", "U2", "U3", "U4", "U5", "L1", "RT1", "F1", "DZ1"}
 
 # Copper only, nothing to buy.
 BOARD_ONLY = set()
@@ -190,9 +222,9 @@ POWER_NETS = ("PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "VSW", "V5", "3V
 
 def short_value(ref):
     """The value as printed beside the part: '10uF 25V' -> '10u', '75k 1%' -> '75k'."""
-    special = {"RT1": "NTC", "RT2": "NTC", "F1": "0.75A", "DZ1": "5V6", "LED1": "CHRG", "LED2": "STAT",
-               "JP1": "BYPASS", "U4": "ESP32-C3", "U2": "RT9080", "U3": "TPV803", "D2": "B5819",
-               "J1": "SOLAR", "J2": "BAT", "J8": "PROG", "J3": "PROBE A", "J4": "PROBE B", "J7": "AUX",
+    special = {"RT1": "NTC", "F1": "0.75A", "DZ1": "5V6", "LED1": "CHRG", "LED2": "STAT",
+               "JP1": "BYPASS", "U4": "ESP32-C3", "U2": "RT9080", "U3": "TLV803", "D2": "B5819",
+               "J1": "SOLAR", "J2": "BAT", "J8": "PROG", "J3": "PROBE A", "J4": "PROBE B", "J7": "RELAY", "U6": "E220", "Q3": "AO3400", "D3": "B5819",
                "Q1": "AO3401", "Q2": "AO3401", "SW1": "RESET", "SW2": "BOOT"}
     if ref in special:
         return special[ref]

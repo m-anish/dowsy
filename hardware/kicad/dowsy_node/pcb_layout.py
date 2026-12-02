@@ -11,17 +11,22 @@ hand-routed boost hot loop (locked, so the autorouter keeps it), outline,
 mounting holes, antenna keep-out and silkscreen. route.py routes the rest with
 Freerouting and pours GND.
 
-Board: 80 x 50 mm, origin (100, 100). Functional blocks sit by the connector
+Board: 103 x 50 mm, origin (100, 100). Functional blocks sit by the connector
 they serve, everything else in aligned rows (0805 parts horizontal, ~4.5 mm
 pitch), and every part carries its reference and value on the silkscreen:
-  - top edge:     J3, J4 probe jacks (6P4C, opening outwards, front overhanging
-                  the edge) and J5 DS18B20, each with its resistors in a row below
+  - top edge:     J7 relay out, J3, J4 probe jacks (6P4C, opening outwards,
+                  front overhanging the edge) and J5 DS18B20, each with its
+                  parts in a row below
   - left edge:    U4 ESP32-C3-WROOM-02, antenna overhanging the board (Espressif's
                   preferred placement); 3V3 regulator and decoupling under it
   - middle:       sensing dividers, sensor switch and the 5.1 V boost
-  - bottom edge:  J1 solar with the charger around it, J2 battery with its
-                  fuse, reverse-polarity FET and bulk caps
-  - right edge:   J8 programming header, RESET/BOOT buttons, EN/BOOT/LED parts
+  - bottom edge:  J1 solar and J2 battery at the left end, the charger above
+                  them, J2's NTC, fuse, FET and bulk caps in a row to its right,
+                  the LEDs; the E220's SMA at the right end, its whip lying left
+                  along the edge outside the board (x ~130-181), so the
+                  terminals stay left of it
+  - right:        J8 programming header, RESET/BOOT buttons, EN/BOOT/LED parts;
+                  the E220 radio in its own strip at the right edge
 """
 
 import json
@@ -213,29 +218,33 @@ def row(y, items, rot=0, label="NS"):
 put("U4", X0 + 7.0, 124.0, 90, label=None)
 
 # Top edge: probe and temperature connectors, each with its parts in a row below.
-# Probe jacks: rotated so the plug opening faces the top edge. The contacts
-# rise just behind the mouth (the 3D model's contact comb and springs are at
-# that end), with the locating pegs (pads 5, 6) 2.4 mm further in. With the
-# origin 4 mm in from the edge the contact pads stay 0.85 mm inside it and the
-# mouth overhangs by ~0.5 mm, so a plug goes straight in from outside.
-JACK_Y = Y0 + 4.0
-put("J3", 131.8, JACK_Y, 90, "S2")
-put("J4", 148.3, JACK_Y, 90, "S2")
+# Probe jacks: rotated so the plug opening faces the top edge. The mouth is at
+# the footprint's -x end, beyond the locating pegs (pads 5, 6); the contacts
+# are at the back. Rev C fixes rev B, which had them 180 degrees round with
+# the mouth facing into the board. The footprint's silk panel line (x = -7.13)
+# sits on the board edge, so the mouth overhangs by 1.3 mm and a plug goes
+# straight in from outside.
+JACK_PANEL = 7.13
+JACK_Y = Y0 + JACK_PANEL
+put("J3", 131.8, JACK_Y, 270, "S2")
+put("J4", 148.3, JACK_Y, 270, "S2")
 put("J5", 159.7, 103.2, 0, "S2")
-# AUX port top left: courtyard just clear of the M3 hole's, 0.75 mm from J3.
-put("J7", 110.4, 103.2, 0, "S2")
 # The jacks reach 12.6 mm into the board, so the probe resistors stand upright
 # with their labels beside them (a ~3 mm row instead of ~6.5 mm).
 row(116.2, [("R14", 125.3), ("R16", 130.8), ("R17", 136.3),      # probe A: TRIG 1k, ECHO divider
             ("R15", 142.3), ("R18", 147.8), ("R19", 153.3)],     # probe B
     rot=90, label="E")
 row(116.5, [("R20", 161.5)])                                    # DS18B20 pull-up
-# Under J7: IO2's strapping pull-up, beside J7 pin 4 (IO2).
-put("R9", 116.8, 111.0, 0, "E")
+# Relay output top left (rev B's AUX spot), on the cable wall with the probe
+# jacks and the antenna, next to the ESP32's IO4: J7, then its gate
+# pull-down, FET and flyback diode in a row under it.
+put("J7", 110.4, 103.2, 0, "S2")
+row(111.0, [("R21", 103.0), ("Q3", 107.5), ("D3", 113.2)])
+# IO2's strapping pull-up (also holds the radio's M0/M1 high in sleep).
+put("R9", 118.3, 111.0, 0, "E")
 
 # Middle: sensing dividers, sensor switch, 5.1 V boost.
-row(121.0, [("R22", 118.5), ("R23", 123.0), ("C15", 127.5),      # VBAT/2
-            ("R21", 132.0), ("RT2", 136.5), ("C14", 141.0)])     # board NTC
+row(121.0, [("R22", 118.5), ("R23", 123.0), ("C15", 127.5)])     # VBAT/2
 row(126.4, [("Q2", 118.5), ("R10", 123.5), ("R11", 128.0), ("C10", 132.5),
             ("JP1", 137.0)])                                    # 0 R boost bypass, not fitted
 
@@ -266,26 +275,41 @@ row(139.0, [("R8", 168.0), ("R7", 172.5)])                                # stat
 row(146.0, [("R4", 160.5)])
 row(146.0, [("LED1", 165.5), ("LED2", 170.5)], rot=180)
 
-# Bottom left, under the module: 3V3 rail.
-row(137.0, [("C9", 102.3), ("C7", 107.0), ("C8", 111.7)])   # EN cap right under U4's EN pin (Espressif); 3V3 bulk + 100n
-row(143.5, [("U2", 108.8), ("C6", 113.2), ("C5", 118.0)])   # LDO with its output and input caps
+# Rev C strip (x > 180): the E220 LoRa module as drawn (rotated 0), its SMA
+# jack out of the bottom edge. In the box the right-angle whip lies flat and
+# runs left along the bottom edge, about 11-21 mm out, from x ~181 to ~130:
+# clear of the probe jacks (top edge) and left of it the screw terminals.
+# Its board edge sits 0.5 mm inside ours; the SMA overhangs by 12.5 mm. Pins
+# 1-7 face up the board at y = 115; its decoupling sits above VCC/GND (pins 6,
+# 7), the top-right mounting hole beyond.
+put("U6", 199.62, 115.0, 0, label=None)
+row(110.5, [("C14", 185.5), ("C16", 194.0)], label="N2")   # 100n nearest VCC (pin 6)
 
-# Bottom: solar input J1 with the charger around it.
-put("J1", 125.0, 146.0, 0, "E")
+
+# Bottom left, under the module: U4's EN cap and 3V3 decoupling.
+row(137.0, [("C9", 102.3), ("C7", 107.0), ("C8", 111.7)])   # EN cap right under U4's EN pin (Espressif); 3V3 bulk + 100n
+# The LDO has no connector to sit by, so it takes the middle of the bottom,
+# behind the whip, between the charger and the LEDs.
+row(139.0, [("U2", 146.8), ("C6", 151.6), ("C5", 156.6)])   # LDO with its output and input caps
+
+# Bottom left: the two screw terminals, left of the whip's tip (x ~130) so
+# their wires leave the edge clear of it. Solar J1 under the charger's input
+# diodes, battery J2 beside it.
+put("J1", 112.0, 146.0, 0, "N2")
 row(132.0, [("R1", 126.5), ("R2", 131.0), ("R3", 135.5), ("C1", 140.0)])
 put("D1", 118.7, 139.0, 180, "N")            # cathode (pad 1) right, towards the charger
 put("DZ1", 126.4, 139.0, 180, "N")
 put("U1", 134.5, 139.0, 90, "NS")
 row(139.0, [("C2", 141.4)])
 
-# Bottom: battery J2 with its fuse, reverse-polarity FET, bulk caps and the
-# charger's temperature NTC (RT1 must sense the cell, so it sits beside J2).
-put("J2", 150.0, 146.0, 0, "E")
-row(139.0, [("F1", 146.5), ("Q1", 152.5), ("C3", 158.0), ("C4", 163.5)])
-put("RT1", 143.4, 146.0, 90, "W")
+# Battery J2 with, in a row along the edge to its right, the charger's
+# temperature NTC (RT1 must sense the cell, so it sits right beside J2), the
+# fuse, reverse-polarity FET and bulk caps.
+put("J2", 121.5, 146.0, 0, "N2")
+row(146.5, [("RT1", 128.0), ("F1", 133.0), ("Q1", 138.5), ("C3", 144.0), ("C4", 149.5)])
 
-for j in ("J3", "J4"):   # contacts at the edge, pegs behind them: opening faces the edge
-    assert P(j, "5")[1] > P(j, "1")[1] and P(j, "2")[1] - 0.75 >= Y0 + 0.5
+for j in ("J3", "J4"):   # pegs toward the edge, contacts behind them: the mouth faces out
+    assert P(j, "5")[1] < P(j, "1")[1] < P(j, "2")[1] and P(j, "5")[1] - 1.55 >= Y0 + 0.5
 assert P("D2", "1")[0] > P("D2", "2")[0] and P("C12", "1")[1] > P("C12", "2")[1]
 assert P("R13", "1")[1] > P("R13", "2")[1] and P("R12", "2")[1] > P("R12", "1")[1]
 assert abs(P("L1", "2")[1] - P("U5", "1")[1]) < 1e-6 and abs(P("D2", "2")[0] - P("U5", "1")[0]) < 1e-6
@@ -525,6 +549,8 @@ labels("U4", None, at=((115.6, 126.0), (115.6, 120.5), "c"), angle=90)
 # U5: no room above (C11) or beside (R13), so it reads vertically in the gap
 # between L1 and U5.
 labels("U5", None, at=((UX - 2.65, UY + 2.3), (UX - 2.65, UY - 2.1), "c"), angle=90)   # reads upward: "U5 MT3608"
+# U6: inside the module's outline (visible until the module is fitted).
+labels("U6", None, at=((192.0, 130.0), (192.0, 132.5), "c"))
 
 # Polarity: "+" just outside pin 1 (left) of each screw terminal.
 for ref in ("J1", "J2"):
@@ -568,13 +594,13 @@ def back_label(s, x, y, rot, just):
 # board flipped over (where the wires go in). JSTs: rotated, running from the
 # pin into the board. Screw terminals: rotated, from the pin upwards. J8: level
 # with each pin.
-PIN_NAMES = {"J5": ("VSW", "DATA", "GND"), "J7": ("VSW", "IO3", "IO10", "IO2", "GND"), "J1": ("PV+", "PV-"), "J2": ("BAT+", "BAT-")}
+PIN_NAMES = {"J5": ("VSW", "DATA", "GND"), "J7": ("VIN", "RLY-", "GND"), "J1": ("PV+", "PV-"), "J2": ("BAT+", "BAT-")}
 # Probe jacks: contacts on a staggered 1.02 mm pitch, too tight for a label per
-# pin, so a numbered legend just behind the contacts, between the pegs.
+# pin, so a numbered legend just behind the contacts (away from the mouth).
 for ref in ("J3", "J4"):
     jx = pcbnew.ToMM(fps[ref].GetPosition().x)
     for k, s in enumerate(("1 5V", "2 TRIG", "3 ECHO", "4 GND")):
-        back_label(s, jx, JACK_Y + 1.75 + 1.2 * k, 0, "c")
+        back_label(s, jx, JACK_Y + 4.1 + 1.2 * k, 0, "c")
 for ref, names in PIN_NAMES.items():
     for k, s in enumerate(names, start=1):
         px, py = P(ref, str(k))
@@ -587,8 +613,8 @@ for k, s in enumerate(("GND", "3V3", "TX", "RX", "EN", "IO9"), start=1):
     back_label(s, px - 1.6, py, 0, "l")
 # Notes that matter when wiring the terminals.
 back_label("5 V 0.5 W panel", P("J1", "1")[0] + 1.75, 138.8, 0, "c")
-back_label("1x LiFePO4 cell", P("J2", "1")[0] + 1.75, 138.8, 0, "c")
-back_label("dowsy · rev B · starstucklab", 140.0, 129.0, 0, "c")
+back_label("1x LiFePO4 cell", P("J2", "1")[0] + 7.5, 138.8, 0, "c")
+back_label("dowsy · rev C · starstucklab", 140.0, 129.0, 0, "c")
 back_label("dowsy.starstucklab.com", 140.0, 131.2, 0, "c")
 logo = io.FootprintLoad(FP_LIBS["dowsy"], LOGO)
 logo.SetFPID(pcbnew.LIB_ID("dowsy", LOGO))

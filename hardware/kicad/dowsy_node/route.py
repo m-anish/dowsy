@@ -83,6 +83,16 @@ def grow_smd_pads(text, grow=150):
 
 
 text = grow_smd_pads(text)
+# Freerouting keeps copper only its default 0.2 mm clearance from the outline,
+# under JLC's 0.3 mm edge rule. Hand it a rectangle pulled in by 0.12 mm.
+import re
+m = re.search(r"\(boundary\s*\(path pcb 0((?:\s+-?\d+)+)\)", text)
+nums = [int(v) for v in m.group(1).split()]
+xs, ys = nums[0::2], nums[1::2]
+x0, x1, y0, y1 = min(xs) + 120, max(xs) - 120, min(ys) + 120, max(ys) - 120
+inset = f"(boundary\n      (path pcb 0  {x1} {y0}  {x0} {y0}  {x0} {y1}  {x1} {y1}  {x1} {y0})"
+assert len(xs) == 5, "board outline is not a rectangle"
+text = text[:m.start()] + inset + text[m.end():]
 open(dsn, "w").write(text)
 
 env = dict(os.environ,

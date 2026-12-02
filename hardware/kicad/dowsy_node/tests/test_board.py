@@ -128,8 +128,8 @@ def _box_point_dist(box, pt):
 
 def test_outline_size(outline):
     w, h = outline[2] - outline[0], outline[3] - outline[1]
-    assert w <= 80 and h <= 50, (w, h)
-    # 80 x 50 is the spec's ceiling; the labelled, hand-solderable layout uses it.
+    assert w <= 103 and h <= 50, (w, h)
+    # Rev C: 80 x 50 plus a 23 mm strip on the right for the E220 radio.
 
 
 def _silk_texts(node):
@@ -162,8 +162,9 @@ def test_silk_labels(fps):
 
 
 def test_power_track_widths(pcb):
-    """Power nets are routed in the 0.5 mm net class. Only the hand-routed
-    0.35 mm link from U5.IN to U5.EN (shorter than 1.2 mm) may be narrower."""
+    """Power nets are routed in the 0.5 mm net class. Only short neck-downs
+    (under 1.2 mm) may be narrower: the hand-routed U5.IN-U5.EN link, and
+    escapes from fine-pitch pads such as U2.GND between its two VBAT pins."""
     narrow = []
     for seg in _find(pcb, "segment"):
         net = _find(seg, "net")[0][1].lstrip("/")
@@ -171,7 +172,7 @@ def test_power_track_widths(pcb):
             continue
         w = float(_find(seg, "width")[0][1])
         (x1, y1), (x2, y2) = _xy(_find(seg, "start")[0]), _xy(_find(seg, "end")[0])
-        if w < 0.5 - 1e-6 and not (net == "VSW" and math.hypot(x2 - x1, y2 - y1) < 1.2):
+        if w < 0.5 - 1e-6 and not math.hypot(x2 - x1, y2 - y1) < 1.2:
             narrow.append((net, w))
     assert not narrow, sorted(set(narrow))
 
