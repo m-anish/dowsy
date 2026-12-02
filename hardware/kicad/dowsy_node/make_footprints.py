@@ -136,7 +136,11 @@ def smd_pad(fp, num, x, y, w, h):
 
 
 def outline(fp, layer, x0, y0, x1, y1, width):
-    for (a, b) in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+    lines(fp, layer, width, ((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0)))
+
+
+def lines(fp, layer, width, *segments):
+    for (a, b) in segments:
         seg = pcbnew.PCB_SHAPE(fp)
         seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
         seg.SetStart(V(*a))
@@ -207,7 +211,10 @@ def sx1262():
     for n in range(9, 17):
         smd_pad(fp, n, cx, y1 + (16 - n) * 2.0, 2.0, 1.0)
     outline(fp, pcbnew.F_Fab, -w / 2, -h / 2, w / 2, h / 2, 0.1)
-    outline(fp, pcbnew.F_SilkS, -w / 2 - 0.15, -h / 2 - 0.15, w / 2 + 0.15, h / 2 + 0.15, 0.15)
+    # Silkscreen body outline, broken where the castellated pads cross it.
+    sx, sy, top = w / 2 + 0.15, h / 2 + 0.15, y1 - 0.5 - 0.3
+    lines(fp, pcbnew.F_SilkS, 0.15, ((-sx, -sy), (sx, -sy)), ((-sx, sy), (sx, sy)),
+          ((-sx, -sy), (-sx, top)), ((sx, -sy), (sx, top)))
     ix, iy = -w / 2 + 3.4, -h / 2 + 2.6
     outline(fp, pcbnew.F_Fab, ix - 1.5, iy - 1.5, ix + 1.5, iy + 1.5, 0.1)
     fab_text(fp, "IPEX", ix, iy + 2.6)
@@ -252,10 +259,10 @@ def s09():
     for num, x, y in ((1, px, -5.5), (2, px, -3.0), (3, px, 5.5), (4, -px, 5.5), (5, -px, -3.0)):
         smd_pad(fp, num, x, y, 2.6, 1.4)
     outline(fp, pcbnew.F_Fab, -w / 2, -h / 2, w / 2, h / 2, 0.1)
-    outline(fp, pcbnew.F_SilkS, -w / 2 + 1.9, -h / 2 - 0.15, w / 2 - 1.9, h / 2 + 0.15, 0.15)
-    for s, x, y in (("EN", px - 3.0, -5.5), ("IN+", px - 3.2, -3.0), ("IN-", px - 3.2, 5.5),
-                    ("OUT+", -px + 3.6, 5.5), ("OUT-", -px + 3.6, -3.0)):
-        fab_text(fp, s, x, y, size=0.9, layer=pcbnew.F_SilkS)
+    outline(fp, pcbnew.F_SilkS, -w / 2 + 2.3, -h / 2 - 0.15, w / 2 - 2.3, h / 2 + 0.15, 0.15)
+    for s, x, y in (("EN", px - 3.4, -5.5), ("IN+", px - 3.8, -3.0), ("IN-", px - 3.8, 5.5),
+                    ("OUT+", -px + 4.2, 5.5), ("OUT-", -px + 4.2, -3.0)):
+        fab_text(fp, s, x, y, size=1.0, layer=pcbnew.F_SilkS)
     fab_text(fp, "UNVERIFIED: check vs real module", 0, 0, size=0.8)
     m = 0.25
     outline(fp, pcbnew.F_CrtYd, -w / 2 - 0.8 - m, -h / 2 - m, w / 2 + 0.8 + m, h / 2 + m, 0.05)

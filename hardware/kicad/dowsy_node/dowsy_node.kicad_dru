@@ -94,3 +94,11 @@
 	(constraint clearance (min 0.127mm))
 )
 # <<< kifab design rules
+
+# J4, the single-probe build's jack, sits under J3's port 1 by design: only
+# one of the two is ever fitted. Their courtyards may overlap; pad and hole
+# clearances still apply (tests/test_board.py::test_alt_jack_clear_of_block).
+(rule "J4 under J3 (alternatives, never both fitted)"
+	(condition "A.Reference == 'J3' && B.Reference == 'J4'")
+	(constraint courtyard_clearance (min -100mm))
+)

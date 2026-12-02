@@ -604,14 +604,6 @@
       },
       {
         "netclass": "Power",
-        "pattern": "SW"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/SW"
-      },
-      {
-        "netclass": "Power",
         "pattern": "GND"
       }
     ]

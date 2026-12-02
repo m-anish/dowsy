@@ -6,27 +6,25 @@ Run with KiCad's bundled Python (it ships pcbnew):
 
 Rebuilds the board from scratch each run. Footprints come from the netlist that
 kicad-cli exports from dowsy_node.kicad_sch, so they stay linked to their
-symbols ("Update PCB from Schematic" works in the GUI). Then: placement, the
-hand-routed boost hot loop (locked, so the autorouter keeps it), outline,
+symbols ("Update PCB from Schematic" works in the GUI). Then: placement, outline,
 mounting holes, antenna keep-out and silkscreen. route.py routes the rest with
 Freerouting and pours GND.
 
-Board: 103 x 50 mm, origin (100, 100). Functional blocks sit by the connector
-they serve, everything else in aligned rows (0805 parts horizontal, ~4.5 mm
-pitch), and every part carries its reference and value on the silkscreen:
-  - top edge:     J7 relay out, J3, J4 probe jacks (6P4C, opening outwards,
-                  front overhanging the edge) and J5 DS18B20, each with its
-                  parts in a row below
-  - left edge:    U4 ESP32-C3-WROOM-02, antenna overhanging the board (Espressif's
-                  preferred placement); 3V3 regulator and decoupling under it
-  - middle:       sensing dividers, sensor switch and the 5.1 V boost
-  - bottom edge:  J1 solar and J2 battery at the left end, the charger above
-                  them, J2's NTC, fuse, FET and bulk caps in a row to its right,
-                  the LEDs; the E220's SMA at the right end, its whip lying left
-                  along the edge outside the board (x ~130-181), so the
-                  terminals stay left of it
-  - right:        J8 programming header, RESET/BOOT buttons, EN/BOOT/LED parts;
-                  the E220 radio in its own strip at the right edge
+Board: 100 x 85 mm, origin (100, 100). Functional blocks sit by the connector
+they serve, everything else in aligned rows, and every part carries its
+reference and value on the silkscreen:
+  - top edge:     J3, the 8-port RJ11 block, mouths out over the edge (J4, the
+                  single-probe build's jack, under its port 1); J5 DS18B20 and
+                  J7 relay out at the right, their parts in a row below
+  - behind J3:    the probe resistors, one upright group per port in line with
+                  its mouth column, ports 1-4 then 5-8
+  - right edge:   U8 ESP-12F (coordinator only), antenna end on the edge over a
+                  copper keep-out; its straps, BOOT button and J8 below it
+  - centre:       U7 ATmega4809 with its caps, RESET and the UPDI header; the
+                  battery divider to its left; U6 SX1262 to its right
+  - bottom:       J1 solar and J2 battery at the left with the charger and
+                  battery parts (rev C arrangement), the LDO, the S09 probe rail
+                  and its switch parts, the LEDs in the bottom-right corner
 """
 
 import json
@@ -41,7 +39,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from netlist import _find, _sexp  # noqa: E402
-from parts import ANTENNA_KEEPOUT, HOLES, PARTS, POWER_NETS, H, W, X0, Y0, short_value  # noqa: E402
+from parts import ANTENNA_KEEPOUT, HOLES, POWER_NETS, RJ_PORT_PADS, H, W, X0, Y0, short_value  # noqa: E402
 
 KICAD = "/Applications/KiCad/KiCad.app/Contents"
 KICAD_CLI = f"{KICAD}/MacOS/kicad-cli"
@@ -53,7 +51,6 @@ LOGO = "Logo_StarstuckLab_7.5mm"
 BOARD = os.path.join(HERE, "dowsy_node.kicad_pcb")
 PROJECT = os.path.join(HERE, "dowsy_node.kicad_pro")
 
-LOOP, SIGNAL = 0.6, 0.25          # hand-routed boost loop / feedback widths, mm
 VIA_D, VIA_DRILL = 0.8, 0.3       # 0.25 mm annular ring: the JLC rule kifab set
 
 mm = pcbnew.FromMM
@@ -212,131 +209,104 @@ def row(y, items, rot=0, label="NS"):
         put(ref, x, y, rot, label)
 
 
-# ESP32 module: rotated 90 so the antenna points left (-x). Its footprint y =
-# -7.0 (the end of the pad field) sits on the left board edge, so the antenna
-# strip (footprint y < -7.4) overhangs the board.
-put("U4", X0 + 7.0, 124.0, 90, label=None)
-
-# Top edge: probe and temperature connectors, each with its parts in a row below.
-# Probe jacks: rotated so the plug opening faces the top edge. The mouth is at
-# the footprint's -x end, beyond the locating pegs (pads 5, 6); the contacts
-# are at the back. Rev C fixes rev B, which had them 180 degrees round with
-# the mouth facing into the board. The footprint's silk panel line (x = -7.13)
-# sits on the board edge, so the mouth overhangs by 1.3 mm and a plug goes
-# straight in from outside.
+# ---- top edge: the RJ11 block, the alternative single jack, J5 and J7
+# J3, the 8-port block, turned 180 so its mouths face the top edge. The
+# datasheet body (25.3 deep) ends at footprint y = 13.35: that face goes on the
+# board edge. JLC's outline reaches 3 mm further (the shield tabs), so whichever
+# is right, the mouths are flush with or beyond the edge.
+BLOCK_PANEL = 13.35
+BX, BY = 133.0, Y0 + BLOCK_PANEL
+put("J3", BX, BY, 180, label=None)
+# J4, the single-probe build's jack (not fitted with J3), under port 1: its
+# panel line (footprint x = -7.13) on the edge too. Centred on port 1 its peg
+# would land on J3's shield pin 36, so it sits 3 mm toward port 2.
 JACK_PANEL = 7.13
-JACK_Y = Y0 + JACK_PANEL
-put("J3", 131.8, JACK_Y, 270, "S2")
-put("J4", 148.3, JACK_Y, 270, "S2")
-put("J5", 159.7, 103.2, 0, "S2")
-# The jacks reach 12.6 mm into the board, so the probe resistors stand upright
-# with their labels beside them (a ~3 mm row instead of ~6.5 mm).
-row(116.2, [("R14", 125.3), ("R16", 130.8), ("R17", 136.3),      # probe A: TRIG 1k, ECHO divider
-            ("R15", 142.3), ("R18", 147.8), ("R19", 153.3)],     # probe B
-    rot=90, label="E")
-row(116.5, [("R20", 161.5)])                                    # DS18B20 pull-up
-# Relay output top left (rev B's AUX spot), on the cable wall with the probe
-# jacks and the antenna, next to the ESP32's IO4: J7, then its gate
-# pull-down, FET and flyback diode in a row under it.
-put("J7", 110.4, 103.2, 0, "S2")
-row(111.0, [("R21", 103.0), ("Q3", 107.5), ("D3", 113.2)])
-# IO2's strapping pull-up (also holds the radio's M0/M1 high in sleep).
-put("R9", 118.3, 111.0, 0, "E")
-
-# Middle: sensing dividers, sensor switch, 5.1 V boost.
-row(121.0, [("R22", 118.5), ("R23", 123.0), ("C15", 127.5)])     # VBAT/2
-row(126.4, [("Q2", 118.5), ("R10", 123.5), ("R11", 128.0), ("C10", 132.5),
-            ("JP1", 137.0)])                                    # 0 R boost bypass, not fitted
-
-# Boost core around U5 at (UX, UY): the dowsy_boost loop, opened up for 0805
-# parts and labels. L1 left of U5 on the SW pin's line; D2 under U5 with its
-# anode under SW; C12/C13 upright, V5 pads in line with D2's cathode and GND
-# pads facing U5.GND (review M2: the hot loop closes on top copper).
-UX, UY = 149.5, 127.0
-put("U5", UX, UY, 0, label=None)
-put("C11", UX + 1.0, UY - 3.7, 0, "N")       # pad 1 (VSW) straight above U5.IN, 1.4 mm from it
-put("L1", UX - 6.0, UY + 1.15, 0, "N")       # pad 2 (SW) level with U5.SW; room for U5's label
-put("D2", UX + 0.75, UY + 4.6, 180, "S")     # anode (pad 2) under U5.SW
-put("C12", UX + 5.2, UY + 3.6, 90, "S")      # pad 1 (V5) down, pad 2 (GND) up
-put("C13", UX + 10.4, UY + 3.6, 90, "S")
-put("R13", UX + 5.2, UY - 1.0, 90, "E")      # pad 1 (FB) on U5's centre line
-put("R12", UX + 10.4, UY - 1.0, 270, "E")    # pad 2 (FB) on U5's centre line
-
-# Right edge: programming header, buttons, EN/BOOT/status parts.
-put("J8", 177.0, 112.5, 0, "S")
-put("SW1", 168.0, 115.0, 0, "N2")
-put("SW2", 168.0, 124.5, 0, "N2")
-row(133.5, [("U3", 163.5), ("R5", 168.5), ("R6", 173.0)])                 # supervisor, EN pull-up, BOOT pull-up
-row(139.0, [("R8", 168.0), ("R7", 172.5)])                                # status LED resistor (over LED2 anode), IO8 pull-up
-# Both LEDs together in the bottom-right corner (Anish, 2026-12-02): CHRG with
-# its resistor R4, then STAT. Fit different colours to tell them apart. Both
-# turned 180 (anode, pad 2, on the left): LED1's anode faces R4 and its cathode
-# is free for CHRG_N from U1; LED2's anode sits under R8, its cathode under R7.
-row(146.0, [("R4", 160.5)])
-row(146.0, [("LED1", 165.5), ("LED2", 170.5)], rot=180)
-
-# Rev C strip (x > 180): the E220 LoRa module as drawn (rotated 0), its SMA
-# jack out of the bottom edge. In the box the right-angle whip lies flat and
-# runs left along the bottom edge, about 11-21 mm out, from x ~181 to ~130:
-# clear of the probe jacks (top edge) and left of it the screw terminals.
-# Its board edge sits 0.5 mm inside ours; the SMA overhangs by 12.5 mm. Pins
-# 1-7 face up the board at y = 115; its decoupling sits above VCC/GND (pins 6,
-# 7), the top-right mounting hole beyond.
-put("U6", 199.62, 115.0, 0, label=None)
-row(110.5, [("C14", 185.5), ("C16", 194.0)], label="N2")   # 100n nearest VCC (pin 6)
+put("J4", 117.8, Y0 + JACK_PANEL, 270, "S2")
+put("J5", 163.5, 103.2, 0, "S2")
+put("J7", 181.0, 103.2, 0, "S2")
+row(111.6, [("R20", 166.0)])                                     # DS18B20 pull-up under J5
+row(111.6, [("R21", 180.5), ("Q3", 186.5), ("D3", 193.0)])        # relay: gate pull-down, FET, flyback
 
 
-# Bottom left, under the module: U4's EN cap and 3V3 decoupling.
-row(137.0, [("C9", 102.3), ("C7", 107.0), ("C8", 111.7)])   # EN cap right under U4's EN pin (Espressif); 3V3 bulk + 100n
-# The LDO has no connector to sit by, so it takes the middle of the bottom,
-# behind the whip, between the charger and the LEDs.
-row(139.0, [("U2", 146.8), ("C6", 151.6), ("C5", 156.6)])   # LDO with its output and input caps
+def port_x(n):
+    return sum(P("J3", pad)[0] for pad in RJ_PORT_PADS[n]) / 4
 
-# Bottom left: the two screw terminals, left of the whip's tip (x ~130) so
-# their wires leave the edge clear of it. Solar J1 under the charger's input
-# diodes, battery J2 beside it.
-put("J1", 112.0, 146.0, 0, "N2")
-row(132.0, [("R1", 126.5), ("R2", 131.0), ("R3", 135.5), ("C1", 140.0)])
-put("D1", 118.7, 139.0, 180, "N")            # cathode (pad 1) right, towards the charger
-put("DZ1", 126.4, 139.0, 180, "N")
-put("U1", 134.5, 139.0, 90, "NS")
-row(139.0, [("C2", 141.4)])
 
-# Battery J2 with, in a row along the edge to its right, the charger's
-# temperature NTC (RT1 must sense the cell, so it sits right beside J2), the
-# fuse, reverse-polarity FET and bulk caps.
-put("J2", 121.5, 146.0, 0, "N2")
-row(146.5, [("RT1", 128.0), ("F1", 133.0), ("Q1", 138.5), ("C3", 144.0), ("C4", 149.5)])
+# Probe resistors behind the block: one upright group per port (TRIG 1k, ECHO
+# 10k, ECHO 15k), in line with its mouth column. Ports 1-4 (the lower tier) in
+# the first row, 5-8 (the upper tier, same columns) in the second.
+PROBE_ROWS = {1: 129.2, 2: 136.0}
+for n in range(1, 9):
+    x, y = port_x(n), PROBE_ROWS[1 if n <= 4 else 2]
+    row(y, [(f"R3{n}", x - 3.4), (f"R4{n}", x), (f"R5{n}", x + 3.4)], rot=90)
 
-for j in ("J3", "J4"):   # pegs toward the edge, contacts behind them: the mouth faces out
-    assert P(j, "5")[1] < P(j, "1")[1] < P(j, "2")[1] and P(j, "5")[1] - 1.55 >= Y0 + 0.5
-assert P("D2", "1")[0] > P("D2", "2")[0] and P("C12", "1")[1] > P("C12", "2")[1]
-assert P("R13", "1")[1] > P("R13", "2")[1] and P("R12", "2")[1] > P("R12", "1")[1]
-assert abs(P("L1", "2")[1] - P("U5", "1")[1]) < 1e-6 and abs(P("D2", "2")[0] - P("U5", "1")[0]) < 1e-6
-assert abs(P("C11", "1")[0] - P("U5", "5")[0]) < 1e-6
-assert abs(P("R13", "1")[1] - UY) < 1e-6 and abs(P("R12", "2")[1] - UY) < 1e-6
-assert abs(P("C12", "1")[1] - P("D2", "1")[1]) < 1e-6
+# ---- right edge: the ESP-12F, antenna end on the edge (turned 270 so the
+# antenna, footprint -y, points +x). Its 3V3 cap above pad 8; the strap and EN
+# resistors, the bulk cap, BOOT button and programming header below it.
+UX, UY = X0 + W - 12.12, 127.6
+put("U8", UX, UY, 270, label=None)
+put("C18", 177.4, 115.6, 90, "W")
+row(140.5, [("R25", 177.5), ("R9", 182.0), ("R7", 186.5), ("R26", 191.0)])   # IO15 down, IO2 up, IO0 up, RX series
+row(146.0, [("R6", 177.5), ("R5", 182.0), ("R27", 186.5), ("C17", 191.0)])   # RST up, EN down, EN series, bulk
+put("SW2", 184.0, 154.5, 0, "N2")
+put("J8", 197.0, 148.5, 0, None)
 
+# ---- centre: the 4809 (turned 90: probe pins up toward the resistor rows,
+# radio pins right toward U6, RESET/UPDI down), its caps at the supply pins.
+MX, MY = 137.0, 152.0
+put("U7", MX, MY, 90, label=None)
+put("C7", 139.25, 145.3, 0, "N2")     # VCC pad 14 (top)
+put("C9", 129.1, 150.75, 0, "W")      # AVCC pad 28 (left)
+put("C8", 136.75, 158.7, 0, "S")     # VCC pad 42 (bottom)
+put("C10", 141.6, 158.7, 0, "S")
+put("SW1", 127.2, 158.5, 0, "S2")
+put("J9", 114.5, 158.5, 90, "S2")
+row(146.0, [("R22", 106.5), ("R23", 111.0), ("C15", 115.6), ("Q4", 121.0), ("R29", 126.5)])  # VBAT divider
+
+# ---- the radio right of the 4809: SPI pins toward it, IPEX socket (bottom
+# right once turned) facing the board's middle, clear of the S09.
+RX_, RY_ = 160.0, 152.0
+put("U6", RX_, RY_, 180, label=None)
+put("C16", 171.0, 147.8, 90, "E")
+put("C14", 171.0, 154.4, 90, "E")     # 100n at VDD pad 3
+put("R28", 146.6, 159.0, 90, "E")     # NSS pull-up
+
+# ---- bottom: solar and battery terminals at the left (rev C arrangement), the
+# charger above them, the battery parts along the edge, the LDO.
+put("J1", 112.0, 181.0, 0, "N2")
+put("J2", 121.5, 181.0, 0, "N2")
+row(167.0, [("U2", 109.5), ("C6", 114.3), ("C5", 119.2)])        # LDO with its output and input caps
+row(167.0, [("R1", 126.5), ("R2", 131.0), ("R3", 135.5), ("C1", 140.0), ("R24", 144.6)])
+put("D1", 118.7, 174.0, 180, "N")            # cathode (pad 1) right, towards the charger
+put("DZ1", 126.4, 174.0, 180, "N")
+put("U1", 134.5, 174.0, 90, "NS")
+row(174.0, [("C2", 141.4)])
+row(181.5, [("RT1", 128.0), ("F1", 133.0), ("Q1", 138.8), ("C3", 144.3), ("C4", 149.8)])
+
+# Beside them the S09 probe rail (turned 180: input pads left, toward the
+# battery; V5 out on the right), its caps at its pads and its switch parts in
+# a row above it.
+SX, SY = 166.0, 176.0
+put("U5", SX, SY, 180, label=None)
+put("C11", 153.5, 176.0, 90, "N")            # VSW in
+put("C12", 178.3, 176.0, 90, "N")            # V5 out
+row(164.5, [("JP1", 152.5), ("Q2", 158.0), ("R10", 163.5), ("R11", 168.0), ("R12", 172.5), ("R13", 177.0)])
+
+# Both LEDs together in the bottom-right corner (Anish, 2026-12-02): CHRG
+# (LED1) and STAT (LED2) with their resistors above them. Turned 180: anode
+# (pad 2) on the left.
+row(173.5, [("R4", 183.0), ("R8", 188.0)])
+row(180.0, [("LED1", 183.0), ("LED2", 188.0)], rot=180)
+
+# The block's mouths face out: front shield pins and pegs nearer the edge than
+# the contacts, and the panel line on the edge.
+assert P("J3", "35")[1] < P("J3", "29")[1] < P("J3", "13")[1]
+assert P("J4", "5")[1] < P("J4", "1")[1] and P("J4", "5")[1] - 1.55 >= Y0 + 0.5
 missing = set(fps) - set(LABEL)
 assert not missing, f"unplaced: {sorted(missing)}"
 
-# Module edge on the board edge: pin 1 pad clear of the edge.
-assert abs(fps["U4"].GetPosition().x - mm(X0 + 7.0)) == 0
 
-
-# ---------------------------------------------------------------- hand-routed hot loop
-def track(net, width, *pts, layer=pcbnew.F_Cu):
-    for a, b in zip(pts, pts[1:]):
-        t = pcbnew.PCB_TRACK(board)
-        t.SetStart(V(*a))
-        t.SetEnd(V(*b))
-        t.SetWidth(mm(width))
-        t.SetLayer(layer)
-        t.SetNet(netinfo[net])
-        t.SetLocked(True)
-        board.Add(t)
-
-
+# ---------------------------------------------------------------- copper by hand
 def via(net, x, y, locked=True):
     v = pcbnew.PCB_VIA(board)
     v.SetPosition(V(x, y))
@@ -347,28 +317,6 @@ def via(net, x, y, locked=True):
     board.Add(v)
 
 
-u_sw, u_gnd, u_fb, u_en, u_in = (P("U5", n) for n in "12345")
-l_1, l_2 = P("L1", "1"), P("L1", "2")
-d_k, d_a = P("D2", "1"), P("D2", "2")
-c11_1 = P("C11", "1")
-c12_1, c12_2 = P("C12", "1"), P("C12", "2")
-c13_1, c13_2 = P("C13", "1"), P("C13", "2")
-r12_2, r13_1 = P("R12", "2"), P("R13", "1")
-
-# VSW: L1.1 up and across to C11.1, straight down into U5.IN, IN tied to EN
-track("VSW", LOOP, l_1, (l_1[0], c11_1[1]), c11_1, u_in)
-track("VSW", SIGNAL * 1.4, u_in, u_en)
-# SW: L1.2 -> U5.SW -> D2.A, one short wide node
-track("SW", LOOP + 0.2, l_2, u_sw, d_a)
-# V5: D2.K -> C12 -> C13
-track("V5", LOOP, d_k, c12_1, c13_1)
-# Hot loop return on top copper: C13/C12 GND pads -> U5.GND, two vias on it
-loop_y = c12_2[1]
-track("GND", LOOP, c13_2, c12_2, (u_gnd[0], loop_y), u_gnd)
-for x in (u_gnd[0] + 1.8, u_gnd[0] + 3.0):
-    via("GND", x, loop_y)
-# FB: up out of U5.FB under the IC body, then along U5's centre line to R13, R12
-track("FB", SIGNAL, u_fb, (u_fb[0], UY), r13_1, r12_2)
 # CN3058E GND pin and exposed pad join the GND pours solidly (no thermal
 # spokes): it sheds up to ~0.2 W into ground, and autorouting can leave pin 3
 # room for only one spoke.
@@ -409,9 +357,10 @@ for k, (x, y) in enumerate(HOLES, start=1):
     h.Value().SetVisible(False)
     board.Add(h)
 
-# Antenna keep-out: the strip beyond U4's pad field, on both copper layers.
-u4 = fps["U4"]
-ko = [u4.GetPosition() + pcbnew.VECTOR2I(mm(fy), mm(-fx))  # rotation 90: (fx, fy) -> (fy, -fx)
+# Antenna keep-out: the strip beyond U8's pad field, on both copper layers.
+# Rotation 270 maps footprint (fx, fy) to board offset (-fy, fx).
+u8 = fps["U8"]
+ko = [u8.GetPosition() + pcbnew.VECTOR2I(mm(-fy), mm(fx))
       for fx, fy in ((ANTENNA_KEEPOUT[0], ANTENNA_KEEPOUT[1]), (ANTENNA_KEEPOUT[2], ANTENNA_KEEPOUT[1]),
                      (ANTENNA_KEEPOUT[2], ANTENNA_KEEPOUT[3]), (ANTENNA_KEEPOUT[0], ANTENNA_KEEPOUT[3]))]
 z = pcbnew.ZONE(board)
@@ -430,41 +379,7 @@ for p in ko:
 board.Add(z)
 
 
-# Boost return plane: no tracks on B.Cu under the boost core, so the hot loop's
-# return path in the GND pour stays whole. Vias and the pour are allowed.
-bx = [pcbnew.ToMM(p.GetPosition().x) for r in ("U5", "L1", "D2", "C11", "C12", "C13") for p in fps[r].Pads()]
-by = [pcbnew.ToMM(p.GetPosition().y) for r in ("U5", "L1", "D2", "C11", "C12", "C13") for p in fps[r].Pads()]
-z = pcbnew.ZONE(board)
-z.SetIsRuleArea(True)
-z.SetLayer(pcbnew.B_Cu)
-z.SetDoNotAllowTracks(True)
-z.SetDoNotAllowVias(False)
-z.SetDoNotAllowPads(False)
-z.SetDoNotAllowZoneFills(False)
-z.SetDoNotAllowFootprints(False)
-z.SetZoneName("BOOST_RETURN")
-ol = z.Outline()
-ol.NewOutline()
-for x, y in ((min(bx) - 1.2, min(by) - 1.2), (max(bx) + 1.2, min(by) - 1.2),
-             (max(bx) + 1.2, max(by) + 1.2), (min(bx) - 1.2, max(by) + 1.2)):
-    ol.Append(mm(x), mm(y))
-board.Add(z)
-
-
 # ---------------------------------------------------------------- silkscreen
-def text(s, x, y, layer=pcbnew.F_SilkS, size=1.0, mirror=False, rot=0):
-    t = pcbnew.PCB_TEXT(board)
-    t.SetText(s)
-    t.SetPosition(V(x, y))
-    t.SetLayer(layer)
-    t.SetTextSize(V(size, size))
-    t.SetTextThickness(mm(max(0.15, size * 0.15)))
-    t.SetTextAngleDegrees(rot)
-    if mirror:
-        t.SetMirrored(True)
-    board.Add(t)
-
-
 B = pcbnew.B_SilkS
 TXT = 1.0          # silkscreen text height (JLC minimum), mm
 HALF = TXT / 2
@@ -544,13 +459,17 @@ for fp in fps.values():
 for ref, side in LABEL.items():
     if side:
         labels(ref, side)
-# Hand-placed: U4 along the module's right edge, U5 in the gap above it.
-labels("U4", None, at=((115.6, 126.0), (115.6, 120.5), "c"), angle=90)
-# U5: no room above (C11) or beside (R13), so it reads vertically in the gap
-# between L1 and U5.
-labels("U5", None, at=((UX - 2.65, UY + 2.3), (UX - 2.65, UY - 2.1), "c"), angle=90)   # reads upward: "U5 MT3608"
-# U6: inside the module's outline (visible until the module is fitted).
-labels("U6", None, at=((192.0, 130.0), (192.0, 132.5), "c"))
+# Hand-placed. The modules carry theirs inside their outlines (visible until
+# fitted); U8's stays clear of the antenna strip.
+labels("U5", None, at=((SX, SY - 0.7), (SX, SY + 0.7), "c"))
+labels("U6", None, at=((RX_, RY_ - 0.7), (RX_, RY_ + 0.7), "c"))
+labels("U8", None, at=((UX - 4.4, UY - 0.7), (UX - 4.4, UY + 0.7), "c"))
+# U7: lower left, between C9 and SW1. J3: right of its rear, beside the rows.
+labels("U7", None, at=((MX - 5.25, MY + 1.6), (MX - 5.25, MY + 2.8), "r"))
+labels("J3", None, at=((BX + 27.3, 128.4), (BX + 27.3, 129.6), "l"))
+# J8: reference and value under the header, pin legends to its left.
+j8x, j8y = P("J8", "6")
+labels("J8", None, at=((j8x + 1.8, j8y + 2.6), (j8x + 1.8, j8y + 3.8), "r"))
 
 # Polarity: "+" just outside pin 1 (left) of each screw terminal.
 for ref in ("J1", "J2"):
@@ -559,23 +478,17 @@ for ref in ("J1", "J2"):
     style(t, "+", bx0 - 0.9, by1 - 1.4, "c")
     board.Add(t)
 
-# J8 pin legends, left of the header.
-for k, s in enumerate(("G", "3V3", "TX", "RX", "EN", "IO9")):
+J8_NAMES = ("GND", "3V3", "TX", "RX", "EN", "IO0")
+for k, s in enumerate(("G", "3V3", "TX", "RX", "EN", "IO0")):
     t = pcbnew.PCB_TEXT(board)
     style(t, s, P("J8", str(k + 1))[0] - 1.6, P("J8", str(k + 1))[1], "r")
     board.Add(t)
 
-# Back: pin legends and the maker's mark.
-def text(s, x, y, layer=pcbnew.F_SilkS, size=1.0, mirror=False, rot=0):
+# Probe ports: each resistor group's port number to its left, on the front.
+for n in range(1, 9):
+    x, y = P(f"R3{n}", "1")[0] - 1.75, (P(f"R3{n}", "1")[1] + P(f"R3{n}", "2")[1]) / 2
     t = pcbnew.PCB_TEXT(board)
-    t.SetText(s)
-    t.SetPosition(V(x, y))
-    t.SetLayer(layer)
-    t.SetTextSize(V(size, size))
-    t.SetTextThickness(mm(max(0.15, size * 0.15)))
-    t.SetTextAngleDegrees(rot)
-    if mirror:
-        t.SetMirrored(True)
+    style(t, str(n), x, y, "c")
     board.Add(t)
 
 
@@ -590,38 +503,44 @@ def back_label(s, x, y, rot, just):
     board.Add(t)
 
 
+# Back: the block's port numbers at its mouths (the block itself covers the
+# front there), lower tier / upper tier per column, and the probe pinout once,
+# beside J4 (the single jack has the same pinout).
+for n in range(1, 5):
+    back_label(f"{n}/{n + 4}", port_x(n), Y0 + 1.8, 0, "c")
+back_label("PROBE PORTS lower/upper: 1 5V 2 TRIG 3 ECHO 4 GND", BX - 2.0, 112.6, 0, "c")
+
 # Back: a label beside every pin of every hand-wired connector, read with the
-# board flipped over (where the wires go in). JSTs: rotated, running from the
-# pin into the board. Screw terminals: rotated, from the pin upwards. J8: level
-# with each pin.
-PIN_NAMES = {"J5": ("VSW", "DATA", "GND"), "J7": ("VIN", "RLY-", "GND"), "J1": ("PV+", "PV-"), "J2": ("BAT+", "BAT-")}
-# Probe jacks: contacts on a staggered 1.02 mm pitch, too tight for a label per
-# pin, so a numbered legend just behind the contacts (away from the mouth).
-for ref in ("J3", "J4"):
-    jx = pcbnew.ToMM(fps[ref].GetPosition().x)
-    for k, s in enumerate(("1 5V", "2 TRIG", "3 ECHO", "4 GND")):
-        back_label(s, jx, JACK_Y + 4.1 + 1.2 * k, 0, "c")
+# board flipped over (where the wires go in). JSTs and J9: rotated, running from
+# the pin into the board. Screw terminals: rotated, from the pin upwards. J8:
+# level with each pin.
+PIN_NAMES = {"J5": ("3V3", "DATA", "GND"), "J7": ("VIN", "RLY-", "GND"), "J1": ("PV+", "PV-"),
+             "J2": ("BAT+", "BAT-"), "J9": ("GND", "UPDI", "3V3")}
 for ref, names in PIN_NAMES.items():
     for k, s in enumerate(names, start=1):
         px, py = P(ref, str(k))
-        if py < Y0 + H / 2:      # top edge: text runs down from below the pin
+        if py < Y0 + H / 2:      # top half: text runs down from below the pin
             back_label(s, px, py + 1.5, 90, "l")
-        else:                    # bottom edge: text runs up from above the pin
+        else:                    # bottom half: text runs up from above the pin
             back_label(s, px, py - 1.6, 90, "r")
-for k, s in enumerate(("GND", "3V3", "TX", "RX", "EN", "IO9"), start=1):
+for k, s in enumerate(J8_NAMES, start=1):
     px, py = P("J8", str(k))
     back_label(s, px - 1.6, py, 0, "l")
 # Notes that matter when wiring the terminals.
-back_label("5 V 0.5 W panel", P("J1", "1")[0] + 1.75, 138.8, 0, "c")
-back_label("1x LiFePO4 cell", P("J2", "1")[0] + 7.5, 138.8, 0, "c")
-back_label("dowsy · rev C · starstucklab", 140.0, 129.0, 0, "c")
-back_label("dowsy.starstucklab.com", 140.0, 131.2, 0, "c")
+back_label("5-6 V panel or 5 V adapter", P("J1", "1")[0] + 1.75, P("J1", "1")[1] - 7.2, 0, "c")
+back_label("1x LiFePO4 cell", P("J2", "1")[0] + 9.0, P("J2", "1")[1] - 9.6, 0, "c")
+back_label("dowsy · rev D · starstucklab", 150.0, 163.0, 0, "c")
+back_label("dowsy.starstucklab.com", 150.0, 165.2, 0, "c")
 logo = io.FootprintLoad(FP_LIBS["dowsy"], LOGO)
 logo.SetFPID(pcbnew.LIB_ID("dowsy", LOGO))
 logo.SetReference("LOGO1")
-logo.SetPosition(V(140.0, 122.0))
+logo.SetPosition(V(165.0, 133.0))
 board.Add(logo)
 logo.Flip(logo.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+
+# Renders show the 8-port build: J4's model is hidden (it is not fitted).
+for m in fps["J4"].Models():
+    m.m_Show = False
 
 
 # The LEDs keep their own polarity mark: the footprint's chamfered silkscreen

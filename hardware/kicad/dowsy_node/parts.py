@@ -33,16 +33,20 @@ E220 radio, the two single jacks.
 """
 
 # Board outline (mm): origin and size, and the four M3 holes (4 mm in from the
-# corners). 100 x 70 keeps the board inside JLC's 100 x 100 base price.
-X0, Y0, W, H = 100.0, 100.0, 100.0, 70.0
+# corners). 100 x 85 stays inside JLC's 100 x 100 base price and leaves the
+# ~95 parts hand-solderable gaps and two-layer routing room (at 100 x 70 the
+# parts and their labels alone covered ~77% of the board).
+X0, Y0, W, H = 100.0, 100.0, 100.0, 85.0
 HOLES = ((X0 + 4, Y0 + 4), (X0 + W - 4, Y0 + 4), (X0 + 4, Y0 + H - 4), (X0 + W - 4, Y0 + H - 4))
 
 # The 8-port RJ11 block (J3, dowsy:RJ11_8P_MJ5964B): port -> pads for probe
 # contacts 1-4 (1 5V, 2 TRIG, 3 ECHO, 4 GND). The datasheet numbers no pins, and
 # its front view shows all eight ports the same way up (latch slot down, toward
 # the board). Ports 1-4 are the lower tier (pads 17-32), 5-8 the upper tier
-# (pads 1-16, the rear rows), each tier numbered left to right looking into the
-# mouths, which face the footprint's +y (so the viewer's left is +x). Contact
+# (pads 1-16, the rear rows), each tier numbered from the footprint's +x end
+# (port 1, 5) to its -x end (port 4, 8). The mouths face the footprint's +y; on
+# the board (rotated 180, mouths out of the top edge) port 1 is the left-hand
+# column as the board is read, and the silkscreen prints the numbers. Contact
 # order is ascending pad number. Check every port with a meter before fitting a
 # probe (README).
 RJ_PORT_PADS = {

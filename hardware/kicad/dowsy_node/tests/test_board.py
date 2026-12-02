@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 from netlist import _find, _sexp  # noqa: E402
-from parts import ANTENNA_KEEPOUT, POWER_NETS, short_value  # noqa: E402
+from parts import ANTENNA_KEEPOUT, POWER_NETS, RJ_PORT_PADS, short_value  # noqa: E402
 
 BOARD = HERE / "dowsy_node.kicad_pcb"
 KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
@@ -58,8 +58,10 @@ class Footprint:
             angle = float(at[3]) if len(at) > 3 else self.rot   # pad orientation on the board
             if round(angle) % 180 == 90:
                 size = size[::-1]
+            net = _find(p, "net")
             out.append(dict(num=p[1], kind=p[2], xy=self.to_board(px, py), size=size,
-                            drill=float(drill[0][1]) if drill and len(drill[0]) > 1 else None))
+                            drill=float(drill[0][1]) if drill and len(drill[0]) > 1 else None,
+                            net=net[0][-1].lstrip("/") if net else ""))
         return out
 
     def body(self):
@@ -128,8 +130,7 @@ def _box_point_dist(box, pt):
 
 def test_outline_size(outline):
     w, h = outline[2] - outline[0], outline[3] - outline[1]
-    assert w <= 103 and h <= 50, (w, h)
-    # Rev C: 80 x 50 plus a 23 mm strip on the right for the E220 radio.
+    assert w <= 100 and h <= 100, (w, h)    # JLC's 100 x 100 base price
 
 
 def _silk_texts(node):
@@ -177,11 +178,6 @@ def test_power_track_widths(pcb):
     assert not narrow, sorted(set(narrow))
 
 
-def test_jp1_marked_bypass(fps):
-    """Fitting JP1 with the boost populated shorts the boost: say so on the board."""
-    assert any("BYPASS" in s for _, s in _silk_texts(fps["JP1"].node))
-
-
 def test_no_loose_silk_dots(pcb):
     """Polarity comes from the footprints' own markings; no extra dots that
     could contradict them (final review: LED anode dots vs cathode bracket)."""
@@ -189,43 +185,21 @@ def test_no_loose_silk_dots(pcb):
     assert not dots
 
 
-BOOST_PARTS = ("U5", "L1", "D2", "C11", "C12", "C13")
-BOOST_NETS = {"SW", "VSW", "V5", "FB", "GND"}
+def _pad(fps, ref, num):
+    return next(p["xy"] for p in fps[ref].pads() if p["num"] == num)
 
 
-def _boost_area(fps):
-    xs, ys = [], []
-    for ref in BOOST_PARTS:
-        for p in fps[ref].pads():
-            xs.append(p["xy"][0]); ys.append(p["xy"][1])
-    return min(xs) - 1.0, min(ys) - 1.0, max(xs) + 1.0, max(ys) + 1.0
+def _nearest(fps, ref, xy):
+    return min(math.hypot(p["xy"][0] - xy[0], p["xy"][1] - xy[1]) for p in fps[ref].pads())
 
 
-def test_boost_return_plane_clear(pcb, fps):
-    """Nothing but boost nets on the bottom layer under the boost core: the hot
-    loop's return plane stays whole (final review: EN once cut across it)."""
-    area = _boost_area(fps)
-    bad = []
-    for seg in _find(pcb, "segment"):
-        if _find(seg, "layer")[0][1] != "B.Cu":
-            continue
-        net = _find(seg, "net")[0][1].lstrip("/")
-        if net in BOOST_NETS:
-            continue
-        a, b = _xy(_find(seg, "start")[0]), _xy(_find(seg, "end")[0])
-        for k in range(11):
-            pt = (a[0] + (b[0] - a[0]) * k / 10, a[1] + (b[1] - a[1]) * k / 10)
-            if _inside(pt, area):
-                bad.append(net)
-                break
-    assert not bad, sorted(set(bad))
-
-
-def test_en_cap_at_module(fps):
-    """Espressif: the EN RC sits at the EN pin. C9's EN pad within 8 mm of U4 pin 2."""
-    en = next(p["xy"] for p in fps["U4"].pads() if p["num"] == "2")
-    c9 = [p["xy"] for p in fps["C9"].pads()]
-    assert min(math.hypot(x - en[0], y - en[1]) for x, y in c9) <= 8.0
+def test_decoupling_at_pins(fps):
+    """Each supply pin has its capacitor beside it: the 4809's VCC/AVCC pads,
+    the SX1262's VDD and the ESP-12F's VCC."""
+    for cap, ref, pad, limit in (("C7", "U7", "14", 3.0), ("C8", "U7", "42", 3.0), ("C9", "U7", "28", 3.0),
+                                 ("C14", "U6", "3", 4.0), ("C18", "U8", "8", 4.0)):
+        d = _nearest(fps, cap, _pad(fps, ref, pad))
+        assert d <= limit, f"{cap} is {d:.1f} mm from {ref}.{pad}"
 
 
 def test_vias_clear_of_pads(pcb, fps):
@@ -251,15 +225,18 @@ def test_back_pin_labels(pcb, fps):
     texts = [(_xy(_find(t, "at")[0]), t[1]) for t in _find(pcb, "gr_text")
              if _find(t, "layer") and _find(t, "layer")[0][1] == "B.SilkS"]
     missing = []
-    for ref in ("J1", "J2", "J3", "J4", "J5", "J7", "J8"):
+    # The RJ11 contacts (J3, J4) sit 1 mm apart: they share one pinout legend
+    # instead (test_port_legends).
+    for ref in ("J1", "J2", "J5", "J7", "J8", "J9"):
         for p in fps[ref].pads():
-            if ref in ("J3", "J4") and p["num"] in ("5", "6"):
-                continue    # the jacks' locating pegs: mechanical, no net
             px, py = p["xy"]
             near = [s for (x, y), s in texts if math.hypot(x - px, y - py) < 4.5]
             if not near:
                 missing.append(f"{ref}.{p['num']}")
     assert not missing, missing
+
+
+OVERLAP_OK = {("J3", "J4")}   # J4, the single-probe build's jack, sits under the block by design
 
 
 def test_no_part_overlap(fps):
@@ -271,7 +248,7 @@ def test_no_part_overlap(fps):
     for i, a in enumerate(refs):
         for b in refs[i + 1:]:
             A, B = boxes[a], boxes[b]
-            if A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]:
+            if (a, b) not in OVERLAP_OK and A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]:
                 clash.append((a, b))
     assert not clash, clash
 
@@ -287,7 +264,7 @@ def test_part_spacing(fps):
         for b in refs[i + 1:]:
             A, B = boxes[a], boxes[b]
             gap = math.hypot(max(B[0] - A[2], A[0] - B[2], 0), max(B[1] - A[3], A[1] - B[3], 0))
-            if gap < 0.75:
+            if gap < 0.75 and (a, b) not in OVERLAP_OK:
                 tight.append((a, b, round(gap, 2)))
     assert not tight, tight
 
@@ -319,11 +296,14 @@ def test_connector_edges(fps, outline):
     assert max(bottom) <= 3 and max(top) <= 3, (bottom, top)
 
 
-def test_antenna_keepout(pcb, fps):
-    u4 = fps["U4"]
-    corners = [u4.to_board(x, y) for x in ANTENNA_KEEPOUT[0::2] for y in ANTENNA_KEEPOUT[1::2]]
-    box = (min(c[0] for c in corners), min(c[1] for c in corners),
-           max(c[0] for c in corners), max(c[1] for c in corners))
+def _keepout_box(fps):
+    corners = [fps["U8"].to_board(x, y) for x in ANTENNA_KEEPOUT[0::2] for y in ANTENNA_KEEPOUT[1::2]]
+    return (min(c[0] for c in corners), min(c[1] for c in corners),
+            max(c[0] for c in corners), max(c[1] for c in corners))
+
+
+def test_antenna_keepout(pcb, fps, outline):
+    box = _keepout_box(fps)
     for seg in _find(pcb, "segment"):
         for end in ("start", "end"):
             assert not _inside(_xy(_find(seg, end)[0]), box), "track in antenna keep-out"
@@ -332,10 +312,10 @@ def test_antenna_keepout(pcb, fps):
     for ref, f in fps.items():
         for p in f.pads():
             assert not _inside(p["xy"], box), f"{ref} pad in antenna keep-out"
-    # The antenna strip must hang off the board (Espressif's preferred placement),
-    # so no board material, let alone copper, sits under it.
-    x0 = min(_xy(_find(g, "start")[0])[0] for g in _find(pcb, "gr_line") if _find(g, "layer")[0][1] == "Edge.Cuts")
-    assert box[2] <= x0 + 0.01, "antenna strip is over the board"
+    # The antenna end reaches the board edge (flush or overhanging), so no
+    # copper sits beyond it either.
+    reach = (outline[0] - box[0], outline[1] - box[1], box[2] - outline[2], box[3] - outline[3])
+    assert max(reach) >= -0.01, f"antenna keep-out {box} doesn't reach a board edge {outline}"
     keepouts = []
     for z in _find(pcb, "zone"):
         k = _find(z, "keepout")
@@ -382,3 +362,78 @@ def test_all_routed():
         report = json.loads(out.read_text())
     unrouted = report.get("unconnected_items", [])
     assert not unrouted, f"{len(unrouted)} unrouted connections"
+
+
+def _clearance(a, b):
+    """Edge-to-edge gap of two pads, each taken as a circle round its larger side."""
+    (ax, ay), (bx, by) = a["xy"], b["xy"]
+    return math.hypot(ax - bx, ay - by) - max(a["size"]) / 2 - max(b["size"]) / 2
+
+
+def test_alt_jack_clear_of_block(fps):
+    """Review Focus 3: J4 overlaps J3 by design; its pads must clear J3's pads
+    of other nets by >= 0.25 mm (same-net pads may coincide)."""
+    tight = []
+    for a in fps["J4"].pads():
+        for b in fps["J3"].pads():
+            if a["net"] and a["net"] == b["net"]:
+                continue
+            if _clearance(a, b) < 0.25:
+                tight.append((f"J4.{a['num']}", f"J3.{b['num']}", round(_clearance(a, b), 2)))
+    assert not tight, tight
+
+
+def test_alt_jack_on_port_1(fps):
+    """J4 carries port 1's nets and opens on the same edge, near port 1's mouth."""
+    port1 = [p for p in fps["J3"].pads() if p["num"] in RJ_PORT_PADS[1]]
+    px = sum(p["xy"][0] for p in port1) / 4
+    assert abs(fps["J4"].x - px) <= 4.0, (fps["J4"].x, px)
+
+
+def test_radio_apart_from_wifi(fps):
+    """The SX1262 sits at least 15 mm from the ESP-12F's antenna."""
+    d = _box_point_dist(_keepout_box(fps), (fps["U6"].x, fps["U6"].y))
+    assert d >= 15.0, f"U6 is {d:.1f} mm from U8's antenna"
+
+
+def _port_x(fps, n):
+    return sum(p["xy"][0] for p in fps["J3"].pads() if p["num"] in RJ_PORT_PADS[n]) / 4
+
+
+def test_probe_resistors_by_port(fps):
+    """Spec: the probe resistors in a neat row behind the block, grouped per
+    port in port order: each port's R3n/R4n/R5n upright, side by side, in
+    line with its mouth, behind the block."""
+    block_back = fps["J3"].body()[3]
+    rows = {}
+    for n in range(1, 9):
+        group = [fps[f"R{k}{n}"] for k in (3, 4, 5)]
+        assert all(round(f.rot) % 180 == 90 for f in group), n
+        assert len({round(f.y, 2) for f in group}) == 1, f"port {n} group not in one row"
+        assert group[0].x < group[1].x < group[2].x, n
+        assert abs(group[1].x - _port_x(fps, n)) <= 3.0, f"port {n} group off its mouth"
+        assert group[0].y > block_back, n
+        rows.setdefault(round(group[0].y, 2), []).append(n)
+    for ports in rows.values():
+        xs = [fps[f"R4{n}"].x for n in ports]
+        assert xs == sorted(xs), ports
+
+
+def test_port_legends(pcb, fps):
+    """Spec: port numbers at the block's mouths and the pinout legend once.
+    The block covers the front silkscreen at its mouths, so the numbers go on
+    the back there, one per mouth column (lower port / upper port); each
+    resistor group carries its port number on the front."""
+    back = [(_xy(_find(t, "at")[0]), t[1]) for t in _find(pcb, "gr_text")
+            if _find(t, "layer")[0][1] == "B.SilkS"]
+    front = [(_xy(_find(t, "at")[0]), t[1]) for t in _find(pcb, "gr_text")
+             if _find(t, "layer")[0][1] == "F.SilkS"]
+    for n in range(1, 5):
+        label = f"{n}/{n + 4}"
+        hits = [xy for xy, s in back if s == label]
+        assert len(hits) == 1 and abs(hits[0][0] - _port_x(fps, n)) <= 2.0, label
+    for n in range(1, 9):
+        r4 = fps[f"R4{n}"]
+        assert any(s == str(n) and math.hypot(x - r4.x, y - r4.y) <= 6.0 for (x, y), s in front), n
+    legends = [s for _, s in back + front if "TRIG" in s and "ECHO" in s]
+    assert len(legends) == 1, legends
