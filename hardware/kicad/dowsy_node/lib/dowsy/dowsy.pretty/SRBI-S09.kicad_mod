@@ -1,0 +1,285 @@
+(footprint "SRBI-S09"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "SRBI-S09 buck-boost 5 V module, ~19 x 14 mm, 5 castellated pads (EN, VIN+, VIN-, VOUT+, VOUT-), drawn from photos")
+	(tags "buck boost SEPIC 5V module S09")
+	(property "Reference" "REF**"
+		(at 0 -2 0)
+		(layer "F.SilkS")
+		(uuid "949fa608-f5d4-4724-a07c-36e863aac43b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "SRBI-S09"
+		(at 0 2 0)
+		(layer "F.Fab")
+		(uuid "6f203ee4-1092-4a53-ad37-4cc427c8becd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d8311f94-1186-41bc-bcac-e3603d04c3ca")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "311db375-4e28-49b4-95f0-d611b80a3e17")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -7.6 -7.15)
+		(end 7.6 -7.15)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "66ff9814-f9ce-4f9f-8918-3c4586fecf9c")
+	)
+	(fp_line
+		(start -7.6 7.15)
+		(end -7.6 -7.15)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "77c095e9-ecbc-44ad-8bd9-63486e235ec6")
+	)
+	(fp_line
+		(start 7.6 -7.15)
+		(end 7.6 7.15)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "b86d2deb-4984-4aa4-9be9-4553cd9d7344")
+	)
+	(fp_line
+		(start 7.6 7.15)
+		(end -7.6 7.15)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "bd248113-3b52-404c-a7dd-a3aef6f964ba")
+	)
+	(fp_line
+		(start -10.55 -7.25)
+		(end 10.55 -7.25)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "d8b501da-a7d8-4713-bf15-5be3768f6206")
+	)
+	(fp_line
+		(start -10.55 7.25)
+		(end -10.55 -7.25)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "1ea3c1ab-eb7b-4daf-9361-2b84bfbd7477")
+	)
+	(fp_line
+		(start 10.55 -7.25)
+		(end 10.55 7.25)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "c66f9d4f-a016-44b1-98df-bbd2a62bf6e4")
+	)
+	(fp_line
+		(start 10.55 7.25)
+		(end -10.55 7.25)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "7c681710-a8fb-4467-ad06-f2309a8166df")
+	)
+	(fp_line
+		(start -9.5 -7)
+		(end 9.5 -7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "d27224a8-cb0a-4c65-891a-ddff5df997d3")
+	)
+	(fp_line
+		(start -9.5 7)
+		(end -9.5 -7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "aa545773-ff4a-4ffa-9472-99cf96c8acc4")
+	)
+	(fp_line
+		(start 9.5 -7)
+		(end 9.5 7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "ce4e5408-fded-47ae-93cc-d6971f1a40bd")
+	)
+	(fp_line
+		(start 9.5 7)
+		(end -9.5 7)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "99ce87f5-51d8-4bd6-b1fb-faae1918fbab")
+	)
+	(fp_text user "OUT-"
+		(at -5.4 -3 0)
+		(layer "F.SilkS")
+		(uuid "ccf487c0-a915-4a77-8e20-7f3c8addd9f4")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.135)
+			)
+		)
+	)
+	(fp_text user "OUT+"
+		(at -5.4 5.5 0)
+		(layer "F.SilkS")
+		(uuid "7765bc1b-a198-464b-bf3f-acf6f5546bf9")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.135)
+			)
+		)
+	)
+	(fp_text user "IN+"
+		(at 5.8 -3 0)
+		(layer "F.SilkS")
+		(uuid "e445e7ea-6f77-4e41-ab60-1a83b338cd85")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.135)
+			)
+		)
+	)
+	(fp_text user "IN-"
+		(at 5.8 5.5 0)
+		(layer "F.SilkS")
+		(uuid "10658de2-d070-4cd3-8354-e45d398cdb4c")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.135)
+			)
+		)
+	)
+	(fp_text user "EN"
+		(at 6 -5.5 0)
+		(layer "F.SilkS")
+		(uuid "0b382857-5cca-476c-a6fc-23afb2e6adf6")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.135)
+			)
+		)
+	)
+	(fp_text user "UNVERIFIED: check vs real module"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "255c321b-1bdc-4b5e-bd0e-9fbc7ff6b2d7")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at 9 -5.5)
+		(size 2.6 1.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "ab4dec59-a0aa-4a42-be4d-4dd79f9417f6")
+	)
+	(pad "2" smd rect
+		(at 9 -3)
+		(size 2.6 1.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "f4bc3e52-3e2b-4d88-9d47-32005fe1e931")
+	)
+	(pad "3" smd rect
+		(at 9 5.5)
+		(size 2.6 1.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "0d8369bf-4a50-400d-a2c5-0335a66529b2")
+	)
+	(pad "4" smd rect
+		(at -9 5.5)
+		(size 2.6 1.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "1f78ce59-76c6-4282-a624-76f0f69190d2")
+	)
+	(pad "5" smd rect
+		(at -9 -3)
+		(size 2.6 1.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "f1c21574-bf60-4bee-bef7-885821c1e1e8")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/dowsy/dowsy.3dshapes/SRBI-S09.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

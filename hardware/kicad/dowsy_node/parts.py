@@ -71,6 +71,21 @@ X0, Y0, W, H = 100.0, 100.0, 103.0, 50.0
 # left of it.
 HOLES = ((X0 + 4, Y0 + 4), (X0 + W - 4, Y0 + 4), (X0 + 4, Y0 + H - 4), (X0 + 76, Y0 + H - 4))
 
+# The 8-port RJ11 block (J3, dowsy:RJ11_8P_MJ5964B): port -> pads for probe
+# contacts 1-4 (1 5V, 2 TRIG, 3 ECHO, 4 GND). The datasheet numbers no pins, and
+# its front view shows all eight ports the same way up (latch slot down, toward
+# the board). Ports 1-4 are the lower tier (pads 17-32), 5-8 the upper tier
+# (pads 1-16, the rear rows), each tier numbered left to right looking into the
+# mouths, which face the footprint's +y (so the viewer's left is +x). Contact
+# order is ascending pad number. Check every port with a meter before fitting a
+# probe (README).
+RJ_PORT_PADS = {
+    1: ("29", "30", "31", "32"), 2: ("25", "26", "27", "28"),
+    3: ("21", "22", "23", "24"), 4: ("17", "18", "19", "20"),
+    5: ("13", "14", "15", "16"), 6: ("9", "10", "11", "12"),
+    7: ("5", "6", "7", "8"), 8: ("1", "2", "3", "4"),
+}
+
 # Keep-out in U4 footprint coordinates (mm): x0, y0, x1, y1.
 ANTENNA_KEEPOUT = (-9.0, -13.1, 9.0, -7.0)
 

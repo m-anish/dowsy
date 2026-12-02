@@ -14,6 +14,17 @@ files = [
 ]
 
 [[part]]
+id = "C1340041"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["ATMEGA4809-AU"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/TQFP-48_L7.0-W7.0-H1.2-LS9.0-P0.50.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/TQFP-48_L7.0-W7.0-H1.2-LS9.0-P0.50.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/TQFP-48_L7.0-W7.0-P0.50-LS9.0-BL.kicad_mod",
+]
+
+[[part]]
 id = "C149504"
 library_source = "easyeda"
 source = "easyeda2kicad 1.0.1"
@@ -155,6 +166,13 @@ files = [
     "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
     "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
 ]
+
+[[part]]
+id = "C19943793"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["MJ5964B-B024-HPRDS1"]
+files = ["lib/jlcpcb/jlcpcb.pretty/RJ11-TH_MJ5964B-B024-HPRDS1.kicad_mod"]
 
 [[part]]
 id = "C20555"
@@ -464,6 +482,14 @@ path = "lib/jlcpcb/jlcpcb.3dshapes/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.wrl"
 sha256 = "13e20049f53e02cf9f1f562663a79da851fd1d7df3139be1fdf219862bcd8f91"
 
 [[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/TQFP-48_L7.0-W7.0-H1.2-LS9.0-P0.50.step"
+sha256 = "d2621bd8b5d640ae08235a15ff0e5e3f2048b28e05440ec24e1bb53f2ae8a6aa"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/TQFP-48_L7.0-W7.0-H1.2-LS9.0-P0.50.wrl"
+sha256 = "5c7f41b0585468dc6ea059dcf38e47a30e11cdf54dcbe79be4899a79d485cb6e"
+
+[[file]]
 path = "lib/jlcpcb/jlcpcb.3dshapes/TSOT-23-5_L2.9-W1.6-H1.00-LS2.8-P0.95.step"
 sha256 = "97059e3d687fbdcc15f53b7e35bdf0682068de607573cada3eaf9552b57c8ea6"
 
@@ -508,6 +534,10 @@ path = "lib/jlcpcb/jlcpcb.pretty/RJ11-TH_DS1133-S40BPX.kicad_mod"
 sha256 = "46990bd7498d1d83aff6db0ffdf7874a684c7c57b3ec8f6fdf50ed7e52e0b1a9"
 
 [[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/RJ11-TH_MJ5964B-B024-HPRDS1.kicad_mod"
+sha256 = "915416d498aad93817894c95cd23660f9e694ae520039ccb1f1eab4b141df7c4"
+
+[[file]]
 path = "lib/jlcpcb/jlcpcb.pretty/SMA_L4.3-W2.6-LS5.2-RD.kicad_mod"
 sha256 = "8955429ebdfae9ebcbdc9ec86edf431064fb45d5dbe591def835b6d131074903"
 
@@ -534,6 +564,10 @@ sha256 = "75265e175ce5c288d0a0ad403c9e0c7a941362879ffd7e58816ca04538d916d1"
 [[file]]
 path = "lib/jlcpcb/jlcpcb.pretty/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.kicad_mod"
 sha256 = "381c976e7af8437303a1eadf50202daa36e1381942cd16241d73490997633865"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/TQFP-48_L7.0-W7.0-P0.50-LS9.0-BL.kicad_mod"
+sha256 = "02e8a6329b56d85085bfab148f6b5ca5fdece0fb6fe87ffa6c6cc0f273e1e07f"
 
 [[file]]
 path = "lib/jlcpcb/jlcpcb.pretty/TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL.kicad_mod"
@@ -593,6 +627,11 @@ sha256 = "e273cacb003299836ef49f8c182a643469bf332122e9c1f56772e5aa48a04704"
 library = "lib/jlcpcb/jlcpcb.kicad_sym"
 name = "AO3401A"
 sha256 = "5cbd645589f90c9951f27052b8f41cd09553ca59896ce873d83b0ee0dbe2251a"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "ATMEGA4809-AU"
+sha256 = "e307c7491419ab34aeef106d20ddae7dd327409c52b0d460c7a38c244cbf4b23"
 
 [[symbol]]
 library = "lib/jlcpcb/jlcpcb.kicad_sym"
@@ -663,6 +702,11 @@ sha256 = "c9467ce4f63de0a6d8d7f5d5857f6b4feb7facc4e3249c6885dcbcc80a2df260"
 library = "lib/jlcpcb/jlcpcb.kicad_sym"
 name = "KF350-3.5-2P"
 sha256 = "9f19294589430207a9fa67e1b7945b6b7288a1a8656d27130f0e2619125ce802"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "MJ5964B-B024-HPRDS1"
+sha256 = "ef4964d3d49505bfc39d93ca012cb8ff900c78ba0c1ba485ae04cbf7df0708fa"
 
 [[symbol]]
 library = "lib/jlcpcb/jlcpcb.kicad_sym"

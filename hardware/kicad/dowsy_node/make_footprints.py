@@ -6,9 +6,11 @@ Run with KiCad's bundled Python (it ships pcbnew):
 
 - Logo_StarstuckLab_<h>mm: the Starstuck Lab star-and-sapling mark as filled
   silkscreen, traced from lib/dowsy/art/starstucklab_logo_black_white.svg.
-- EBYTE_E220-900T22D: the LoRa UART module, soldered by its header pins.
+- IndieSemiC_ISC-SX1262-B: the LoRa SPI module, castellated, IPEX antenna.
+- SRBI-S09: the probe rail's buck-boost module (drawn from photos: UNVERIFIED).
+- RJ11_8P_MJ5964B: the 8-port probe block, from JLC's footprint.
 - Copies of the KiCad-library footprints the board uses (JST-XH, pin header,
-  M3 hole) and their 3D models, so the project is self-contained
+  M3 hole, ESP-12E) and their 3D models, so the project is self-contained
   (kifab requires it): lib/dowsy/dowsy.pretty and lib/dowsy/dowsy.3dshapes.
 """
 
@@ -73,6 +75,7 @@ VENDORED = (
     ("Connector_JST", "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"),
     ("Connector_PinHeader_2.54mm", "PinHeader_1x06_P2.54mm_Vertical"),
     ("MountingHole", "MountingHole_3.2mm_M3"),
+    ("RF_Module", "ESP-12E"),
 )
 
 
@@ -119,100 +122,230 @@ def jack():
     print("wrote", os.path.join("lib/dowsy/dowsy.pretty", JACK + ".kicad_mod"))
 
 
-# ------------------------------------------------------------ LoRa module
-E220 = "EBYTE_E220-900T22D"
+# ------------------------------------------------------------ helpers for module footprints
+def smd_pad(fp, num, x, y, w, h):
+    p = pcbnew.PAD(fp)
+    p.SetNumber(str(num))
+    p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+    p.SetShape(pcbnew.PAD_SHAPE_RECT)
+    p.SetSize(V(w, h))
+    p.SetLayerSet(pcbnew.PAD.SMDMask())
+    p.SetPosition(V(x, y))
+    fp.Add(p)
 
 
-def e220():
-    """EBYTE E220-900T22D (LLCC68 LoRa, UART), from the E220-T series user
-    manual section 3.3 (top view, module shield up, header pins down).
-
-    Module 21.0 x 36.0 mm. Pins 1-7 (M0, M1, RXD, TXD, AUX, VCC, GND) in a
-    2.54 mm row 1.50 mm from the top edge, pin 1 2.88 mm from the right edge,
-    pin 7 2.88 mm from the left. Fixing holes 8-10 (GND here) 3.00 mm from the
-    bottom edge, 3.50 / 6.04 / 8.58 mm from the right edge (pin 10 nearest).
-    The SMA jack is centred 5.4 mm from the left edge and stands 12.5 mm out of
-    the bottom edge. Origin at pin 1. Module holes are 0.9 mm on 1.5 x 2.0 pads;
-    here 1.0 mm drills on 1.7 mm pads (0.35 mm ring) take the 0.64 mm header
-    pins. Soldering 8-10 too (with header pins) anchors the SMA end against
-    antenna torque."""
-    fp = pcbnew.FOOTPRINT(pcbnew.BOARD())
-    x0, x1, y0, y1 = -18.12, 2.88, -1.50, 34.50      # body, relative to pin 1
-    sma_x, sma_w, sma_l = -12.72, 6.2, 12.5
-
-    def pad(num, x, y, square=False):
-        p = pcbnew.PAD(fp)
-        p.SetNumber(str(num))
-        p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
-        p.SetShape(pcbnew.PAD_SHAPE_RECT if square else pcbnew.PAD_SHAPE_CIRCLE)
-        p.SetSize(V(1.7, 1.7))
-        p.SetDrillSize(V(1.0, 1.0))
-        p.SetLayerSet(pcbnew.PAD.PTHMask())
-        p.SetPosition(V(x, y))
-        fp.Add(p)
-
-    for n in range(1, 8):
-        pad(n, -(n - 1) * 2.54, 0.0, square=(n == 1))
-    for n, x in ((8, -5.70), (9, -3.16), (10, -0.62)):
-        pad(n, x, 31.5)
-
-    def rect(layer, xa, ya, xb, yb, width):
-        for (a, b) in (((xa, ya), (xb, ya)), ((xb, ya), (xb, yb)), ((xb, yb), (xa, yb)), ((xa, yb), (xa, ya))):
-            seg = pcbnew.PCB_SHAPE(fp)
-            seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
-            seg.SetStart(V(*a))
-            seg.SetEnd(V(*b))
-            seg.SetLayer(layer)
-            seg.SetWidth(mm(width))
-            fp.Add(seg)
-
-    rect(pcbnew.F_Fab, x0, y0, x1, y1, 0.1)
-    rect(pcbnew.F_Fab, sma_x - sma_w / 2, y1, sma_x + sma_w / 2, y1 + sma_l, 0.1)
-    rect(pcbnew.F_SilkS, x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, 0.15)
-    # pin 1 mark: a short bar above pad 1, outside the outline
-    bar = pcbnew.PCB_SHAPE(fp)
-    bar.SetShape(pcbnew.SHAPE_T_SEGMENT)
-    bar.SetStart(V(-1.0, y0 - 0.6))
-    bar.SetEnd(V(1.0, y0 - 0.6))
-    bar.SetLayer(pcbnew.F_SilkS)
-    bar.SetWidth(mm(0.2))
-    fp.Add(bar)
-    # courtyard: body plus the SMA jack, 0.25 mm around
-    m = 0.25
-    pts = [(x0 - m, y0 - m), (x1 + m, y0 - m), (x1 + m, y1 + m),
-           (sma_x + sma_w / 2 + m, y1 + m), (sma_x + sma_w / 2 + m, y1 + sma_l + m),
-           (sma_x - sma_w / 2 - m, y1 + sma_l + m), (sma_x - sma_w / 2 - m, y1 + m),
-           (x0 - m, y1 + m)]
-    for a, b in zip(pts, pts[1:] + pts[:1]):
+def outline(fp, layer, x0, y0, x1, y1, width):
+    for (a, b) in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
         seg = pcbnew.PCB_SHAPE(fp)
         seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
         seg.SetStart(V(*a))
         seg.SetEnd(V(*b))
-        seg.SetLayer(pcbnew.F_CrtYd)
-        seg.SetWidth(mm(0.05))
+        seg.SetLayer(layer)
+        seg.SetWidth(mm(width))
         fp.Add(seg)
-    fp.Reference().SetText("REF**")
-    fp.Reference().SetPosition(V((x0 + x1) / 2, 8.0))
-    fp.Reference().SetLayer(pcbnew.F_SilkS)
-    fp.Value().SetText("E220-900T22D")
-    fp.Value().SetPosition(V((x0 + x1) / 2, 17.0))
-    fp.Value().SetLayer(pcbnew.F_Fab)
-    fp.SetLibDescription("EBYTE E220-900T22D LoRa UART module, 21 x 36 mm, header pins, SMA out of the bottom edge")
-    fp.SetKeywords("LoRa LLCC68 E220 868 UART")
-    fp.SetAttributes(pcbnew.FP_THROUGH_HOLE)
-    # 3D: the module (built in FreeCAD, lib/src/E220-900T22D.FCStd) and a 50 mm
-    # right-angle SMA whip screwed onto its jack. Shown: the whip turned flat,
-    # parallel to the board and pointing to the board's left along the top edge
-    # (how it sits inside the enclosure). Hidden alternative: whip pointing up.
-    # All drawn in footprint coordinates, so no offset or rotation.
-    for step, show in (("EBYTE_E220-900T22D.step", True),
-                       ("Antenna_SMA_RA_868MHz_50mm_Horizontal.step", True),
-                       ("Antenna_SMA_RA_868MHz_50mm_Vertical.step", False)):
+
+
+def fab_text(fp, s, x, y, size=0.8, layer=pcbnew.F_Fab):
+    t = pcbnew.PCB_TEXT(fp)
+    t.SetText(s)
+    t.SetLayer(layer)
+    t.SetPosition(V(x, y))
+    t.SetTextSize(V(size, size))
+    t.SetTextThickness(mm(size * 0.15))
+    fp.Add(t)
+
+
+def models(fp, *steps):
+    for step in steps:
         m = pcbnew.FP_3DMODEL()
         m.m_Filename = "${KIPRJMOD}/lib/dowsy/dowsy.3dshapes/" + step
-        m.m_Show = show
         fp.Add3DModel(m)
-    save(fp, E220)
+
+
+def finish(fp, name, value, descr, keywords, ref_y, value_y, attrs):
+    fp.Reference().SetText("REF**")
+    fp.Reference().SetPosition(V(0, ref_y))
+    fp.Reference().SetLayer(pcbnew.F_SilkS)
+    fp.Value().SetText(value)
+    fp.Value().SetPosition(V(0, value_y))
+    fp.Value().SetLayer(pcbnew.F_Fab)
+    fp.SetLibDescription(descr)
+    fp.SetKeywords(keywords)
+    fp.SetAttributes(attrs)
+    save(fp, name)
+
+
+# ------------------------------------------------------------ LoRa module
+SX1262 = "IndieSemiC_ISC-SX1262-B"
+
+
+def sx1262():
+    """IndieSemiC ISC-SX1262-B (SX1262 LoRa, SPI), datasheets/ISC-SX1262-B.pdf
+    figure 9. Top view (shield down on our board, components up).
+
+    Body 16 (x) x 17 (y), origin at its centre. 16 castellated pads at 2.0 mm
+    pitch: pad rows 13.83 mm apart inside and 16.06 mm outside, so the pad
+    inner pad edges sit at x = +/-6.915; the first pad is 2.262 mm from the top.
+    The datasheet draws the pinout from the BACK (pads 1-8 on the right); seen
+    from the top, as soldered, pad 1 (ANT) is top-left, 1-8 run down the left
+    side and 9-16 up the right side (16 at the top). The Evelta photo agrees:
+    ANT and the IPEX socket sit in the top-left corner.
+
+    Pads are 2.0 x 1.0 mm, grown outward from the datasheet's 1.27 mm so a
+    hand iron reaches the castellations. The IPEX (U.FL) socket is about
+    3.4 mm from the left edge and 2.6 mm from the top (from the photo), marked
+    on F.Fab; the antenna is a pigtail plugged into it, so pad 1 stays
+    unconnected."""
+    fp = pcbnew.FOOTPRINT(pcbnew.BOARD())
+    w, h = 16.0, 17.0
+    inner = 13.83 / 2                          # pad inner edges, as the datasheet's land pattern
+    cx = inner + 1.0                           # 2.0 mm pads grown outward: centre 7.915
+    y1 = -h / 2 + 2.262
+    for n in range(1, 9):
+        smd_pad(fp, n, -cx, y1 + (n - 1) * 2.0, 2.0, 1.0)
+    for n in range(9, 17):
+        smd_pad(fp, n, cx, y1 + (16 - n) * 2.0, 2.0, 1.0)
+    outline(fp, pcbnew.F_Fab, -w / 2, -h / 2, w / 2, h / 2, 0.1)
+    outline(fp, pcbnew.F_SilkS, -w / 2 - 0.15, -h / 2 - 0.15, w / 2 + 0.15, h / 2 + 0.15, 0.15)
+    ix, iy = -w / 2 + 3.4, -h / 2 + 2.6
+    outline(fp, pcbnew.F_Fab, ix - 1.5, iy - 1.5, ix + 1.5, iy + 1.5, 0.1)
+    fab_text(fp, "IPEX", ix, iy + 2.6)
+    dot = pcbnew.PCB_SHAPE(fp)                 # pin 1 mark, above pad 1 outside the body
+    dot.SetShape(pcbnew.SHAPE_T_CIRCLE)
+    dot.SetCenter(V(-cx, -h / 2 - 0.8))
+    dot.SetEnd(V(-cx + 0.25, -h / 2 - 0.8))
+    dot.SetFilled(True)
+    dot.SetWidth(mm(0.1))
+    dot.SetLayer(pcbnew.F_SilkS)
+    fp.Add(dot)
+    m = 0.25
+    outline(fp, pcbnew.F_CrtYd, -cx - 1.0 - m, -h / 2 - m, cx + 1.0 + m, h / 2 + m, 0.05)
+    models(fp, "IndieSemiC_ISC-SX1262-B.step")
+    finish(fp, SX1262, "ISC-SX1262-B",
+           "IndieSemiC ISC-SX1262-B LoRa module (SX1262, SPI), 16 x 17 mm, 16 castellated pads at 2.0 mm, IPEX antenna",
+           "LoRa SX1262 IndieSemiC 868 SPI", 0, 2.0, pcbnew.FP_SMD)
+
+
+# ------------------------------------------------------------ probe 5 V module
+S09 = "SRBI-S09"
+
+
+def s09():
+    """SRBI-S09 automatic buck-boost module (SEPIC, 5 V set by its solder
+    jumper), soldered flat by its 5 castellated half-holes.
+
+    UNVERIFIED: no drawing is published. Drawn from the ifuturetech product
+    photos (2026-12-02), scaled from a ~19 x 14 mm body. Check against a real
+    module before the board is ordered (README "Before ordering").
+
+    Top view (components up), body 19 (x) x 14 (y), origin at its centre. The
+    half-holes sit on the two short edges:
+      right edge (x = +9.5): 1 EN 1.5 mm from the top corner, 2 VIN+ 2.5 mm
+        below it, 3 VIN- 1.5 mm from the bottom corner;
+      left edge (x = -9.5): 5 VOUT- level with VIN+, 4 VOUT+ level with VIN-.
+    Pads are 2.6 x 1.4 mm, 1.8 mm under the body and 0.8 mm beyond its edge,
+    generous so a misjudged position still lands on the castellation."""
+    fp = pcbnew.FOOTPRINT(pcbnew.BOARD())
+    w, h = 19.0, 14.0
+    px = w / 2 - 0.5
+    for num, x, y in ((1, px, -5.5), (2, px, -3.0), (3, px, 5.5), (4, -px, 5.5), (5, -px, -3.0)):
+        smd_pad(fp, num, x, y, 2.6, 1.4)
+    outline(fp, pcbnew.F_Fab, -w / 2, -h / 2, w / 2, h / 2, 0.1)
+    outline(fp, pcbnew.F_SilkS, -w / 2 + 1.9, -h / 2 - 0.15, w / 2 - 1.9, h / 2 + 0.15, 0.15)
+    for s, x, y in (("EN", px - 3.0, -5.5), ("IN+", px - 3.2, -3.0), ("IN-", px - 3.2, 5.5),
+                    ("OUT+", -px + 3.6, 5.5), ("OUT-", -px + 3.6, -3.0)):
+        fab_text(fp, s, x, y, size=0.9, layer=pcbnew.F_SilkS)
+    fab_text(fp, "UNVERIFIED: check vs real module", 0, 0, size=0.8)
+    m = 0.25
+    outline(fp, pcbnew.F_CrtYd, -w / 2 - 0.8 - m, -h / 2 - m, w / 2 + 0.8 + m, h / 2 + m, 0.05)
+    models(fp, "SRBI-S09.step")
+    finish(fp, S09, "SRBI-S09",
+           "SRBI-S09 buck-boost 5 V module, ~19 x 14 mm, 5 castellated pads (EN, VIN+, VIN-, VOUT+, VOUT-), drawn from photos",
+           "buck boost SEPIC 5V module S09", -2.0, 2.0, pcbnew.FP_SMD)
+
+
+# ------------------------------------------------------------ 8-port probe block
+RJ_BLOCK = "RJ11_8P_MJ5964B"
+
+
+def rj_block():
+    """The JLC footprint of the Heling MJ5964B-B024-HPRDS1 2 x 4 RJ11 6P4C
+    block (C19943793), copied like jack(). Its contacts (1.524 mm pads on
+    0.914 mm drills, 0.30 mm ring) and shield pins (2.7 on 1.6) already meet
+    JLC's 0.25 mm ring. The two 3.2 mm locating pegs come as plated holes with
+    no copper ring; they become non-plated holes here. Mouths face +y."""
+    import re
+
+    src = os.path.join(HERE, "lib", "jlcpcb", "jlcpcb.pretty", "RJ11-TH_MJ5964B-B024-HPRDS1.kicad_mod")
+    text = open(src).read()
+    peg = r'\(pad "" thru_hole circle (\(at [^)]*\)) \(size 3\.20 3\.20\) \(drill 3\.20\) \(layers [^)]*\)'
+    text, n = re.subn(peg, r'(pad "" np_thru_hole circle \1 (size 3.20 3.20) (drill 3.20) (layers *.Cu *.Mask)', text)
+    assert n == 2, n
+    text = re.sub(r"^\(module \S+", f"(module dowsy:{RJ_BLOCK}", text)
+    if "(model" not in text:
+        text = text.rstrip().rstrip(")") + (
+            f'\t(model "${{KIPRJMOD}}/lib/dowsy/dowsy.3dshapes/{RJ_BLOCK}.step"\n'
+            "\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)\n")
+    open(os.path.join(LIB, f"{RJ_BLOCK}.kicad_mod"), "w").write(text)
+    print("wrote", os.path.join("lib/dowsy/dowsy.pretty", RJ_BLOCK + ".kicad_mod"))
+
+
+# ------------------------------------------------------------ project-drawn symbols
+SRC_SYM = os.path.join(HERE, "lib", "src", "dowsy_src.kicad_sym")
+
+# name: (value, footprint, datasheet, description, left pins, right pins);
+# pins are (number, name, KiCad electrical type), drawn top to bottom.
+SYMBOLS = {
+    "ISC-SX1262-B": (
+        "ISC-SX1262-B", f"dowsy:{SX1262}", "datasheets/ISC-SX1262-B.pdf",
+        "IndieSemiC ISC-SX1262-B LoRa module (SX1262), SPI, 803-930 MHz, +22 dBm, 3.3 V, IPEX antenna",
+        [("3", "3V3", "power_in"), ("4", "~{RESET}", "input"), ("15", "~{NSS}", "input"),
+         ("12", "SCK", "input"), ("14", "MOSI", "input"), ("13", "MISO", "output"),
+         ("5", "TXEN", "input"), ("11", "RXEN", "input")],
+        [("1", "ANT", "passive"), ("10", "BUSY", "output"), ("6", "DIO1", "output"),
+         ("7", "DIO2", "bidirectional"), ("8", "DIO3", "bidirectional"),
+         ("2", "GND", "power_in"), ("9", "GND", "passive"), ("16", "GND", "passive")]),
+    "SRBI-S09": (
+        "SRBI-S09", f"dowsy:{S09}", "https://ifuturetech.org/product/srbi-s09-dc-dc-automatic-buck-boost-power-module-5v/",
+        "SRBI-S09 automatic buck-boost module, 3-15 V in, 5 V out (solder jumper), 600 mA, EN",
+        [("2", "VIN+", "power_in"), ("1", "EN", "input"), ("3", "VIN-", "power_in")],
+        [("4", "VOUT+", "power_out"), ("5", "VOUT-", "passive")]),
+}
+
+
+def symbols():
+    """Write lib/src/dowsy_src.kicad_sym: the modules KiCad has no symbol for."""
+    def prop(k, v, i, y, hide=False):
+        return (f'\t\t(property "{k}" "{v}" (id {i}) (at 0 {y:g} 0)\n'
+                f'\t\t\t(effects (font (size 1.27 1.27)){" hide" if hide else ""}))\n')
+
+    def pin(num, name, kind, x, y, angle):
+        return (f'\t\t\t(pin {kind} line (at {x:g} {y:g} {angle}) (length 2.54)\n'
+                f'\t\t\t\t(name "{name}" (effects (font (size 1.27 1.27))))\n'
+                f'\t\t\t\t(number "{num}" (effects (font (size 1.27 1.27)))))\n')
+
+    out = ['(kicad_symbol_lib\n\t(version 20211014)\n\t(generator "dowsy")\n']
+    for name, (value, fpn, ds, descr, left, right) in SYMBOLS.items():
+        rows = max(len(left), len(right))
+        top, bot = 2.54 * (rows + 1) / 2, -2.54 * (rows + 1) / 2
+        top, bot = round(top / 2.54) * 2.54, round(bot / 2.54) * 2.54
+        out.append(f'\t(symbol "{name}" (in_bom yes) (on_board yes)\n')
+        out.append(prop("Reference", "U", 0, top + 2.54))
+        out.append(prop("Value", value, 1, bot - 2.54))
+        out.append(prop("Footprint", fpn, 2, bot - 5.08, True))
+        out.append(prop("Datasheet", ds, 3, bot - 7.62, True))
+        out.append(prop("ki_description", descr, 4, 0, True))
+        out.append(f'\t\t(symbol "{name}_0_1"\n')
+        out.append(f'\t\t\t(rectangle (start -10.16 {top:g}) (end 10.16 {bot:g})\n'
+                   '\t\t\t\t(stroke (width 0.254) (type default)) (fill (type background)))\n')
+        for k, (num, pname, kind) in enumerate(left):
+            out.append(pin(num, pname, kind, -12.7, top - 2.54 * (k + 1), 0))
+        for k, (num, pname, kind) in enumerate(right):
+            out.append(pin(num, pname, kind, 12.7, top - 2.54 * (k + 1), 180))
+        out.append('\t\t)\n\t)\n')
+    out.append(')\n')
+    open(SRC_SYM, "w").write("".join(out))
+    print("wrote lib/src/dowsy_src.kicad_sym")
 
 
 if __name__ == "__main__":
@@ -221,4 +354,7 @@ if __name__ == "__main__":
     for lib, name in VENDORED:
         vendor(lib, name)
     jack()
-    e220()
+    sx1262()
+    s09()
+    rj_block()
+    symbols()

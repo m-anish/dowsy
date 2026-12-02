@@ -1,0 +1,358 @@
+(footprint "IndieSemiC_ISC-SX1262-B"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "IndieSemiC ISC-SX1262-B LoRa module (SX1262, SPI), 16 x 17 mm, 16 castellated pads at 2.0 mm, IPEX antenna")
+	(tags "LoRa SX1262 IndieSemiC 868 SPI")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "c413a344-6cfd-444f-95a4-fa3ce1957c88")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "ISC-SX1262-B"
+		(at 0 2 0)
+		(layer "F.Fab")
+		(uuid "21eaa391-e3c4-4200-bdd2-8d00a440cd53")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1f8931c3-4144-4494-921b-984bf579de0a")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "894c78d8-34e6-4298-801f-2a4789f96582")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -8.15 -8.65)
+		(end 8.15 -8.65)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "852f9132-e5e3-41d5-81fe-aec695db3442")
+	)
+	(fp_line
+		(start -8.15 8.65)
+		(end -8.15 -8.65)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "bd95a204-0ee1-4f3d-9484-8a4bc41c6c39")
+	)
+	(fp_line
+		(start 8.15 -8.65)
+		(end 8.15 8.65)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "ea284958-65f4-4168-bd0b-7e87e82ae48d")
+	)
+	(fp_line
+		(start 8.15 8.65)
+		(end -8.15 8.65)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "beb1bed9-ec1f-4b03-acf2-d1cf1c224fa6")
+	)
+	(fp_circle
+		(center -7.915 -9.3)
+		(end -7.665 -9.3)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "6c79c33a-8931-4c20-99cf-4249d8548075")
+	)
+	(fp_line
+		(start -9.165 -8.75)
+		(end 9.165 -8.75)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "e6d83a60-e777-4676-b650-66174f241851")
+	)
+	(fp_line
+		(start -9.165 8.75)
+		(end -9.165 -8.75)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "dd1b4ab3-99a3-46e9-8989-c8471b239ba3")
+	)
+	(fp_line
+		(start 9.165 -8.75)
+		(end 9.165 8.75)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "973a7778-8987-4859-8144-aaa2dd70dee3")
+	)
+	(fp_line
+		(start 9.165 8.75)
+		(end -9.165 8.75)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "424a75a5-4c40-4046-bb06-cc827ce4c63a")
+	)
+	(fp_line
+		(start -8 -8.5)
+		(end 8 -8.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "510d3914-15dd-4d6f-886c-58788d317fed")
+	)
+	(fp_line
+		(start -8 8.5)
+		(end -8 -8.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "5f0b4467-1e3d-40f4-b04f-f8abc16c4e5a")
+	)
+	(fp_line
+		(start -6.1 -7.4)
+		(end -3.099999 -7.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "b5b669c3-7c11-4489-aaca-a025dbecc49f")
+	)
+	(fp_line
+		(start -6.1 -4.4)
+		(end -6.1 -7.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "5b5472d3-bf04-4642-9f09-a78e04f6213e")
+	)
+	(fp_line
+		(start -3.099999 -7.4)
+		(end -3.099999 -4.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "6d1b759e-f4fb-4b78-94c6-bfd5e8604ffe")
+	)
+	(fp_line
+		(start -3.099999 -4.4)
+		(end -6.1 -4.4)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "8b707622-f3c0-4e60-a7fb-15511a2570a6")
+	)
+	(fp_line
+		(start 8 -8.5)
+		(end 8 8.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "4395ff9e-52e2-4105-892f-c02efedc780a")
+	)
+	(fp_line
+		(start 8 8.5)
+		(end -8 8.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "fa6e6988-a8d3-4a70-98f0-364606c0c181")
+	)
+	(fp_text user "IPEX"
+		(at -4.6 -3.3 0)
+		(layer "F.Fab")
+		(uuid "25b6de64-9981-4cd6-a75e-35feaba52f1b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -7.915 -6.238)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "3800e53d-5eeb-4876-a5f9-5276dc5f78e9")
+	)
+	(pad "2" smd rect
+		(at -7.915 -4.238)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "54d4d785-4e8b-4586-a1b9-bab012dabea5")
+	)
+	(pad "3" smd rect
+		(at -7.915 -2.237999)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "8e00af81-f8bb-492e-a159-0c1b2e1e02ba")
+	)
+	(pad "4" smd rect
+		(at -7.915 -0.237999)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "44137288-d123-483f-a8e6-81f1948c29d0")
+	)
+	(pad "5" smd rect
+		(at -7.915 1.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "918b69b3-2487-40cb-bbcf-f33d32b0c308")
+	)
+	(pad "6" smd rect
+		(at -7.915 3.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "8eb777bb-2371-4fc9-b357-e84de5c22834")
+	)
+	(pad "7" smd rect
+		(at -7.915 5.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "2614fee9-e63a-4e63-90b3-afa23a8b3986")
+	)
+	(pad "8" smd rect
+		(at -7.915 7.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "db7d3f2c-5482-4183-bc8e-becfa4090f4c")
+	)
+	(pad "9" smd rect
+		(at 7.915 7.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "725d9f64-e25d-4bc6-bb6c-62c8018b2a66")
+	)
+	(pad "10" smd rect
+		(at 7.915 5.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "f6aea6bb-7e6c-4144-b84a-dc7970100995")
+	)
+	(pad "11" smd rect
+		(at 7.915 3.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "fa3a6f74-7c70-4b29-abff-7b7a4bbbd73c")
+	)
+	(pad "12" smd rect
+		(at 7.915 1.762)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "06f091bc-a3c7-44a6-bde2-192111e32b3b")
+	)
+	(pad "13" smd rect
+		(at 7.915 -0.237999)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "c4a2fe12-bb87-4872-b32d-7c48bd022711")
+	)
+	(pad "14" smd rect
+		(at 7.915 -2.237999)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "ad47844a-a416-4ddf-b034-5a96c7a71136")
+	)
+	(pad "15" smd rect
+		(at 7.915 -4.238)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "fb6bec85-b3bc-44e8-afb4-14327c6602a1")
+	)
+	(pad "16" smd rect
+		(at 7.915 -6.238)
+		(size 2 1)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "343e3546-fbee-4dea-94ac-315e4858d45a")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/dowsy/dowsy.3dshapes/IndieSemiC_ISC-SX1262-B.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
