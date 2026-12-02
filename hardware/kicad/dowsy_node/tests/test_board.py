@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 from netlist import _find, _sexp  # noqa: E402
-from parts import ANTENNA_KEEPOUT, POWER_NETS, RJ_PORT_PADS, short_value  # noqa: E402
+from parts import ANTENNA_KEEPOUT, POWER_NETS, RJ_PORT_PADS, SUPPLY_NETS, short_value  # noqa: E402
 
 BOARD = HERE / "dowsy_node.kicad_pcb"
 KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
@@ -163,17 +163,19 @@ def test_silk_labels(fps):
 
 
 def test_power_track_widths(pcb):
-    """Power nets are routed in the 0.5 mm net class. Only short neck-downs
-    (under 1.2 mm) may be narrower: the hand-routed U5.IN-U5.EN link, and
-    escapes from fine-pitch pads such as U2.GND between its two VBAT pins."""
+    """Power nets are routed in the 0.5 mm net class; 3V3 and GND (GND is
+    poured on both layers; 3V3 peaks ~0.4 A) in the 0.3 mm Supply class. Only
+    short neck-downs (under 1.2 mm) may be narrower: escapes from fine-pitch
+    pads such as U2.GND between its two VBAT pins."""
     narrow = []
     for seg in _find(pcb, "segment"):
         net = _find(seg, "net")[0][1].lstrip("/")
-        if net not in POWER_NETS:
+        need = 0.5 if net in POWER_NETS else 0.3 if net in SUPPLY_NETS else None
+        if need is None:
             continue
         w = float(_find(seg, "width")[0][1])
         (x1, y1), (x2, y2) = _xy(_find(seg, "start")[0]), _xy(_find(seg, "end")[0])
-        if w < 0.5 - 1e-6 and not math.hypot(x2 - x1, y2 - y1) < 1.2:
+        if w < need - 1e-6 and not math.hypot(x2 - x1, y2 - y1) < 1.2:
             narrow.append((net, w))
     assert not narrow, sorted(set(narrow))
 
@@ -346,6 +348,62 @@ def test_no_via_in_smd_pad(pcb, fps):
                 if math.hypot(dx, dy) < 0.4:
                     bad.append(f"{ref}.{p['num']}")
     assert not bad, sorted(set(bad))
+
+
+def _segments(pcb):
+    for seg in _find(pcb, "segment"):
+        yield (_find(seg, "net")[0][1].lstrip("/"), _xy(_find(seg, "start")[0]),
+               _xy(_find(seg, "end")[0]), float(_find(seg, "width")[0][1]))
+
+
+def test_mcu_power_pins_hand_routed(pcb, fps):
+    """Freerouting cannot leave the 4809's 0.28 mm supply pads (0.5 mm pitch)
+    with a power track. pcb_layout.py pre-routes them: each 3V3 pad runs at
+    0.3 mm (the Supply class) to its capacitor; each GND pad necks inward to a
+    via under the chip (rev D Task 5)."""
+    segs = list(_segments(pcb))
+    near = lambda a, b, d: math.hypot(a[0] - b[0], a[1] - b[1]) <= d
+    for pad, cap in (("14", "C7"), ("28", "C9"), ("42", "C8")):
+        u = _pad(fps, "U7", pad)
+        c = next(p["xy"] for p in fps[cap].pads() if p["net"].lstrip("/") == "3V3")
+        necks = [s for s in segs if s[0] == "3V3" and s[3] <= 0.3 and (near(s[1], u, 0.5) or near(s[2], u, 0.5))]
+        assert necks, f"no neck-down at U7.{pad}"
+        runs = [s for s in segs if s[0] == "3V3" and s[3] >= 0.3 and (near(s[1], c, 0.05) or near(s[2], c, 0.05))]
+        assert runs, f"no 0.3 mm track from U7.{pad} to {cap}"
+    vias = [_xy(_find(v, "at")[0]) for v in _find(pcb, "via") if _find(v, "net")[0][1] == "GND"]
+    for pad in ("15", "29", "43"):
+        u = _pad(fps, "U7", pad)
+        assert any(near(v, u, 1.6) for v in vias), f"no GND via at U7.{pad}"
+
+
+def test_radio_reset_escape(pcb, fps):
+    """RF_RESET is on the SX1262's far side, boxed in by 3V3, TXEN and C14:
+    pcb_layout.py gives it a stub and a via within 2 mm of U6.4, so it can
+    run back under the module on B.Cu (rev D Task 5)."""
+    u = _pad(fps, "U6", "4")
+    vias = [_xy(_find(v, "at")[0]) for v in _find(pcb, "via") if _find(v, "net")[0][1] == "/RF_RESET"]
+    assert any(math.hypot(v[0] - u[0], v[1] - u[1]) <= 2.0 for v in vias)
+
+
+def test_min_track_width(pcb):
+    """No track under the JLC rules' 0.127 mm (Freerouting necks fine-pitch
+    pin entries to 0.10-0.12 mm; route.py widens them)."""
+    thin = sorted({float(_find(s, "width")[0][1]) for s in _find(pcb, "segment")
+                   if float(_find(s, "width")[0][1]) < 0.127 - 1e-6})
+    assert not thin, thin
+
+
+def test_net_classes():
+    """Signals route at 0.2 mm, 3V3/GND at 0.3 mm, power at 0.5 mm, all with
+    0.2 mm clearance (the JLC rules' track-to-pad minimum), so the 4809's 48
+    pins and 24 probe nets fit on two layers."""
+    pro = json.loads((BOARD.parent / "dowsy_node.kicad_pro").read_text())
+    cls = {c["name"]: c for c in pro["net_settings"]["classes"]}
+    assert {n: cls[n]["track_width"] for n in ("Default", "Supply", "Power")} == {
+        "Default": pytest.approx(0.2), "Supply": pytest.approx(0.3), "Power": pytest.approx(0.5)}
+    assert all(c["clearance"] == pytest.approx(0.2) for c in cls.values())
+    pats = {(p["netclass"], p["pattern"]) for p in pro["net_settings"]["netclass_patterns"]}
+    assert ("Supply", "/3V3") in pats and ("Supply", "GND") in pats
 
 
 def test_gnd_stitching(pcb):

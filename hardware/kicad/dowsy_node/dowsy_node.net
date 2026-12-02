@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "circuit.py")
-    (date "12/02/2026 09:48 PM")
+    (date "12/03/2026 01:45 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -57,7 +57,7 @@
         (field
           (name "SKiDL Tag") "FLG1")
         (field
-          (name "SKiDL Line") "circuit.py:284"))
+          (name "SKiDL Line") "circuit.py:292"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -81,7 +81,7 @@
         (field
           (name "SKiDL Tag") "FLG2")
         (field
-          (name "SKiDL Line") "circuit.py:284"))
+          (name "SKiDL Line") "circuit.py:292"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -105,7 +105,7 @@
         (field
           (name "SKiDL Tag") "FLG3")
         (field
-          (name "SKiDL Line") "circuit.py:284"))
+          (name "SKiDL Line") "circuit.py:292"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -129,7 +129,7 @@
         (field
           (name "SKiDL Tag") "FLG4")
         (field
-          (name "SKiDL Line") "circuit.py:284"))
+          (name "SKiDL Line") "circuit.py:292"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -2859,7 +2859,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "35")
+        (pin "37")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 6)
@@ -2919,7 +2919,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "20")
+        (pin "24")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 10)
@@ -2947,7 +2947,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "21")
+        (pin "20")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 12)
@@ -2975,7 +2975,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "22")
+        (pin "16")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 14)
@@ -3003,7 +3003,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "23")
+        (pin "9")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 16)
@@ -3031,7 +3031,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "24")
+        (pin "26")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 18)
@@ -3059,7 +3059,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "25")
+        (pin "22")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 20)
@@ -3087,7 +3087,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "26")
+        (pin "18")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 22)
@@ -3115,7 +3115,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "27")
+        (pin "11")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 24)
@@ -3575,7 +3575,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "34")
+        (pin "38")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 36)
@@ -3623,7 +3623,7 @@
         (pintype "INPUT"))
       (node
         (ref "U7")
-        (pin "8")
+        (pin "33")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 39)
@@ -3635,7 +3635,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "9")
+        (pin "39")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 40)
@@ -3667,7 +3667,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "33")
+        (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 42)
@@ -3843,7 +3843,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "10")
+        (pin "25")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 55)
@@ -3871,7 +3871,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "11")
+        (pin "21")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 57)
@@ -3895,7 +3895,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "12")
+        (pin "17")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 59)
@@ -3919,7 +3919,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "13")
+        (pin "10")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 61)
@@ -3943,7 +3943,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "16")
+        (pin "27")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 63)
@@ -3967,7 +3967,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "17")
+        (pin "23")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 65)
@@ -3991,7 +3991,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "18")
+        (pin "19")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 67)
@@ -4015,7 +4015,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U7")
-        (pin "19")
+        (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 69)

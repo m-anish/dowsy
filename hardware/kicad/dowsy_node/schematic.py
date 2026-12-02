@@ -244,15 +244,15 @@ BLOCKS = [
 
 NOTES = [
     "NOTES",
-    "1. PROBE_EN drives the S09's EN. R13 (fitted) holds it low through reset: EN assumed active-high. Bench-check the S09; if EN is active-low fit R12 instead of R13.",
+    "1. PROBE_EN (PE3) drives the S09's EN. R13 (fitted) holds it low through reset: EN assumed active-high. Bench-check the S09; if EN is active-low fit R12 instead of R13.",
     "2. Fallback: if the S09 draws too much while disabled, fit Q2 + R10, remove JP1, and drive PROBE_PWR_N open-drain (low = on). Never drive it high.",
-    "3. Echo dividers 10k/15k: 5.1 V -> 3.06 V, and an empty port reads 0. TRIG through 1k. Probe sequence: S09 on, wait, ports in turn ~60 ms apart, S09 off.",
-    "4. Charger: I = 1011 x 1.205 V / R1 = 81 mA. RT1 sits beside J2 (it senses the cell). CHRG# reaches PF1 through R24 (100k): low = charging.",
+    "3. Echo dividers 10k/15k: 5.1 V -> 3.06 V, and an empty port reads 0. TRIG through 1k. Pins (ECHO, TRIG pairs): port 4 PB5/PC0, 8 PC1/PC2, 3 PC4/PC5, 7 PC6/PC7, 2 PD0/PD1, 6 PD2/PD3, 1 PD4/PD5, 5 PD6/PD7. Probe sequence: S09 on, wait, ports in turn ~60 ms apart, S09 off.",
+    "4. Charger: I = 1011 x 1.205 V / R1 = 81 mA. RT1 sits beside J2 (it senses the cell). CHRG# reaches PF3 through R24 (100k): low = charging.",
     "5. Sleep path: only U2 and U1's BAT/FB pins draw from VBAT, plus the S09 while disabled (JP1). Q4 cuts off the battery divider; PE1 high to measure.",
     "6. Clock: the 4809 runs from 3V3, so prescale its 20 MHz oscillator to <= 10 MHz. Program over UPDI (J9). The brown-out detector replaces rev C's supervisor.",
     "7. Radio: SPI0 on PA4-PA7, RESET PA0, TXEN PA1, BUSY PA2, DIO1 PA3, RXEN PB3; set TXEN/RXEN in the driver. Antenna on the IPEX; ANT pad unconnected.",
     "8. ESP-12F (coordinator only): R5 holds EN low, so a fitted module stays off until the 4809 (PB2 via R27) or J8 pin 5 lifts it. J8 flashes it (hold SW2).",
-    "9. Relay: PE3 high turns Q3 on and pulls RELAY- low. R21 keeps it off through reset. VIN is the J1 input after D1.",
+    "9. Relay: PB4 high turns Q3 on and pulls RELAY- low. R21 keeps it off through reset. VIN is the J1 input after D1.",
     "10. Single-probe build: fit J4 instead of J3, and leave off R32-R38, R42-R48, R52-R58.",
     "11. Drawn by schematic.py from circuit.py (SKiDL); check_netlist.py proves the two agree.",
 ]

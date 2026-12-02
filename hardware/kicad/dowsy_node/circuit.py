@@ -8,7 +8,7 @@ in docs/superpowers/plans/2026-12-02-dowsy-node-rev-d.md.
     panel -> D1 -> VIN_CHG -> U1 CN3058E -> VBAT <- Q1 <- F1 <- J2 (LiFePO4)
     VBAT -> U2 RT9080 -> 3V3 -> U7 ATmega4809, U6 SX1262 (SPI), U8 ESP-12F (coordinator)
     VBAT -> JP1 (or Q2) -> VSW -> U5 SRBI-S09 (EN = PROBE_EN) -> V5 -> J3 ports 1-8
-    PE3 -> Q3 -> J7 RELAY- (open drain, D3 flyback to VIN)
+    PB4 -> Q3 -> J7 RELAY- (open drain, D3 flyback to VIN)
 
 Parts, footprints and LCSC numbers: parts.py.
 """
@@ -107,7 +107,7 @@ q1["G"] += N["GND"]
 two("C3", "VBAT", "GND")              # radio and WiFi TX peaks
 two("C4", "VBAT", "GND")
 
-# CHRG# reaches the 4809 (PF1) through R24: with no panel it is pulled up by
+# CHRG# reaches the 4809 (PF3) through R24: with no panel it is pulled up by
 # the LED from VIN_CHG (up to 5.6 V), so 100k limits the clamp current into the
 # 3.3 V pin to a few uA. Low = charging.
 two("R24", "CHRG_N", "CHRG_IO")
@@ -126,22 +126,30 @@ two("C6", "3V3", "GND")
 # ---------------------------------------------------------------- MCU
 # ATmega4809 on 3V3: run its 20 MHz oscillator prescaled to <= 10 MHz (20 MHz
 # needs 4.5 V). Pin map: docs/superpowers/plans/2026-12-02-dowsy-node-rev-d.md.
-# SPI0 (PA4-PA7) to the radio, USART3 (PB0/PB1) to the ESP-12F, TRIG on port C,
-# ECHO on port D (event system -> TCB capture), battery ADC on PE0 (AIN8).
+# SPI0 (PA4-PA7) to the radio, USART3 (PB0/PB1) to the ESP-12F, battery ADC
+# on PE0 (AIN8). Probes on ports C and D, each port's ECHO/TRIG on adjacent
+# pads in the probe columns' order (U7 sits at 90 degrees, so pad numbers rise
+# right to left across its top: ports 4/8 on the right, 1/5 on the left).
+# ECHO is read by pin-change timing or the event system (ports C/D feed
+# channels 0-3), one probe at a time. RELAY_EN leaves on the right side
+# toward the relay; CHRG_IO, LED_N and PROBE_PWR_N on the bottom. Pad 13
+# (PC3) stays free so VCC pad 14's track reaches C7 at the top-right corner
+# without crossing a probe net.
 u7 = part("U7")
 gpio = {44: "RF_RESET", 45: "RF_TXEN", 46: "RF_BUSY", 47: "RF_DIO1", 48: "RF_MOSI",
         1: "RF_MISO", 2: "RF_SCK", 3: "RF_NSS", 4: "AVR_TXD", 5: "ESP_TXD", 6: "ESP_EN_IO",
-        7: "RF_RXEN", 8: "PROBE_EN", 9: "PROBE_PWR_N",
-        30: "VBAT_ADC", 31: "VBAT_MEAS", 32: "ONEWIRE", 33: "RELAY_EN", 34: "LED_N",
-        35: "CHRG_IO", 40: "RESET_N", 41: "UPDI",
+        7: "RF_RXEN", 8: "RELAY_EN",
+        30: "VBAT_ADC", 31: "VBAT_MEAS", 32: "ONEWIRE", 33: "PROBE_EN",
+        37: "CHRG_IO", 38: "LED_N", 39: "PROBE_PWR_N", 40: "RESET_N", 41: "UPDI",
         14: "3V3", 42: "3V3", 28: "3V3", 15: "GND", 29: "GND", 43: "GND"}
-for n, pad in enumerate((10, 11, 12, 13, 16, 17, 18, 19), start=1):    # PC0-PC7
-    gpio[pad] = f"TRIG{n}"
-for n, pad in enumerate(range(20, 28), start=1):                      # PD0-PD7
-    gpio[pad] = f"ECHO{n}_IO"
+probe_pads = (9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27)    # PB5, PC0-2, PC4-7, PD0-7
+probe_nets = [f"{s}{n}" for col in (4, 3, 2, 1) for n in (col, col + 4)
+              for s in ("ECHO", "TRIG")]
+for pad, net in zip(probe_pads, probe_nets):
+    gpio[pad] = net + "_IO" if net.startswith("ECHO") else net
 for pad, net in gpio.items():
     u7[pad] += N[net]
-for pad in (36, 37, 38, 39):                                          # PF2-PF5 spare
+for pad in (13, 34, 35, 36):                                          # PC3, PF0-PF2 spare
     u7[pad] += NC  # noqa: F405
 two("C7", "3V3", "GND")               # at VCC pad 14
 two("C8", "3V3", "GND")               # at VCC pad 42
@@ -232,7 +240,7 @@ q4["D"] += N["VBAT_LO"]
 two("R29", "VBAT_MEAS", "GND")
 
 # ---------------------------------------------------------------- relay output
-# Motor node: PE3 switches Q3, which sinks a 5 V relay coil (or an active-low
+# Motor node: PB4 switches Q3, which sinks a 5 V relay coil (or an active-low
 # relay module's input) on J7 RELAY- from VIN on J7 pin 1. VIN is the J1 input
 # after D1: the 5 V adapter on a motor node. R21 holds Q3 off through reset.
 q3 = part("Q3")

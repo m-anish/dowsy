@@ -205,7 +205,10 @@ HAND_SMD = {"U1", "U2", "RT1", "F1", "DZ1", "U5", "U6", "U8"}
 BOARD_ONLY = set()
 
 # Nets routed in the 0.5 mm "Power" net class.
-POWER_NETS = ("PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "VSW", "V5", "3V3", "GND")
+POWER_NETS = ("PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "VSW", "V5")
+# Nets routed in the 0.3 mm "Supply" class: GND is poured on both layers, and
+# 3V3 peaks at ~0.4 A (ESP-12F WiFi + SX1262 TX), well inside 0.3 mm of 1 oz.
+SUPPLY_NETS = ("3V3", "GND")
 
 
 def short_value(ref):

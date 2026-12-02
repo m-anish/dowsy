@@ -180,21 +180,27 @@ def test_mcu_decoupling(N, C):
 
 
 # ------------------------------------------------------------------ MCU
+# Pad numbers rise right to left across U7's top (it sits at 90 degrees), so
+# each port's ECHO/TRIG pair is adjacent and in the probe columns' order: ports
+# 4/8 on the right-hand pads, 1/5 on the left. Nets that leave for the
+# relay (top right) and the bottom of the board use pins on those sides. Pad
+# 13 is left free so VCC pad 14's track can reach C7 at U7's top-right corner
+# without crossing a probe net.
 GPIO = {44: "RF_RESET", 45: "RF_TXEN", 46: "RF_BUSY", 47: "RF_DIO1", 48: "RF_MOSI",
         1: "RF_MISO", 2: "RF_SCK", 3: "RF_NSS", 4: "AVR_TXD", 5: "ESP_TXD", 6: "ESP_EN_IO",
-        7: "RF_RXEN", 8: "PROBE_EN", 9: "PROBE_PWR_N",
-        10: "TRIG1", 11: "TRIG2", 12: "TRIG3", 13: "TRIG4", 16: "TRIG5", 17: "TRIG6",
-        18: "TRIG7", 19: "TRIG8",
-        20: "ECHO1_IO", 21: "ECHO2_IO", 22: "ECHO3_IO", 23: "ECHO4_IO", 24: "ECHO5_IO",
-        25: "ECHO6_IO", 26: "ECHO7_IO", 27: "ECHO8_IO",
-        30: "VBAT_ADC", 31: "VBAT_MEAS", 32: "ONEWIRE", 33: "RELAY_EN", 34: "LED_N",
-        35: "CHRG_IO", 40: "RESET_N", 41: "UPDI"}
+        7: "RF_RXEN", 8: "RELAY_EN",
+        9: "ECHO4_IO", 10: "TRIG4", 11: "ECHO8_IO", 12: "TRIG8",
+        16: "ECHO3_IO", 17: "TRIG3", 18: "ECHO7_IO", 19: "TRIG7",
+        20: "ECHO2_IO", 21: "TRIG2", 22: "ECHO6_IO", 23: "TRIG6",
+        24: "ECHO1_IO", 25: "TRIG1", 26: "ECHO5_IO", 27: "TRIG5",
+        30: "VBAT_ADC", 31: "VBAT_MEAS", 32: "ONEWIRE", 33: "PROBE_EN",
+        37: "CHRG_IO", 38: "LED_N", 39: "PROBE_PWR_N", 40: "RESET_N", 41: "UPDI"}
 
 
 def test_gpio_map(N):
     for pad, net in GPIO.items():
         assert net_of(N, "U7", pad) == net, f"U7 pad {pad}"
-    for pad in (36, 37, 38, 39):                      # PF2-PF5 spare
+    for pad in (13, 34, 35, 36):                      # PC3, PF0-PF2 spare
         assert net_of(N, "U7", pad) is None, pad
 
 

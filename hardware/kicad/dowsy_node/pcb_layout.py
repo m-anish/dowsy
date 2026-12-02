@@ -39,7 +39,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from netlist import _find, _sexp  # noqa: E402
-from parts import ANTENNA_KEEPOUT, HOLES, POWER_NETS, RJ_PORT_PADS, H, W, X0, Y0, short_value  # noqa: E402
+from parts import ANTENNA_KEEPOUT, HOLES, POWER_NETS, RJ_PORT_PADS, SUPPLY_NETS, H, W, X0, Y0, short_value  # noqa: E402
 
 KICAD = "/Applications/KiCad/KiCad.app/Contents"
 KICAD_CLI = f"{KICAD}/MacOS/kicad-cli"
@@ -69,14 +69,16 @@ def project_settings():
             "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
             "tuning_profile": "", "via_diameter": VIA_D, "via_drill": VIA_DRILL, "wire_width": 6}
     pro["net_settings"] = {
-        "classes": [dict(base, name="Default", priority=2147483647, track_width=0.25),
+        "classes": [dict(base, name="Default", priority=2147483647, track_width=0.2),
+                    dict(base, name="Supply", priority=1, track_width=0.3),
                     dict(base, name="Power", priority=0, track_width=0.5)],
         "meta": {"version": 5},
         "net_colors": None,
         "netclass_assignments": None,
         # KiCad names schematic nets "/VBAT"; GND is a power symbol, so plain "GND".
-        "netclass_patterns": [{"netclass": "Power", "pattern": p}
-                              for n in POWER_NETS for p in ((n,) if n == "GND" else (n, f"/{n}"))],
+        "netclass_patterns": [{"netclass": cls, "pattern": p}
+                              for cls, nets in (("Power", POWER_NETS), ("Supply", SUPPLY_NETS))
+                              for n in nets for p in ((n,) if n == "GND" else (n, f"/{n}"))],
     }
     ds = pro.setdefault("board", {}).setdefault("design_settings", {})
     ds.setdefault("rule_severities", {}).update({
@@ -255,20 +257,20 @@ put("J8", 197.0, 148.5, 0, None)
 # radio pins right toward U6, RESET/UPDI down), its caps at the supply pins.
 MX, MY = 137.0, 152.0
 put("U7", MX, MY, 90, label=None)
-put("C7", 139.25, 145.3, 0, "N2")     # VCC pad 14 (top)
-put("C9", 129.1, 150.75, 0, "W")      # AVCC pad 28 (left)
-put("C8", 136.75, 158.7, 0, "S")     # VCC pad 42 (bottom)
-put("C10", 141.6, 158.7, 0, "S")
+put("C7", 140.75, 145.3, 180, "N2")   # VCC pad 14 (top); clear of the probe pins, 3V3 pad right
+put("C9", 129.1, 150.75, 180, "W")    # AVCC pad 28 (left); 3V3 pad toward U7
+put("C8", 136.75, 159.7, 270, "W")   # VCC pad 42 (bottom); upright, so it blocks no RF/RESET escapes
+put("C10", 142.8, 158.7, 0, "S")
 put("SW1", 127.2, 158.5, 0, "S2")
 put("J9", 114.5, 158.5, 90, "S2")
 row(146.0, [("R22", 106.5), ("R23", 111.0), ("C15", 115.6), ("Q4", 121.0), ("R29", 126.5)])  # VBAT divider
 
 # ---- the radio right of the 4809: SPI pins toward it, IPEX socket (bottom
 # right once turned) facing the board's middle, clear of the S09.
-RX_, RY_ = 160.0, 152.0
+RX_, RY_ = 160.0, 150.0                # 2 mm up: a lane under it for RESET/TXEN/DIO1
 put("U6", RX_, RY_, 180, label=None)
-put("C16", 171.0, 147.8, 90, "E")
-put("C14", 171.0, 154.4, 90, "E")     # 100n at VDD pad 3
+put("C16", 171.0, 145.8, 90, "E")
+put("C14", 171.0, 152.4, 90, "E")     # 100n at VDD pad 3
 put("R28", 146.6, 159.0, 90, "E")     # NSS pull-up
 
 # ---- bottom: solar and battery terminals at the left (rev C arrangement), the
@@ -290,7 +292,7 @@ SX, SY = 166.0, 176.0
 put("U5", SX, SY, 180, label=None)
 put("C11", 153.5, 176.0, 90, "N")            # VSW in
 put("C12", 178.3, 176.0, 90, "N")            # V5 out
-row(164.5, [("JP1", 152.5), ("Q2", 158.0), ("R10", 163.5), ("R11", 168.0), ("R12", 172.5), ("R13", 177.0)])
+row(166.0, [("JP1", 152.5), ("Q2", 158.0), ("R10", 163.5), ("R11", 168.0), ("R12", 172.5), ("R13", 177.0)])
 
 # Both LEDs together in the bottom-right corner (Anish, 2026-12-02): CHRG
 # (LED1) and STAT (LED2) with their resistors above them. Turned 180: anode
@@ -330,6 +332,53 @@ long_y = round(fps["U1"].GetOrientationDegrees()) % 180 == 90
 for a in (-1.1, 0.0, 1.1):
     for b in (-0.6, 0.5):
         via("GND", ep_x + (b if long_y else a), ep_y + (a if long_y else b))
+
+
+def track(net, pts, width, layer=pcbnew.F_Cu):
+    for a, b in zip(pts, pts[1:]):
+        s = pcbnew.PCB_TRACK(board)
+        s.SetStart(V(*a))
+        s.SetEnd(V(*b))
+        s.SetWidth(mm(width))
+        s.SetLayer(layer)
+        s.SetNet(netinfo[net])
+        s.SetLocked(True)
+        board.Add(s)
+
+
+# The 4809's supply pads are 0.28 mm wide at 0.5 mm pitch: Freerouting does
+# not escape them in a supply-class track. Each 3V3 pad runs at 0.3 mm from
+# 0.4 mm inside the pad, straight out, then to its capacitor's 3V3 pad. Each
+# GND pad necks inward (0.3 mm, under 1.2 mm) to a via under the chip body.
+def outward(ref, pin):
+    """Unit vector from the footprint centre out through a pad."""
+    (px, py), (cx, cy) = P(ref, pin), (fps[ref].GetPosition().x / 1e6, fps[ref].GetPosition().y / 1e6)
+    dx, dy = px - cx, py - cy
+    return (1.0 if dx > 0 else -1.0, 0.0) if abs(dx) > abs(dy) else (0.0, 1.0 if dy > 0 else -1.0)
+
+
+HALF = 0.9                                    # half the 1.8 mm pad length
+for pin, cap in (("14", "C7"), ("28", "C9"), ("42", "C8")):
+    (x, y), (ux, uy) = P("U7", pin), outward("U7", pin)
+    a = (x + ux * (HALF - 0.5), y + uy * (HALF - 0.5))
+    b = (x + ux * (HALF + 0.4), y + uy * (HALF + 0.4))
+    cx, cy = P(cap, "1")
+    # C7 sits off the top-right corner: run over the free pad 13, then up.
+    track("3V3", [a, b, (cx, b[1]), (cx, cy)] if cap == "C7" else [a, b, (cx, cy)], 0.3)
+for pin in ("15", "29", "43"):
+    (x, y), (ux, uy) = P("U7", pin), outward("U7", pin)
+    a = (x - ux * (HALF - 0.5), y - uy * (HALF - 0.5))
+    b = (x - ux * (HALF + 0.6), y - uy * (HALF + 0.6))
+    track("GND", [a, b], 0.3)
+    via("GND", *b)
+
+# RF_RESET is on the SX1262's far side, between 3V3 and TXEN with C14 beside
+# it: a stub out of the pad and a via, so it can run back under the module on
+# B.Cu (Freerouting otherwise leaves it unrouted).
+(x, y), (ux, uy) = P("U6", "4"), outward("U6", "4")
+end = (x + ux * 1.7, y + uy * 1.7)
+track("RF_RESET", [(x, y), end], 0.2)
+via("RF_RESET", *end)
 
 
 # ---------------------------------------------------------------- outline, holes, keep-out

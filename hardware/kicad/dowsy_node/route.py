@@ -4,9 +4,8 @@ Run with KiCad's bundled Python after pcb_layout.py:
 
     $KPY route.py
 
-Specctra DSN out of pcbnew -> freerouting-cli -> SES back into pcbnew. The
-hand-routed boost loop is locked in pcb_layout.py, so Freerouting keeps it.
-Track widths come from the net classes pcb_layout.py writes into the project
+Specctra DSN out of pcbnew -> freerouting-cli -> SES back into pcbnew. Track
+widths come from the net classes pcb_layout.py writes into the project
 (power nets 0.5 mm, signals 0.25 mm). Freerouting's usage analytics and GUI are
 switched off for the run, so nothing about the board leaves this machine.
 """
@@ -49,40 +48,21 @@ text = text.replace("      (clearance 50 (type smd_smd))\n",
 assert "(via_at_smd off)" in text
 
 
-def grow_smd_pads(text, grow=150):
-    """Grow every top-only (SMD) padstack by `grow` um per side, for routing only.
-
-    Freerouting ignores same-net via-to-pad clearance and butts vias against
-    SMD pads. Seen larger, pads keep vias (and other copper) 0.15 mm further
-    off; traces still end at the pad centre. KiCad keeps the real pads.
-    """
-    import re
-
-    def shape(m):
-        kind, body = m.group(1), m.group(2)
-        nums = body.split()
-        layer, vals = nums[0], [float(v) for v in nums[1:]]
-        if kind == "rect":
-            x0, y0, x1, y1 = vals
-            vals = [x0 - grow, y0 - grow, x1 + grow, y1 + grow]
-        elif kind == "circle":
-            vals = [vals[0] + 2 * grow] + vals[1:]
-        elif kind == "path":
-            vals = [vals[0] + 2 * grow] + vals[1:]
-        elif kind == "polygon":       # aperture, then x y pairs of a convex rounded rect
-            pts = vals[1:]
-            vals = [vals[0]] + [v + (grow if v > 0 else -grow if v < 0 else 0) for v in pts]
-        return f"(shape ({kind} {layer} " + " ".join(f"{v:g}" for v in vals) + "))"
-
-    out = []
-    for block in re.split(r"(?=\n    \(padstack )", text):
-        if block.startswith("\n    (padstack ") and "[T]" in block.split("\n")[1]:
-            block = re.sub(r"\(shape \((rect|circle|path|polygon) ([^()]*)\)\)", shape, block, flags=re.S)
-        out.append(block)
-    return "".join(out)
-
+from dsn_pads import add_via_keepouts, grow_smd_pads
 
 text = grow_smd_pads(text)
+# Freerouting ignores that smd_via_same_net rule, and the fine-pitch pads keep
+# their real width in the DSN, so it can park a via on U7's pad edge. A via
+# keep-out ringing each pad narrower than 0.4 mm enforces the 0.15 mm.
+fine = []
+for fp in board.GetFootprints():
+    for pad in fp.Pads():
+        bb = pad.GetBoundingBox()
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and min(bb.GetWidth(), bb.GetHeight()) < pcbnew.FromMM(0.4):
+            fine.append((pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()),
+                         pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom())))
+text = add_via_keepouts(text, fine, margin=0.15)
+print(f"via keep-outs round {len(fine)} fine-pitch pads")
 # Freerouting keeps copper only its default 0.2 mm clearance from the outline,
 # under JLC's 0.3 mm edge rule. Hand it a rectangle pulled in by 0.12 mm.
 import re
@@ -102,10 +82,28 @@ env = dict(os.environ,
 log = open(os.path.join(BUILD, "freerouting.log"), "w")
 subprocess.run([FREEROUTING, "-de", dsn, "-do", ses, f"--router.autorouter.max_passes={PASSES}",
                 # no vias in or touching SMD pads (the DSN via_at_smd control is ignored)
-                "--router.autorouter.via_in_pad=false", "--router.autorouter.via_touching_pad=false"],
-               env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1200)
+                "--router.autorouter.via_in_pad=false", "--router.autorouter.via_touching_pad=false",
+                # Freerouting's last fallback, continue-auto-neck, finishes a stuck
+                # board by necking every track to 0.15 mm (power included). Leave
+                # it out: an incomplete route then fails DRC instead.
+                "--router.autorouter.fallback_strategies=direct-first,fanout-retry,short-escape,"
+                "open-escape,no-fanout",
+                # nor bend 0.1 mm "exit stubs" out of fine-pitch pins (under the JLC
+                # rules' 0.127 mm minimum)
+                "--router.autorouter.exit_stubs=false"],
+               env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=2400)
 assert os.path.exists(ses), "Freerouting wrote no session file (see build/freerouting.log)"
 assert pcbnew.ImportSpecctraSES(board, ses), "SES import failed"
+
+# Freerouting necks some fine-pitch pin entries to 0.10-0.12 mm, under the JLC
+# rules' 0.127 mm. Widen them to the minimum; DRC then proves the clearances.
+MIN_W = pcbnew.FromMM(0.127)
+widened = 0
+for t in board.GetTracks():
+    if t.GetClass() == "PCB_TRACK" and t.GetWidth() < MIN_W:
+        t.SetWidth(MIN_W)
+        widened += 1
+print(f"tracks widened to 0.127 mm: {widened}")
 
 # ---------------------------------------------------------------- via nudge
 # Freerouting ignores same-net via-to-pad clearance and leaves some vias touching
@@ -246,8 +244,13 @@ def dangling_uuids():
         if tr.GetClass() == "PCB_TRACK":
             for p in (tr.GetStart(), tr.GetEnd()):
                 ends.setdefault((p.x, p.y, tr.GetLayer(), tr.GetNetCode()), []).append(tr)
-    vias = {(v.GetPosition().x, v.GetPosition().y, v.GetNetCode()) for v in board.GetTracks()
-            if v.GetClass() == "PCB_VIA"}
+    # Vias by net, matched by HitTest: a hand-placed via can sit a nanometre off
+    # the end Freerouting gives its track (float mm to nm), and an exact match
+    # then cut a whole run as "dangling" (rev D: RF_RESET under U6).
+    vias = {}
+    for v in board.GetTracks():
+        if v.GetClass() == "PCB_VIA":
+            vias.setdefault(v.GetNetCode(), []).append(v)
     pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
     tracks = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"]
     gone = []
@@ -258,8 +261,9 @@ def dangling_uuids():
             key = (p.x, p.y, tr.GetLayer(), tr.GetNetCode())
             # Joined: another track ends here, a via or own-net pad is here, or
             # the end tees into the middle of an own-net track (Freerouting
-            # does that onto the locked hand-routed boost tracks).
-            joined = (len(ends.get(key, [])) > 1 or (p.x, p.y, tr.GetNetCode()) in vias
+            # does that onto locked tracks).
+            joined = (len(ends.get(key, [])) > 1
+                      or any(v.HitTest(p) for v in vias.get(tr.GetNetCode(), []))
                       or any(pd.GetNetCode() == tr.GetNetCode() and pd.IsOnLayer(tr.GetLayer())
                              and pd.HitTest(p) for pd in pads)
                       or any(o.m_Uuid.AsString() != tr.m_Uuid.AsString()
@@ -271,11 +275,23 @@ def dangling_uuids():
     return gone
 
 
+def narrow_gnd_uuids():
+    # GND is poured on both layers. A GND track Freerouting necked under the
+    # 0.3 mm Supply width to squeeze past other copper (rev D: R1.2 beside the
+    # 0.5 mm VIN_CHG run) carries nothing the pour does not; drop it, and its
+    # short end pieces then go as dangling stubs. DRC's unconnected check
+    # proves the pour still reaches every GND pad.
+    return [t.m_Uuid.AsString() for t in board.GetTracks()
+            if t.GetClass() == "PCB_TRACK" and not t.IsLocked() and t.GetNetname() == "GND"
+            and t.GetWidth() < pcbnew.FromMM(0.3) - 1 and t.GetLength() >= pcbnew.FromMM(1.2)]
+
+
 import re  # noqa: E402
 
 removed = 0
+narrow_gnd = len(narrow_gnd_uuids())
 while True:
-    gone = dangling_uuids()
+    gone = sorted(set(dangling_uuids() + narrow_gnd_uuids()))
     if not gone:
         break
     board.Save(BOARD)
@@ -285,7 +301,7 @@ while True:
     open(BOARD, "w").write(text)
     board = pcbnew.LoadBoard(BOARD)
     removed += len(gone)
-print(f"dangling stubs removed: {removed}")
+print(f"dangling stubs removed: {removed} (incl. {narrow_gnd} necked GND tracks)")
 
 gnd = board.FindNet("GND")
 for layer in (pcbnew.B_Cu, pcbnew.F_Cu):
@@ -307,7 +323,7 @@ for layer in (pcbnew.B_Cu, pcbnew.F_Cu):
 # ---------------------------------------------------------------- GND stitching
 # Freerouting uses both layers, so the two GND pours are broken up. Tie them
 # together with vias wherever a 2.5 mm grid point clears every track, pad,
-# via, hole boss and the module, then drop any via that lands in no poured
+# via, hole boss and the ESP-12F (its antenna keep-out included), then drop any via that lands in no poured
 # copper (an orphan island) and fill again.
 VIA_D, VIA_DRILL, GAP = 0.8, 0.3, 0.3
 
@@ -329,8 +345,8 @@ for fp in board.GetFootprints():
     for pad in fp.Pads():
         bb = pad.GetBoundingBox()
         pad_boxes.append((to_mm(bb.GetLeft()), to_mm(bb.GetTop()), to_mm(bb.GetRight()), to_mm(bb.GetBottom())))
-u4 = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U4").GetBoundingBox(False)
-u4_box = (to_mm(u4.GetLeft()) - 0.5, to_mm(u4.GetTop()) - 0.5, to_mm(u4.GetRight()) + 0.5, to_mm(u4.GetBottom()) + 0.5)
+u8 = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U8").GetBoundingBox(False)
+u8_box = (to_mm(u8.GetLeft()) - 0.5, to_mm(u8.GetTop()) - 0.5, to_mm(u8.GetRight()) + 0.5, to_mm(u8.GetBottom()) + 0.5)
 
 r = VIA_D / 2
 stitch = []
@@ -338,7 +354,7 @@ y = Y0 + 1.5
 while y <= Y0 + H - 1.5:
     x = X0 + 1.5
     while x <= X0 + W - 1.5:
-        ok = not (u4_box[0] <= x <= u4_box[2] and u4_box[1] <= y <= u4_box[3])
+        ok = not (u8_box[0] <= x <= u8_box[2] and u8_box[1] <= y <= u8_box[3])
         ok = ok and all(((x - hx) ** 2 + (y - hy) ** 2) ** 0.5 > 3.4 for hx, hy in HOLES)
         ok = ok and all(seg_dist(x, y, *s[:4]) > s[4] + r + GAP for s in segs)
         ok = ok and all(((x - vx) ** 2 + (y - vy) ** 2) ** 0.5 > VIA_D + GAP for vx, vy in via_pts + stitch)
