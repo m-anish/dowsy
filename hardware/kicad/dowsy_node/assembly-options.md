@@ -1,12 +1,15 @@
-# dowsy node rev C: who fits what (5 boards)
+# dowsy node rev D: who fits what (5 boards)
 
-Decided 2026-12-02: **JLC places the 49 Basic SMD parts. The nine Extended
-parts are bought in India and hand-fitted**, with the 7 connectors and the
-E220 radio.
+Decided 2026-12-02 (rev C), kept for rev D: **JLC places the Basic SMD
+parts. The Extended SMD parts are bought in India and hand-fitted**, with the
+connectors and the three modules (S09, SX1262, ESP-12F).
 
-That's `HAND_SMD` in `parts.py`: those parts are out of the JLC BOM and CPL,
-so the order carries no Extended fees. Prices were checked on 2026-12-02. USD
-converts at ~₹88.
+**One exception in rev D: JLC places the ATmega4809 (U7, TQFP-48, 0.5 mm
+pitch)**, an Extended part with a $3 fee. Fitting it by hand is the riskiest
+joint on the board, and $3 a board-set is cheap insurance.
+
+That's `HAND_SMD` in `parts.py`: those parts are out of the JLC BOM and CPL.
+Prices were checked on 2026-12-02. USD converts at ~₹88.
 
 ## Cost, landed in India
 
@@ -15,9 +18,10 @@ That's **~28% duty, a ₹1,150 fixed fee per shipment, and $9 shipping**. They
 apply only to the JLC box. Parts from Indian sellers carry GST (in the shelf
 price) and domestic shipping.
 
-The table was costed on rev B (46 Basic, 10 Extended). Rev C adds three
-Basic parts (Q3, D3, C16: a few cents), drops RT2 (one Extended type less), and
-adds the E220, which is bought in India either way. So the comparison stands.
+The table was costed on rev B (46 Basic, 10 Extended). Rev D adds the
+4809's $3 fee and ~$2.50 a part (~$20 for five with spares) to the JLC side,
+plus ~₹600 more duty; it drops the boost converter, inductor and supervisor
+from the India side. The comparison's direction stands.
 
 | | All 56 SMD at JLC | Basic-only at JLC + Extended from India |
 |---|---|---|
@@ -40,22 +44,21 @@ other projects.
 
 | Ref (per board) | Part | India | Each |
 |---|---|---|---|
-| U4 (1) | ESP32-C3-WROOM-02-N4 | [Evelta](https://evelta.com/esp32-c3-wroom-02-n4-wi-fi-ble-module-4mb-flash-pcb-antenna) | ₹265 + GST |
+| U6 (1) | IndieSemiC ISC-SX1262-B LoRa module | Evelta | ₹459 |
+| — (1) | IPEX (U.FL) to SMA pigtail + 868 MHz whip, inside the box | not yet sourced | |
+| U5 (1) | SRBI-S09 buck-boost, set to 5 V | ifuturetech | ₹99 |
+| U8 (coordinator only) | ESP-12F | not yet sourced | |
 | U1 (1) | CN3058E, SOP-8-EP | [etstore (ET7746)](https://www.etstore.in/products/g7746) | ₹25.49 incl. GST |
 | U2 (1) | RT9080-33GJ5 | [Sharvi](https://sharvielectronics.com/product/rt9080-33gj5-3-3v-600ma-low-dropout-linear-regulator-tsot-23-5-package/) | ₹38.46 + GST (₹199 minimum order) |
-| U3 (1) | TLV803SDBZR, 2.93 V | [Evelta](https://evelta.com/tlv803sdbzr-voltage-supervisor-open-drain-reset-1ch-ic-sot23-3/?sku=035-TLV803SDBZR) | ₹22.17 incl. GST |
-| U5 (1) | MT3608 | [Hubtronics](https://hubtronics.in/pmic/1970) | ₹14.16 incl. GST |
-| L1 (1) | 22 µH, 4×4 mm, ≥ 1 A (CMLW4030S220MST or similar) | not yet sourced | |
 | DZ1 (1) | 5.6 V 1.5 W SMA zener (1SMA5919B) | not yet sourced | |
 | F1 (1) | 0.75 A hold 1206 PTC (SMD1206B075TF) | not yet sourced | |
 | RT1 (1) | 10k B3950 0805 NTC | not yet sourced | |
-| U6 (1) | EBYTE E220-900T22D + 868 MHz SMA whip | [Hubtronics](https://hubtronics.in/e220-900t22d) | price not checked (the page refused automated reads) |
+| J3 (1) | 8-port RJ11 block, LCSC C19943793 | LCSC, as loose parts on the JLC shipment | $1.55 |
+| J4 (single-probe build) | one 6P4C jack, in place of J3 | as rev C | |
 
-The resistors and capacitors all come from JLC's Basic list.
-
-U3 changed from the TPV803S-3STR (not sold in India) to TI's TLV803SDBZR,
-LCSC C132016. It has the same 2.93 V open-drain reset and the same SOT-23
-pinout (1 GND, 2 RESET#, 3 VDD).
+The resistors and capacitors all come from JLC's Basic list. Rev C's U3
+supervisor, MT3608 boost and inductor are gone (the 4809's brown-out detector
+and the S09 replace them), and so is the E220.
 
 ## Hand-fitting skill
 
@@ -65,13 +68,13 @@ a mini hotplate.
 | Parts | Package | Skill | How |
 |---|---|---|---|
 | RT1, F1 | 0805, 1206 | 1 | Iron |
-| U6 | 2.54 mm header pins (through-hole) | 1 | Iron, after the hotplate parts |
 | DZ1 | SMA | 1-2 | Iron; mind the band |
-| U3 | SOT-23-3 | 2 | Iron |
-| U2, U5 | TSOT-23-5, SOT-23-6 (0.95 mm) | 3 | Paste + hotplate, or drag-solder and check for bridges |
-| L1 | 4×4 mm, terminals underneath | 3 | Hotplate or hot air |
+| U5 | 5 castellated pads, 2.54 mm-class | 2 | Iron; tack one corner, check it sits square |
+| U6 | 16 castellated pads at 2.0 mm | 2-3 | Iron along the edges; IPEX socket faces the board's interior |
+| U8 | 22 castellated pads at 2.0 mm | 2-3 | Iron; coordinator only |
+| U2 | TSOT-23-5 (0.95 mm) | 3 | Paste + hotplate, or drag-solder and check for bridges |
 | U1 | SOP-8 + exposed pad | 4 → 2 on a hotplate | Hotplate: the pad is the heatsink and GND |
-| U4 | 18 castellated + 3×3 GND pads | 4-5 → 2-3 on a hotplate | Hotplate, paste on the ground grid |
+| J3 | 8-port block, THT | 1 | Iron, last; check the pegs seat flush |
 
 Order: hotplate parts first, then iron parts, connectors last (the plastic
 housings stay off the hotplate). Heating the board on the hotplate melts JLC's
@@ -80,8 +83,10 @@ cool before handling.
 
 ## Not checked
 
-- E220 price and stock in India: not checked.
-- No JLC Basic equivalents turned up for the zener, NTC, PTC or 4×4 inductor
+- ESP-12F and IPEX pigtail prices in India: not checked.
+- The S09 footprint is drawn from photos: check it against a real module
+  before ordering.
+- No JLC Basic equivalents turned up for the zener, NTC or PTC
   at these ratings. JLC's Basic filter didn't apply on its search page, and
   the community parts database showed none, so this is not exhaustive.
 - The Extended fee is assumed at $3 per type. Indian prices and stock change

@@ -289,6 +289,10 @@ def rj_block():
     peg = r'\(pad "" thru_hole circle (\(at [^)]*\)) \(size 3\.20 3\.20\) \(drill 3\.20\) \(layers [^)]*\)'
     text, n = re.subn(peg, r'(pad "" np_thru_hole circle \1 (size 3.20 3.20) (drill 3.20) (layers *.Cu *.Mask)', text)
     assert n == 2, n
+    # JLC's outline runs 0.075 mm past the pegs and 0.1 mm off the shield
+    # pins; clip it to KiCad's 0.15 mm pad-to-silk rule.
+    from fp_silk import clip_silk
+    text = clip_silk(text)
     text = re.sub(r"^\(module \S+", f"(module dowsy:{RJ_BLOCK}", text)
     if "(model" not in text:
         text = text.rstrip().rstrip(")") + (

@@ -76,3 +76,33 @@ def test_rj_block_ports():
 def test_esp_vendored():
     pads = pads_of("ESP-12E")
     assert {str(n) for n in range(1, 23)} <= set(pads)
+
+
+def _silk_pad_gaps(name):
+    """(gap mm, line, pad) for each front-silk line against each round pad."""
+    import math
+    node = _sexp((LIB / f"{name}.kicad_mod").read_text())
+    pads = []
+    for p in _find(node, "pad"):
+        at, size = _find(p, "at")[0], _find(p, "size")[0]
+        pads.append((float(at[1]), float(at[2]), float(size[1]) / 2))
+    out = []
+    for ln in _find(node, "fp_line"):
+        if _find(ln, "layer")[0][1] != "F.SilkS":
+            continue
+        (sx, sy), (ex, ey) = (tuple(float(v) for v in _find(ln, k)[0][1:3]) for k in ("start", "end"))
+        w = float((_find(ln, "width") or _find(_find(ln, "stroke")[0], "width"))[0][1])
+        for px, py, r in pads:
+            dx, dy = ex - sx, ey - sy
+            L2 = dx * dx + dy * dy
+            u = 0 if L2 == 0 else max(0, min(1, ((px - sx) * dx + (py - sy) * dy) / L2))
+            d = math.hypot(px - sx - u * dx, py - sy - u * dy) - r - w / 2
+            out.append((d, (sx, sy, ex, ey), (px, py)))
+    return out
+
+
+def test_rj_block_silk_clears_pads():
+    """KiCad's 'Pad to Silkscreen' rule: 0.15 mm. JLC's outline ran 0.075 mm
+    past the locating pegs and 0.1 mm off the shield pins."""
+    close = [(round(d, 3), ln, p) for d, ln, p in _silk_pad_gaps("RJ11_8P_MJ5964B") if d < 0.15]
+    assert not close, close

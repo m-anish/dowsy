@@ -195,7 +195,9 @@ def P(ref, pin):
 
 
 # Each part: (x, y, rotation, label side). Label sides: "NS" reference above,
-# value below; "N"/"S" both above/below; "E"/"W" both to the right/left;
+# value below; "N"/"S" both above/below; "Nr" both above, reference nearest
+# the part (a "Q" ref's tail then points at the part, not at the value);
+# "E"/"W" both to the right/left;
 # "N2"/"S2" reference and value on one line above/below; None = placed by hand.
 LABEL = {}
 
@@ -293,6 +295,9 @@ put("U5", SX, SY, 180, label=None)
 put("C11", 153.5, 176.0, 90, "N")            # VSW in
 put("C12", 178.3, 176.0, 90, "N")            # V5 out
 row(166.0, [("JP1", 152.5), ("Q2", 158.0), ("R10", 163.5), ("R11", 168.0), ("R12", 172.5), ("R13", 177.0)])
+# Q2 (SOT-23) is taller than the 0805s, so its value line would land on U5's
+# outline below; its labels go above it instead.
+LABEL["Q2"] = "Nr"
 
 # Both LEDs together in the bottom-right corner (Anish, 2026-12-02): CHRG
 # (LED1) and STAT (LED2) with their resistors above them. Turned 180: anode
@@ -474,6 +479,7 @@ def labels(ref, side, at=None, angle=0):
         "NS": (((cx, y0 - GAP - HALF), "c"), ((cx, y1 + GAP + HALF), "c")),
         "S": (((cx, y1 + GAP + HALF), "c"), ((cx, y1 + GAP + HALF + 1.2), "c")),
         "N": (((cx, y0 - GAP - HALF - 1.2), "c"), ((cx, y0 - GAP - HALF), "c")),
+        "Nr": (((cx, y0 - GAP - HALF), "c"), ((cx, y0 - GAP - HALF - 1.2), "c")),
         "E": (((x1 + GAP, cy - 0.6), "l"), ((x1 + GAP, cy + 0.6), "l")),
         "W": (((x0 - GAP, cy - 0.6), "r"), ((x0 - GAP, cy + 0.6), "r")),
         "N2": (((cx - 0.4, y0 - GAP - HALF), "r"), ((cx + 0.4, y0 - GAP - HALF), "l")),

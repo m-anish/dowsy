@@ -286,12 +286,38 @@ def narrow_gnd_uuids():
             and t.GetWidth() < pcbnew.FromMM(0.3) - 1 and t.GetLength() >= pcbnew.FromMM(1.2)]
 
 
+def covered_uuids():
+    # Freerouting re-lays some hand-routed (locked) escapes a few nanometres
+    # off, as unlocked copies whose ends tee into the locked track's middle;
+    # DRC then calls their ends dangling (rev D: U7's 3V3 pins 28 and 42).
+    # An unlocked track lying wholly inside its own net's locked copper or
+    # pads adds nothing: drop it.
+    held = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and t.IsLocked()]
+    pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
+    out = []
+    for t in board.GetTracks():
+        if t.GetClass() != "PCB_TRACK" or t.IsLocked():
+            continue
+        net, layer = t.GetNetCode(), t.GetLayer()
+        cover = ([h for h in held if h.GetNetCode() == net and h.GetLayer() == layer]
+                 + [p for p in pads if p.GetNetCode() == net and p.IsOnLayer(layer)])
+        if not cover:
+            continue
+        s, e = t.GetStart(), t.GetEnd()
+        n = max(1, int(pcbnew.ToMM((e - s).EuclideanNorm()) / 0.05))
+        pts = [pcbnew.VECTOR2I(int(s.x + (e.x - s.x) * i / n), int(s.y + (e.y - s.y) * i / n)) for i in range(n + 1)]
+        if all(any(c.HitTest(q) for c in cover) for q in pts):
+            out.append(t.m_Uuid.AsString())
+    return out
+
+
 import re  # noqa: E402
 
 removed = 0
 narrow_gnd = len(narrow_gnd_uuids())
+covered = len(covered_uuids())
 while True:
-    gone = sorted(set(dangling_uuids() + narrow_gnd_uuids()))
+    gone = sorted(set(dangling_uuids() + narrow_gnd_uuids() + covered_uuids()))
     if not gone:
         break
     board.Save(BOARD)
@@ -301,7 +327,7 @@ while True:
     open(BOARD, "w").write(text)
     board = pcbnew.LoadBoard(BOARD)
     removed += len(gone)
-print(f"dangling stubs removed: {removed} (incl. {narrow_gnd} necked GND tracks)")
+print(f"dangling stubs removed: {removed} (incl. {narrow_gnd} necked GND tracks, {covered} copies of locked tracks)")
 
 gnd = board.FindNet("GND")
 for layer in (pcbnew.B_Cu, pcbnew.F_Cu):
@@ -386,6 +412,51 @@ for v in orphans:
 board.BuildConnectivity()
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 print(f"stitching: {len(added) - len(orphans)} GND vias ({len(orphans)} orphans dropped)")
+
+# ---------------------------------------------------------------- pour necks
+# The filler can leave a lens-shaped neck far under its own minimum width
+# where two of its rounding discs barely overlap (rev D: GND_B between J8.2
+# and the ESP_TXD track). DRC flags it as connection_width but gives no place.
+# Find each neck and cut it with a small no-pour rule area, which a later
+# refill (kifab's DRC refills) also honours; then refill and look again.
+from zone_pinch import pinches  # noqa: E402
+
+cuts = 0
+for _ in range(5):
+    found = []
+    for z in [z for z in board.Zones() if not z.GetIsRuleArea()]:
+        for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+            if not z.IsOnLayer(layer):
+                continue
+            fill = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(layer))
+            fill.Unfracture()
+            polys = []
+            for i in range(fill.OutlineCount()):
+                chain = lambda c: [(pcbnew.ToMM(c.CPoint(j).x), pcbnew.ToMM(c.CPoint(j).y)) for j in range(c.PointCount())]
+                polys.append((chain(fill.Outline(i)), [chain(fill.Hole(i, k)) for k in range(fill.HoleCount(i))]))
+            inside = lambda p, f=fill: f.Contains(pcbnew.VECTOR2I(mm(p[0]), mm(p[1])))
+            found += [(layer, x, y, w) for x, y, w in pinches(polys, inside)]
+    if not found:
+        break
+    for layer, x, y, w in found:
+        print(f"  pour neck {w:.3f} mm on {board.GetLayerName(layer)} at ({x:.2f}, {y:.2f}): cut")
+        k = pcbnew.ZONE(board)
+        k.SetIsRuleArea(True)
+        k.SetZoneName("pour-neck")
+        k.SetDoNotAllowZoneFills(True)
+        k.SetDoNotAllowTracks(False)
+        k.SetDoNotAllowVias(False)
+        k.SetDoNotAllowPads(False)
+        k.SetDoNotAllowFootprints(False)
+        k.SetLayer(layer)
+        k.Outline().NewOutline()
+        for cx, cy in ((-0.2, -0.2), (0.2, -0.2), (0.2, 0.2), (-0.2, 0.2)):
+            k.AppendCorner(pcbnew.VECTOR2I(mm(x + cx), mm(y + cy)), -1)
+        board.Add(k)
+        cuts += 1
+    board.BuildConnectivity()
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+print(f"pour necks cut: {cuts}")
 board.Save(BOARD)
 
 tracks = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"]

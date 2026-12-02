@@ -40,7 +40,7 @@ route: pcb
 
 drc:
 	mkdir -p build
-	$(CLI) pcb drc --schematic-parity --severity-error --exit-code-violations -o build/drc.rpt $(NAME).kicad_pcb
+	$(CLI) pcb drc --schematic-parity --severity-error --severity-warning --refill-zones --exit-code-violations -o build/drc.rpt $(NAME).kicad_pcb
 	$(KPY) check_silk.py
 
 test:

@@ -12,37 +12,43 @@ All dimensions in this file are millimetres unless stated.
 ## 1. What a dowsy is
 
 A **node** is one small board in a weatherproof box near one or more water
-tanks. It sleeps. Four times a day (configurable, 15 min to 24 h) it wakes,
-measures the distance to the water, joins the house WiFi, posts a few numbers to
-`https://dowsy.starstucklab.com/api/v1/readings`, and goes back to sleep. A
-5 V solar panel keeps a LiFePO4 cell topped up.
+tanks. It sleeps. Every 15 min to 24 h (configurable) it wakes, measures the
+distance to the water in each tank, sends a few numbers over LoRa, and goes
+back to sleep. A 5 V solar panel keeps a LiFePO4 cell topped up. One board per
+site, the **coordinator**, passes the readings on over WiFi to
+`https://dowsy.starstucklab.com/api/v1/readings`.
 
 A **site** is one household (or one building). A site has any number of nodes,
-and each node has two ultrasonic **ports** (plus a DS18B20 temperature port),
-so one node can watch two tanks that sit close together. Tanks are at most
-1.5–2 m deep. Tanks far apart get a
-node each. Every node of a site lands on one dashboard at
-`dowsy.starstucklab.com/tanks/`.
+and each node has up to eight ultrasonic **ports** (plus a DS18B20 temperature
+port), so one node can watch every tank in one room or on one roof. Tanks are
+at most 1.5–2 m deep. Tanks far apart get a node each. Every node of a site
+lands on one dashboard at `dowsy.starstucklab.com/tanks/`.
 
 ```
  tank ── probe ──┐
-                 ├──  node (ESP32-C3, LiFePO4, solar)  ──WiFi──►  Cloudflare Worker + D1
- tank ── probe ──┘                                                     │
-                                                             dashboard /tanks/
+ tank ── probe ──┼──  node (ATmega4809, SX1262, LiFePO4, solar) ──LoRa──► coordinator ──WiFi──► Cloudflare Worker + D1
+ tank ── probe ──┘    (up to 8 probes)                                    (+ ESP-12F)                    │
+                                                                                               dashboard /tanks/
 ```
 
-### Rev C: one board, three roles, LoRa between them
+### Rev D: one board, three roles, LoRa between them
 
-From rev C every board carries an EBYTE E220-900T22D LoRa radio (UART,
-22 dBm, run in India's licence-free 865–867 MHz band). The same PCB takes
-one of three roles, set by what is fitted, how it is powered and the
-firmware's role setting:
+Rev D (`docs/superpowers/specs/2026-12-02-dowsy-node-rev-d-design.md`)
+replaces rev C, which was never ordered. Every board carries an ATmega4809
+and an IndieSemiC ISC-SX1262-B LoRa module (SPI, 22 dBm, run in India's
+licence-free 865–867 MHz band, antenna on an IPEX pigtail inside the box).
+Only the coordinator carries WiFi: an ESP-12F, fitted to the same footprint
+on every board. The same PCB takes one of three roles, set by what is
+fitted, how it is powered and the firmware's role setting:
 
 | Role | Power | Fitted | Radio |
 |---|---|---|---|
-| **(A) Tank node** | solar + LiFePO4 | probes, DS18B20 | sleeps; wakes, measures, sends one packet |
+| **(A) Tank node** | solar + LiFePO4 | 1–8 probes, DS18B20 | sleeps; wakes, measures, sends one packet |
 | **(B) Motor node** | 5 V adapter on J1, cell as backup | relay module on J7 | always listening |
-| **(C) Coordinator** | 5 V adapter, cell as backup | nothing extra | always listening; bridges to WiFi and the cloud |
+| **(C) Coordinator** | 5 V adapter, cell as backup | ESP-12F (U8) | always listening; bridges to WiFi and the cloud |
+
+Rev C (an ESP32-C3 on every board, an E220 UART radio, two probe jacks) is in
+git history at commit `ac2aa4e`.
 
 ```
  tank node A ─┐                                   ┌─► motor node B ─► relay ─► pump contactor
@@ -87,11 +93,14 @@ is recalibrated from the dashboard, never by reflashing.
   shade under the lid.
 - **Speed of sound.** 331.3 + 0.606·T m/s. Over a 1.5 m air column a ±15 °C
   error is ±40 mm. The firmware compensates with the tank-air temperature from
-  an optional DS18B20 on port T, else the ESP32-C3's internal temperature
-  sensor (die temperature, close to enclosure air after deep sleep; worse).
-  Rev C dropped the board NTC.
+  an optional DS18B20 on port T, else the ATmega4809's internal temperature
+  sensor (die temperature, close to enclosure air after sleep; worse).
 - **Supply.** The modules are specified 3.0–5.5 V but range falls at 3.3 V, so
-  the board boosts to 5.1 V only while measuring.
+  the board makes 5 V (an SRBI-S09 buck-boost) only while measuring.
+- **Eight ports, one at a time.** The probes share the 5 V rail and fire in
+  turn, ~60 ms apart, so one port's echo never reaches another's probe.
+  Each ECHO comes back through a 10k/15k divider (5 V → 3.0 V), whose bottom
+  leg also holds an empty port at 0: no probe reads as "no echo".
 
 ### 4–20 mA (rev A only; removed in rev B)
 
@@ -114,17 +123,17 @@ Kept for the record, in case a sump or deep-tank variant comes back.
 | Voltage | 3.2 V flat, 3.65 max | 3.7 V, 4.2 max | 1.2 V × 3 | 6/12 V |
 | Heat tolerance (sealed box on a roof, 60 °C+) | Good | Poor — ages fast, thermal-runaway risk | OK | OK |
 | Cycle life | 2,000+ | 500–800 | 500 | 300 |
-| Fits ESP32 rail | ~directly (LDO in dropout most of the time) | needs regulator | needs boost | needs buck |
+| Fits a 3.3 V logic rail | ~directly (LDO in dropout most of the time) | needs regulator | needs boost | needs buck |
 | India availability | IFR18650 1500 mAh ₹250–350, IFR26650 3300 mAh ₹450–600 ⟨est⟩ | everywhere | yes | yes |
 
 **LiFePO4.** A sealed box on an Indian rooftop is the reason. The cell's flat
-3.2–3.3 V plateau sits just under the ESP32-C3's 3.0–3.6 V window.
+3.2–3.3 V plateau sits just under the 3.6 V maximum of the SX1262 and ESP-12F.
 
 Two caveats that shape the circuit:
 
-1. **Charge voltage is 3.6 V (CN3058E: 3.55–3.65 V), right at the ESP32-C3's
-   3.6 V absolute maximum.** So the MCU is fed through an RT9080-33 LDO (2 µA
-   quiescent, 600 mA). Most of the time the cell sits below 3.35 V and the LDO
+1. **Charge voltage is 3.6 V (CN3058E: 3.55–3.65 V), right at the SX1262's
+   and ESP-12F's 3.6 V maximum.** So everything logic is fed through an
+   RT9080-33 LDO (2 µA quiescent, 600 mA). Most of the time the cell sits below 3.35 V and the LDO
    simply passes it through.
 2. **Never charge LiFePO4 below 0 °C.** Winter mornings in the hills go below
    freezing. The CN3058E pauses charging whenever its TEMP pin leaves 45–80 %
@@ -143,26 +152,27 @@ forget about it for a decade.
 Deliberately "dumb": the load is under 1 mAh/day, so a switching MPPT charger
 (the CN3801 of the first draft) buys nothing but parts.
 
-Rev C board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, rev B
-review in `reviews/2026-12-01-kicad-happy.md`). Rev A (`hardware/atopile-prompt.md`)
-was never built, and rev B was never ordered.
+Rev D board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project). Rev A
+(`hardware/atopile-prompt.md`) was never built; revs B and C were never
+ordered.
 
 ```
- 5 V 0.5 W panel ───► SS34 ─┬─► CN3058E linear charger ─► VBAT ─┬─► RT9080 LDO ─► 3V3 ─┬─► ESP32-C3-WROOM-02
- (or 5 V adapter)           │                                   │                      └─► E220 LoRa (sleeps with M0/M1 high)
-                            └─► J7 VIN ─► relay coil ─► Q3 (IO4) ─► GND
-                            │   (3.6 V CV, 81 mA, TEMP          │
-                       5.6 V zener   window 0–50 °C)            ├─► P-FET ─► VSW ─┬─► MT3608 ─► 5.1 V ─► ultrasonic A, B
-                       (VIN ≤ 6.5 V abs)                        │  (SENSE_EN#)    ├─► DS18B20 (port T)
-                                                                │   soft-start    │
- LiFePO4 ─► PTC 0.75 A ─► P-FET (reverse polarity) ─────────────┘                 ├─► VBAT/2 divider
-                                                                                  └─► 0 R bypass (JP1, not fitted) ─► probes
+ 5 V 0.5 W panel ───► SS34 ─┬─► CN3058E linear charger ─► VBAT ─┬─► RT9080 LDO ─► 3V3 ─┬─► ATmega4809
+ (or 5 V adapter)           │   (3.6 V CV, 81 mA, TEMP          │                      ├─► SX1262 LoRa (sleeps)
+                            │    window 0–50 °C)                │                      ├─► DS18B20 (port T)
+                       5.6 V zener                              │                      └─► ESP-12F (coordinator; EN low = off)
+                       (VIN ≤ 6.5 V abs)                        │
+                            └─► J7 VIN ─► relay coil ─► Q3 (PB4) ─► GND
+                                                                ├─► JP1 0R (or Q2, not fitted) ─► VSW ─► SRBI-S09 (EN = PE3) ─► 5 V ─► probe ports 1–8
+ LiFePO4 ─► PTC 0.75 A ─► P-FET (reverse polarity) ─────────────┤
+                                                                └─► 470k/470k divider, cut off by Q4 (PE1) ─► PE0 ADC
 ```
 
 - **Charger: CN3058E** (LCSC C112011). Linear, one LiFePO4 cell, 3.8–6 V in
   (6.5 V absolute maximum), I_CH = 1011 × 1.205 V / R_ISET → 15 kΩ ≈ 81 mA.
   Sleeps below 3 µA on the battery side when the panel is dark; no blocking
-  diode needed (the SS34 is there for panel reverse-polarity only).
+  diode needed (the SS34 is there for panel reverse-polarity only). Its CHRG#
+  reaches the 4809 (PF3) through 100k: low = charging.
 - **Panel: 5 V, 0.5 W.** (Rev B review H1: a 1 W panel would put ~1.2 W into the
   zener with a full cell in full sun.) A "6 V" panel's open-circuit voltage on a cold
   morning exceeds 6.5 V; the 1SMA5919 5.6 V zener clamps VIN regardless, but
@@ -170,65 +180,81 @@ was never built, and rev B was never ordered.
   carries the panel's short-circuit current (≈ 0.6 W for a 0.5 W panel).
 - **Charge current is set below the panel's short-circuit current**, so the
   panel never collapses under the charger and the CN3058E never hiccups at UVLO.
-- **Nothing that matters draws current in sleep.** The 5.1 V boost sits behind
-  a P-FET load switch (a boost in shutdown still passes its input through the
-  inductor and diode). Both dividers hang off the switched rail. The switch
-  has a 10 k / 100 nF soft-start (from the dowsy_boost review), so it turns off
-  over ~10 ms: firmware stops the probes before releasing SENSE_EN#.
-- **Bypass:** if the probes reach 2.3 m at battery voltage, a board can skip
-  the boost (fit JP1, leave off U5/L1/D2, adjust the echo dividers; see the
-  board README).
-- **Supervisor TLV803SDBZR** (2.93 V, open-drain) watches the cell and holds EN
-  low while VBAT < 2.93 V. It replaced the APX803L-29, which JLC no longer
-  stocks, by way of the TPV803S-3STR (not sold in India). It watches VBAT rather than 3V3: during a WiFi burst, 3V3 sits about
-  0.3 V under the cell (LDO dropout, PTC, FET), which would trip a 2.93 V
-  monitor with the cell still on its plateau.
-- **Radio from 3V3.** The E220 takes 2.3–5.5 V. On 3V3 its UART levels match
-  the ESP32, and nothing back-feeds an unpowered module. TX peaks at ~110 mA;
-  the RT9080 gives 600 mA.
+- **Nothing that matters draws current in sleep.** The probes' 5 V comes from
+  an SRBI-S09 buck-boost module switched by its EN pin. It is a SEPIC, so
+  disabled its output really is 0 V. Its off-state input current is not
+  published: if the bench check finds it too high, fit Q2 (AO3401A) and R10,
+  remove JP1, and drive Q2's gate from PF5. The battery divider is cut off by
+  Q4 between readings.
+- **S09 EN polarity is not published either.** R13 pulls EN low (assumed
+  active-high, so the rail is off through reset); fit R12 instead if the
+  bench check finds it active-low.
+- **No supervisor.** The 4809's brown-out detector holds it in reset on a flat
+  cell.
+- **Radio from 3V3.** The SX1262 takes 2.7–3.6 V and peaks above 200 mA at
+  +22 dBm (22 µF + 100 nF at its VDD). TXEN and RXEN for its RF switch come
+  from the 4809. Its NSS has a 10k pull-up, so it stays deselected while the
+  4809 is in reset.
+- **Coordinator WiFi: ESP-12F (U8)**, fitted only on the coordinator. Its EN
+  is held low by R5 (10k), so it stays off until the 4809 (PB2, through 1k)
+  or J8 lifts it; unfitted, its pads float harmlessly, and nothing on a tank
+  or motor node depends on it. It talks to the 4809's USART3; the 4809's TX
+  reaches it through 1k, so a USB-serial adapter on J8 wins while flashing.
+  Straps: RST, GPIO0, GPIO2 up, GPIO15 down. WiFi peaks (~300 mA) come from
+  the LDO, with 22 µF + 100 nF at the module.
 - **Relay output (J7):** VIN, RELAY-, GND. Q3 (AO3400A) is a low-side switch
-  driven by IO4, with a 100 k gate pull-down and a B5819W flyback to VIN. On
+  driven by PB4, with a 100 k gate pull-down and a B5819W flyback to VIN. On
   an adapter-powered node VIN is the regulated 5 V, for a 5 V relay module or
   coil. Mains never comes onto the board.
 - **Adapter-powered nodes:** R1 = 6.8 k gives ~180 mA charge. The cell rides
   through power cuts, and the motor node keeps its rules running.
-- **No USB.** A 6-pin header (GND, 3V3, TX, RX, EN, BOOT) takes any USB-UART
-  dongle. Flash: hold BOOT, tap RESET. The battery must be fitted.
+- **No USB.** The 4809 is programmed over UPDI (J9: GND, UPDI, 3V3; a
+  SerialUPDI adapter). The ESP-12F has its own 6-pin header J8 (GND, 3V3, TX,
+  RX, EN, IO0): hold BOOT (SW2), lift EN. The battery must be fitted.
 
-### Pin map (ESP32-C3-WROOM-02)
+### Pin map (ATmega4809, TQFP-48)
 
-| GPIO | Net | Notes |
-|---|---|---|
-| 0 | VBAT_ADC | VSW/2, 470 k/470 k, 10 nF |
-| 1 | ONEWIRE | DS18B20, 4.7 k to VSW |
-| 2 | RF_M | E220 M0 + M1. Strapping pin: R9 10 k pull-up keeps it high at boot ✓. High (released) = mode 3 sleep; low = mode 0 normal |
-| 3 | RF_TXD | E220 TXD → ESP32 UART1 RX |
-| 4 | RELAY_EN | Q3 gate, 100 k pull-down; high = relay on |
-| 5 | SENSE_EN# | open-drain; 100 k pull-up on Q2's gate, 10 k series |
-| 6 / 7 | TRIG_A / ECHO_A | echo via 10 k/15 k divider (5.1 V → 3.06 V, under VIH max even with 3V3 in dropout) |
-| 8 | STATUS LED (active low) | strapping pin — 10 k pull-up ✓ |
-| 9 | BOOT button | strapping, 10 k pull-up, also on J8 |
-| 10 | RF_RXD | ESP32 UART1 TX → E220 RXD. The E220's AUX pin is not wired (held low at power-up it forces the module's bootloader) |
-| 18 / 19 | TRIG_B / ECHO_B | former USB pads; firmware releases them from USB-Serial-JTAG |
-| 20 / 21 | U0RXD / U0TXD | J8 programming header |
+| Pad | Pin | Net | Notes |
+|---|---|---|---|
+| 44–48, 1–3 | PA0–PA7 | RF_RESET, RF_TXEN, RF_BUSY, RF_DIO1, RF_MOSI, RF_MISO, RF_SCK, RF_NSS | SPI0 on its default pins (PA4–PA7) to the SX1262 |
+| 4 / 5 | PB0 / PB1 | AVR_TXD / ESP_TXD | USART3 to the ESP-12F (TX through 1k R26) |
+| 6 | PB2 | ESP_EN_IO | ESP-12F EN through 1k R27; R5 10k holds EN low |
+| 7 | PB3 | RF_RXEN | SX1262 RF switch, receive |
+| 8 | PB4 | RELAY_EN | Q3 gate, 100k pull-down; high = relay on |
+| 9–12 | PB5, PC0–PC2 | ECHO4_IO, TRIG4, ECHO8_IO, TRIG8 | ECHO/TRIG pairs in the probe columns' order (ports 4/8 nearest the right side) |
+| 13 | PC3 | — | spare: left free so VCC pad 14's track reaches C7 |
+| 16–19 | PC4–PC7 | ECHO3_IO, TRIG3, ECHO7_IO, TRIG7 | |
+| 20–27 | PD0–PD7 | ECHO2_IO, TRIG2, ECHO6_IO, TRIG6, ECHO1_IO, TRIG1, ECHO5_IO, TRIG5 | TRIGn through 1k (R3n); ECHOn_IO from the 10k/15k divider (R4n/R5n). One probe at a time: pin-change timing, or the event system (re-pointed per port) into a TCB |
+| 30 | PE0 (AIN8) | VBAT_ADC | VBAT/2, 470k/470k, 10 nF |
+| 31 | PE1 | VBAT_MEAS | Q4 gate: high closes the divider; R29 holds it open |
+| 32 | PE2 | ONEWIRE | DS18B20, 4.7k to 3V3 |
+| 33 | PE3 | PROBE_EN | S09 EN; R13 100k pull-down (R12 pull-up not fitted) |
+| 34–36 | PF0–PF2 | — | spare |
+| 37 | PF3 | CHRG_IO | CN3058E CHRG# through 100k, low = charging |
+| 38 | PF4 | LED_N | LED2 STAT, active low |
+| 39 | PF5 | PROBE_PWR_N | Q2 gate, fallback only (R11; Q2/R10 not fitted) |
+| 40 | PF6/RESET | RESET_N | SW1 to GND (internal pull-up) |
+| 41 | UPDI | UPDI | J9 |
 
 ---
 
 ## 5. Power budget ⟨calc⟩
 
-**Asleep:** ESP32-C3 deep sleep 5 µA + RT9080 2 µA + TLV803S < 1 µA + CN3058E
-battery-side sleep current < 3 µA (datasheet max) + E220 in mode 3 ~5 µA
-≈ **16 µA → 0.4 mAh/day.**
+**Asleep (rev D tank node, no ESP-12F):** ATmega4809 power-down with the
+RTC ~1 µA + SX1262 sleep < 1 µA + RT9080 2 µA + CN3058E battery-side sleep
+current < 3 µA (datasheet max) + DS18B20 standby ~1 µA + S09 off (not
+published: measure) ≈ **8 µA plus the S09 → ~0.2 mAh/day.**
 
-**Each LoRa report (rev C tank node):** boot, measure (as below, 56 mAs), then
-one packet: the E220 wakes (~10 ms), sends ~30 bytes at 2.4 kbps air rate
-(~0.3 s at ~110 mA ≈ 35 mAs) and sleeps. Per report ≈ **~100 mAs ≈ 0.03 mAh**,
-a third of a WiFi report. At every 15 min: 0.4 + 96 × 0.03 ≈ **3.3 mAh/day**;
-the 5 V 0.5 W panel's ~40 mAh on a bad day still covers it twelve times over.
-The always-listening roles (B, C) draw ~17 mA RX plus the ESP32, so they run on
+**Each LoRa report (rev D tank node):** S09 on, the probes boot (~0.5 s),
+seven pings per port ~60 ms apart, S09 off; then one ~30-byte packet at
++22 dBm (~0.2 s at ~120 mA ≈ 25 mAs). One probe: ~1 s at ~100 mA from the
+cell ≈ 100 mAs per report. Eight probes: ~3.5 s ≈ 350 mAs ≈ **0.1 mAh**. At
+every 15 min with eight probes: 0.2 + 96 × 0.1 ≈ **10 mAh/day**; the 5 V
+0.5 W panel's ~40 mAh on a bad day covers it four times over. The
+always-listening roles (B, C) draw ~5 mA RX, plus WiFi on C, so they run on
 an adapter.
 
-**Each WiFi report** (rev B, or a rev C node with no coordinator):
+**Each WiFi report** (rev B's ESP32-C3, kept for comparison):
 
 (one ultrasonic tank, DHCP, HTTPS):
 
@@ -251,18 +277,20 @@ solar panels" are ₹100–250 ⟨est⟩.
 
 ## 6. Firmware (summary — see `firmware/`)
 
-ESP32-C3, Arduino core on PlatformIO. One pass per wake:
+Rev D firmware is a follow-up (the spec's non-goal). The plan:
 
-1. **Wake** → power the sensor rail, read battery and temperature, measure every
-   enabled port with temperature compensation.
-2. **Report** → connect WiFi (cached BSSID and channel first, full scan as
-   fallback), POST JSON over HTTPS, take the next interval from the server's
-   reply, sleep.
-3. **Battery < 3.10 V** → skip the radio and sleep 24 h.
-4. **Failure** → back off (interval × 2, cap 24 h); readings are not buffered in v1.
-5. **Setup:** press BOOT within 3 s of a manual reset (LED lit) → WiFi access
-   point `dowsy-XXXXXX` with a captive portal for WiFi credentials and the
-   site's ingest key.
+- **ATmega4809** (every board): RadioLib for the SX1262 (NSS PA7, DIO1 PA3,
+  RESET PA0, BUSY PA2, RF switch on PA1/PB3); the 20 MHz oscillator prescaled
+  to ≤ 10 MHz at 3.3 V. One pass per wake:
+  1. **Wake** → S09 on, wait for the probes to boot, range each enabled port
+     in turn (7 pings, median, reject spread > 30 mm), S09 off; read battery
+     and temperature.
+  2. **Report** → one LoRa packet; sleep until the next interval.
+  3. **Battery < 3.10 V** → skip the radio and sleep 24 h.
+- **Motor node:** listens continuously and runs the site's rules on the relay.
+- **Coordinator:** the 4809 lifts ESP_EN when it has readings to pass on;
+  the ESP-12F joins WiFi, POSTs JSON over HTTPS, hands back the next
+  interval, and is switched off again.
 
 ---
 
@@ -285,15 +313,17 @@ Keys are random 32-byte tokens; only SHA-256 hashes are stored. A site is create
 
 ## 8. Open items (honest list)
 
-- Nothing is built. Rev C is fab-ready (`hardware/kicad/dowsy_node/`), not ordered; no bench current measured.
-- LoRa: confirm the E220's 865–867 MHz use (channel 15/16, 22 dBm) against India's current WPC
-  licence-exemption notification before deploying. Range through the enclosure with the whip
-  lying flat: test.
-- Firmware for rev C: LoRa packet format, the tank → motor rules engine, coordinator bridge.
+- Nothing is built. Rev D is fab-ready (`hardware/kicad/dowsy_node/`), not ordered; no bench current measured.
+- Before ordering rev D: check the S09 footprint against a real module (drawn from photos), and
+  measure its EN polarity and off-state current; check the SX1262's IPEX position (README
+  "Before ordering").
+- RJ11 block pin numbering is not in its datasheet: meter every port before plugging a probe in.
+- LoRa: confirm 865–867 MHz use at 22 dBm against India's current WPC licence-exemption
+  notification before deploying. Range with the pigtail inside the box: test.
+- Firmware for rev D (4809 + RadioLib, ESP-12F bridge, the tank → motor rules engine).
 - CN3058E TEMP window with the chosen divider: bench-verify at 0 °C (freezer) and 50 °C.
 - Actual sleep current: measure.
 - Zener dissipation with a full battery in full sun: use a 0.5 W panel and measure DZ1's temperature (rev B review H1).
-- AJ-SR04M / JSN-SR04T range at 3.3 V vs 5.1 V at 2.3 m: bench-test; decides whether boards can use the boost bypass.
-- Firmware for rev B: drop the 4–20 mA code; release SENSE_EN# only after the probes stop.
+- A new enclosure for rev D: room for the 28.2 mm block (or the lower one-jack build), the pigtail inside.
 - Low-level alerts (Telegram / push) are not in v1; the data model allows them.
 - OTA firmware update is not in v1.
