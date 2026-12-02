@@ -199,7 +199,9 @@ def test_decoupling_at_pins(fps):
     """Each supply pin has its capacitor beside it: the 4809's VCC/AVCC pads,
     the SX1262's VDD and the ESP-12F's VCC."""
     for cap, ref, pad, limit in (("C7", "U7", "14", 3.0), ("C8", "U7", "42", 3.0), ("C9", "U7", "28", 3.0),
-                                 ("C14", "U6", "3", 4.0), ("C18", "U8", "8", 4.0)):
+                                 ("C14", "U6", "3", 4.0), ("C18", "U8", "8", 4.0),
+                                 # and the ESP's 22 uF bulk for its WiFi bursts (spec: "near it")
+                                 ("C17", "U8", "8", 6.0)):
         d = _nearest(fps, cap, _pad(fps, ref, pad))
         assert d <= limit, f"{cap} is {d:.1f} mm from {ref}.{pad}"
 

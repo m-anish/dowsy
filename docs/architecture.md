@@ -190,7 +190,9 @@ ordered.
   active-high, so the rail is off through reset); fit R12 instead if the
   bench check finds it active-low.
 - **No supervisor.** The 4809's brown-out detector holds it in reset on a flat
-  cell.
+  cell, once BODCFG turns it on (2.6 V, sampled in sleep). That, RSTPINCFG for
+  SW1, and the no-floating-inputs and TRIG-low rules are in the board
+  README's firmware notes.
 - **Radio from 3V3.** The SX1262 takes 2.7–3.6 V and peaks above 200 mA at
   +22 dBm (22 µF + 100 nF at its VDD). TXEN and RXEN for its RF switch come
   from the 4809. Its NSS has a 10k pull-up, so it stays deselected while the

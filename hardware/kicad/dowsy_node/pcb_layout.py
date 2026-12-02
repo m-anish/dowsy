@@ -245,13 +245,15 @@ for n in range(1, 9):
     row(y, [(f"R3{n}", x - 3.4), (f"R4{n}", x), (f"R5{n}", x + 3.4)], rot=90)
 
 # ---- right edge: the ESP-12F, antenna end on the edge (turned 270 so the
-# antenna, footprint -y, points +x). Its 3V3 cap above pad 8; the strap and EN
-# resistors, the bulk cap, BOOT button and programming header below it.
+# antenna, footprint -y, points +x). Its 3V3 caps above pad 8 (100n and the
+# 22u bulk for WiFi bursts side by side); the strap and EN resistors, BOOT
+# button and programming header below it.
 UX, UY = X0 + W - 12.12, 127.6
 put("U8", UX, UY, 270, label=None)
-put("C18", 177.4, 115.6, 90, "W")
+put("C18", 177.4, 115.6, 90, "E")
+put("C17", 174.4, 115.6, 90, "W")
 row(140.5, [("R25", 177.5), ("R9", 182.0), ("R7", 186.5), ("R26", 191.0)])   # IO15 down, IO2 up, IO0 up, RX series
-row(146.0, [("R6", 177.5), ("R5", 182.0), ("R27", 186.5), ("C17", 191.0)])   # RST up, EN down, EN series, bulk
+row(146.0, [("R6", 177.5), ("R5", 182.0), ("R27", 186.5)])   # RST up, EN down, EN series
 put("SW2", 184.0, 154.5, 0, "N2")
 put("J8", 197.0, 148.5, 0, None)
 

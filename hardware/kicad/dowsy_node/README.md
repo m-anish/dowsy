@@ -197,6 +197,13 @@ Then solder the connectors:
   face the board's interior, clear of U7's parts.
 - [ ] **RJ11 block pin numbering** checked with a meter on a sample block
   against the footprint (contact 1 = 5V).
+- [ ] **J3 and J4 agree.** As drawn they run their contacts in opposite
+  directions across the mouth: J3's contact 1 (5V) is at the left of each
+  port looking into it, J4's (the DS1133's datasheet pad 1) at the right.
+  Both are tab-down only if one of them is mirrored, which would swap 5V
+  and GND for a probe moved between a block build and a single-probe build.
+  Check the DS1133's tab against the block's front view (or meter a jack);
+  if they differ, reverse J3's contacts in `parts.py` `RJ_PORT_PADS`.
 - [ ] **Cord reversal:** every probe cable buzzed out before use.
 
 ## Ordering at JLC
@@ -252,9 +259,24 @@ The rev D firmware is not written yet (the spec's follow-up). Pins are in
 
 - **Clock:** the 4809 runs at most 10 MHz at 3.3 V. Prescale the 20 MHz
   oscillator by 2 (or run at 16/2 MHz) before anything else.
+- **Fuses, set once over UPDI.** The board leans on these, so check them
+  against the datasheet's fuse section when flashing the first board:
+  - BODCFG: brown-out enabled when active and sampled in sleep, at 2.6 V
+    (BODLEVEL2, the level that matches 10 MHz). There is no supervisor: the
+    BOD is what holds the chip in reset on a flat cell.
+  - SYSCFG0.RSTPINCFG = RST, or SW1 does nothing and PF6 is a plain GPIO.
+- **No floating inputs in sleep** (the ~16 uA budget depends on it): enable
+  the pull-up, or disable the input buffer, on every pin nothing drives.
+  That means PC3, PF0-PF2, PB1 (ESP_TXD) on boards without the ESP, and PE0
+  while the battery divider is open.
+- **TRIG low while the S09 is off.** A high TRIG feeds an unpowered probe
+  through its 1k, so sleep current would grow with the number of ports.
+  Drive every TRIG low before turning the S09 off.
 - **Radio:** RadioLib `SX1262` on SPI0 (PA4-PA7), NSS PA7, DIO1 PA3, RESET
   PA0, BUSY PA2. TXEN PA1 and RXEN PB3 drive its RF switch (RadioLib's
-  `setRfSwitchPins(RXEN, TXEN)`). TCXO voltage per the module's datasheet.
+  `setRfSwitchPins(RXEN, TXEN)`). The module's schematic (datasheet
+  figure 6) shows a 32 MHz crystal, not a TCXO: pass `tcxoVoltage = 0` to
+  `begin()`. RadioLib's 1.6 V default fails `begin()` on a crystal module.
 - **India:** 865-867 MHz only (for example 865.5 or 866.5 MHz), at most
   +22 dBm.
 - **Probes:** PE3 high turns the S09 on (R13's assumed polarity). Wait for
