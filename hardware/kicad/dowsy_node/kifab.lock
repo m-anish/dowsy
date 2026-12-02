@@ -278,6 +278,17 @@ files = [
 ]
 
 [[part]]
+id = "C77856"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["DS1133-S40BPX"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/RJ11-TH_DS1133-S40BPX.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/RJ11-TH_DS1133-S40BPX.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/RJ11-TH_DS1133-S40BPX.kicad_mod",
+]
+
+[[part]]
 id = "C841192"
 library_source = "easyeda"
 source = "easyeda2kicad 1.0.1"
@@ -397,6 +408,14 @@ path = "lib/jlcpcb/jlcpcb.3dshapes/R1206_L3.2-W1.6-H0.6.wrl"
 sha256 = "08a3740ad0963081be8423936b7d7bd8125bbcd3eacfe12db7c2a2d48bc448fe"
 
 [[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/RJ11-TH_DS1133-S40BPX.step"
+sha256 = "fecf929cc04addb2b43d4b31dba0f3508c3b3d4437c8d71a0e3c1b4407462596"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/RJ11-TH_DS1133-S40BPX.wrl"
+sha256 = "076463a4bfa0aeb0149e702829e65dd790e0f3521fd9b351be7bdfb92cfc8c84"
+
+[[file]]
 path = "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.step"
 sha256 = "285e5b1c2911495b1f1f1dc19ba4f26e027f726117d08aaa565619c17d7230bb"
 
@@ -483,6 +502,10 @@ sha256 = "350087877cb6d6e9a04a26794f22295e6926979e0d1fc438403ca82bdcf442a0"
 [[file]]
 path = "lib/jlcpcb/jlcpcb.pretty/R1206.kicad_mod"
 sha256 = "43dcfa26db2c9f3b67dfdd9d1828d3937b82fe507ed141bf6689d715b7a9333b"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/RJ11-TH_DS1133-S40BPX.kicad_mod"
+sha256 = "46990bd7498d1d83aff6db0ffdf7874a684c7c57b3ec8f6fdf50ed7e52e0b1a9"
 
 [[file]]
 path = "lib/jlcpcb/jlcpcb.pretty/SMA_L4.3-W2.6-LS5.2-RD.kicad_mod"
@@ -620,6 +643,11 @@ sha256 = "f43a40528aaa57434063b86337252b31f1e418ed8433344f7e443e97d76f3392"
 library = "lib/jlcpcb/jlcpcb.kicad_sym"
 name = "CN3058E"
 sha256 = "0bca25914c46817ff054f9de2d0f7478064a26052393ef265ffd0625b3489120"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "DS1133-S40BPX"
+sha256 = "3610909ba26b0a2e5710afb1579d1c65363a171b6778e0b407dd5e8188c99d0e"
 
 [[symbol]]
 library = "lib/jlcpcb/jlcpcb.kicad_sym"

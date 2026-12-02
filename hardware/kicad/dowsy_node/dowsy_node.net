@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "circuit.py")
-    (date "12/02/2026 08:59 AM")
+    (date "12/02/2026 12:57 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -57,7 +57,7 @@
         (field
           (name "SKiDL Tag") "FLG1")
         (field
-          (name "SKiDL Line") "circuit.py:223"))
+          (name "SKiDL Line") "circuit.py:225"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -81,7 +81,7 @@
         (field
           (name "SKiDL Tag") "FLG2")
         (field
-          (name "SKiDL Line") "circuit.py:223"))
+          (name "SKiDL Line") "circuit.py:225"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -105,7 +105,7 @@
         (field
           (name "SKiDL Tag") "FLG3")
         (field
-          (name "SKiDL Line") "circuit.py:223"))
+          (name "SKiDL Line") "circuit.py:225"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -129,7 +129,7 @@
         (field
           (name "SKiDL Tag") "FLG4")
         (field
-          (name "SKiDL Line") "circuit.py:223"))
+          (name "SKiDL Line") "circuit.py:225"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -153,7 +153,7 @@
         (field
           (name "SKiDL Tag") "FLG5")
         (field
-          (name "SKiDL Line") "circuit.py:223"))
+          (name "SKiDL Line") "circuit.py:225"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -754,16 +754,16 @@
       (ref "J3")
       (value "PROBE A")
       (description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "dowsy:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical")
+      (footprint "dowsy:RJ11_DS1133-S40BPX")
       (fields
         (field
-          (name "LCSC Part") "C144395")
+          (name "LCSC Part") "C77856")
         (field
-          (name "MPN") "B4B-XH-A(LF)(SN)")
+          (name "MPN") "DS1133-S40BPX")
         (field
           (name "Description") "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "dowsy:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical")
+          (name "Footprint") "dowsy:RJ11_DS1133-S40BPX")
         (field
           (name "Datasheet"))
         (field
@@ -782,16 +782,16 @@
       (ref "J4")
       (value "PROBE B")
       (description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "dowsy:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical")
+      (footprint "dowsy:RJ11_DS1133-S40BPX")
       (fields
         (field
-          (name "LCSC Part") "C144395")
+          (name "LCSC Part") "C77856")
         (field
-          (name "MPN") "B4B-XH-A(LF)(SN)")
+          (name "MPN") "DS1133-S40BPX")
         (field
           (name "Description") "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "dowsy:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical")
+          (name "Footprint") "dowsy:RJ11_DS1133-S40BPX")
         (field
           (name "Datasheet"))
         (field
@@ -834,6 +834,34 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "f5689b7a-fac2-5a8c-aa11-b3b9d837b29f"))
+    (comp
+      (ref "J7")
+      (value "AUX")
+      (description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "dowsy:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical")
+      (fields
+        (field
+          (name "LCSC Part") "C157991")
+        (field
+          (name "MPN") "B5B-XH-A(LF)(SN)")
+        (field
+          (name "Description") "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "dowsy:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "J7")
+        (field
+          (name "SKiDL Line") "circuit.py:41"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x05"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "d3f28a6c-17c1-5c6b-aaa4-b24b96f23d33"))
     (comp
       (ref "J8")
       (value "PROG")
@@ -1789,54 +1817,6 @@
       (component_classes)
       (tstamps "7c5f82e1-e6ee-534e-8457-a60c4c3a8cf6"))
     (comp
-      (ref "TP1")
-      (value "IO3")
-      (description "test point")
-      (footprint "dowsy:TestPoint_Pad_D1.0mm")
-      (fields
-        (field
-          (name "Description") "test point")
-        (field
-          (name "Footprint") "dowsy:TestPoint_Pad_D1.0mm")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "TP1")
-        (field
-          (name "SKiDL Line") "circuit.py:41"))
-      (libsource
-        (lib "Connector")
-        (part "TestPoint"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "ec7b7017-d3a1-52a1-ab31-ef99bc577234"))
-    (comp
-      (ref "TP2")
-      (value "IO10")
-      (description "test point")
-      (footprint "dowsy:TestPoint_Pad_D1.0mm")
-      (fields
-        (field
-          (name "Description") "test point")
-        (field
-          (name "Footprint") "dowsy:TestPoint_Pad_D1.0mm")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "TP2")
-        (field
-          (name "SKiDL Line") "circuit.py:41"))
-      (libsource
-        (lib "Connector")
-        (part "TestPoint"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "21c4b62b-8c2d-56ee-9b42-d10ab095f277"))
-    (comp
       (ref "U1")
       (value "CN3058E")
       (description "")
@@ -2031,6 +2011,46 @@
         (pintype "POWER-IN")))
     (net
       (code 2)
+      (name "AUX_IO10")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "10")
+        (pintype "BIDIRECTIONAL")))
+    (net
+      (code 3)
+      (name "AUX_IO2")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R9")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "16")
+        (pintype "BIDIRECTIONAL")))
+    (net
+      (code 4)
+      (name "AUX_IO3")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "15")
+        (pintype "BIDIRECTIONAL")))
+    (net
+      (code 5)
       (name "BAT_F")
       (class "Default")
       (node
@@ -2042,7 +2062,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 3)
+      (code 6)
       (name "BAT_IN")
       (class "Default")
       (node
@@ -2054,7 +2074,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 4)
+      (code 7)
       (name "BOOT")
       (class "Default")
       (node
@@ -2078,7 +2098,7 @@
         (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 5)
+      (code 8)
       (name "CHRG_LED_A")
       (class "Default")
       (node
@@ -2090,7 +2110,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 6)
+      (code 9)
       (name "CHRG_N")
       (class "Default")
       (node
@@ -2102,7 +2122,7 @@
         (pin "7")
         (pintype "UNSPECIFIED")))
     (net
-      (code 7)
+      (code 10)
       (name "ECHO_A")
       (class "Default")
       (node
@@ -2114,7 +2134,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 8)
+      (code 11)
       (name "ECHO_A_IO")
       (class "Default")
       (node
@@ -2130,7 +2150,7 @@
         (pin "6")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 9)
+      (code 12)
       (name "ECHO_B")
       (class "Default")
       (node
@@ -2142,7 +2162,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 10)
+      (code 13)
       (name "ECHO_B_IO")
       (class "Default")
       (node
@@ -2158,7 +2178,7 @@
         (pin "14")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 11)
+      (code 14)
       (name "EN")
       (class "Default")
       (node
@@ -2190,7 +2210,7 @@
         (pin "2")
         (pintype "INPUT")))
     (net
-      (code 12)
+      (code 15)
       (name "FB")
       (class "Default")
       (node
@@ -2206,7 +2226,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 13)
+      (code 16)
       (name "GND")
       (class "Default")
       (node
@@ -2292,6 +2312,10 @@
       (node
         (ref "J5")
         (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J7")
+        (pin "5")
         (pintype "PASSIVE"))
       (node
         (ref "J8")
@@ -2381,42 +2405,6 @@
         (ref "U5")
         (pin "2")
         (pintype "POWER-IN")))
-    (net
-      (code 14)
-      (name "IO10_TP")
-      (class "Default")
-      (node
-        (ref "TP2")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U4")
-        (pin "10")
-        (pintype "BIDIRECTIONAL")))
-    (net
-      (code 15)
-      (name "IO2_STRAP")
-      (class "Default")
-      (node
-        (ref "R9")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U4")
-        (pin "16")
-        (pintype "BIDIRECTIONAL")))
-    (net
-      (code 16)
-      (name "IO3_TP")
-      (class "Default")
-      (node
-        (ref "TP1")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U4")
-        (pin "15")
-        (pintype "BIDIRECTIONAL")))
     (net
       (code 17)
       (name "ISET")
@@ -2803,6 +2791,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "J5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J7")
         (pin "1")
         (pintype "PASSIVE"))
       (node

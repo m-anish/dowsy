@@ -159,14 +159,14 @@ Rev B board: `hardware/kicad/dowsy_node/` (scripted KiCad 10 project, review in
 |---|---|---|
 | 0 | VBAT_ADC | VSW/2, 470 k/470 k, 10 nF |
 | 1 | ONEWIRE | DS18B20, 4.7 k to VSW |
-| 2 | unused | strapping pin — 10 k pull-up keeps it high at boot ✓ (was LOOP_EN# in rev A) |
-| 3 | spare | test pad TP1 (was LOOP_ADC in rev A) |
+| 2 | AUX_IO2 | AUX port J7 pin 4; strapping pin, 10 k pull-up keeps it high at boot ✓ (was LOOP_EN# in rev A) |
+| 3 | AUX_IO3 | AUX port J7 pin 2; ADC1_CH3 (was LOOP_ADC in rev A) |
 | 4 | NTC_ADC | 10 k / NTC 10 k B3950 from VSW (enclosure air, speed of sound) |
 | 5 | SENSE_EN# | open-drain; 100 k pull-up on Q2's gate, 10 k series |
 | 6 / 7 | TRIG_A / ECHO_A | echo via 10 k/15 k divider (5.1 V → 3.06 V, under VIH max even with 3V3 in dropout) |
 | 8 | STATUS LED (active low) | strapping pin — 10 k pull-up ✓ |
 | 9 | BOOT button | strapping, 10 k pull-up, also on J8 |
-| 10 | spare | test pad TP2 |
+| 10 | AUX_IO10 | AUX port J7 pin 3. J7: 1 VSW (switched), 2 IO3, 3 IO10, 4 IO2, 5 GND |
 | 18 / 19 | TRIG_B / ECHO_B | former USB pads; firmware releases them from USB-Serial-JTAG |
 | 20 / 21 | U0RXD / U0TXD | J8 programming header |
 

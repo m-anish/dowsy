@@ -14,7 +14,8 @@ Freerouting and pours GND.
 Board: 80 x 50 mm, origin (100, 100). Functional blocks sit by the connector
 they serve, everything else in aligned rows (0805 parts horizontal, ~4.5 mm
 pitch), and every part carries its reference and value on the silkscreen:
-  - top edge:     J3, J4 probes and J5 DS18B20, each with its resistors in a row below
+  - top edge:     J3, J4 probe jacks (6P4C, opening outwards, front overhanging
+                  the edge) and J5 DS18B20, each with its resistors in a row below
   - left edge:    U4 ESP32-C3-WROOM-02, antenna overhanging the board (Espressif's
                   preferred placement); 3V3 regulator and decoupling under it
   - middle:       sensing dividers, sensor switch and the 5.1 V boost
@@ -212,20 +213,31 @@ def row(y, items, rot=0, label="NS"):
 put("U4", X0 + 7.0, 124.0, 90, label=None)
 
 # Top edge: probe and temperature connectors, each with its parts in a row below.
-put("J3", 123.0, 103.2, 0, "S2")
-put("J4", 138.5, 103.2, 0, "S2")
-put("J5", 154.0, 103.2, 0, "S2")
-row(112.5, [("R14", 124.0), ("R16", 128.5), ("R17", 133.0),      # probe A: TRIG 1k, ECHO divider
-            ("R15", 139.0), ("R18", 143.5), ("R19", 148.0),      # probe B
-            ("R20", 155.5)])                                    # DS18B20 pull-up
-# Top left, above the module: IO2 pull-up and the two test pads.
-row(109.0, [("TP1", 108.5), ("TP2", 112.5), ("R9", 117.0)])
+# Probe jacks: rotated so the plug opening faces the top edge. The contacts
+# rise just behind the mouth (the 3D model's contact comb and springs are at
+# that end), with the locating pegs (pads 5, 6) 2.4 mm further in. With the
+# origin 4 mm in from the edge the contact pads stay 0.85 mm inside it and the
+# mouth overhangs by ~0.5 mm, so a plug goes straight in from outside.
+JACK_Y = Y0 + 4.0
+put("J3", 131.8, JACK_Y, 90, "S2")
+put("J4", 148.3, JACK_Y, 90, "S2")
+put("J5", 159.7, 103.2, 0, "S2")
+# AUX port top left: courtyard just clear of the M3 hole's, 0.75 mm from J3.
+put("J7", 110.4, 103.2, 0, "S2")
+# The jacks reach 12.6 mm into the board, so the probe resistors stand upright
+# with their labels beside them (a ~3 mm row instead of ~6.5 mm).
+row(116.2, [("R14", 125.3), ("R16", 130.8), ("R17", 136.3),      # probe A: TRIG 1k, ECHO divider
+            ("R15", 142.3), ("R18", 147.8), ("R19", 153.3)],     # probe B
+    rot=90, label="E")
+row(116.5, [("R20", 161.5)])                                    # DS18B20 pull-up
+# Under J7: IO2's strapping pull-up, beside J7 pin 4 (IO2).
+put("R9", 116.8, 111.0, 0, "E")
 
 # Middle: sensing dividers, sensor switch, 5.1 V boost.
-row(119.0, [("R22", 118.5), ("R23", 123.0), ("C15", 127.5),      # VBAT/2
-            ("R21", 132.0), ("RT2", 136.5), ("C14", 141.0),      # board NTC
-            ("JP1", 145.5)])                                    # 0 R boost bypass, not fitted
-row(125.5, [("Q2", 118.5), ("R10", 123.5), ("R11", 128.0), ("C10", 132.5)])
+row(121.0, [("R22", 118.5), ("R23", 123.0), ("C15", 127.5),      # VBAT/2
+            ("R21", 132.0), ("RT2", 136.5), ("C14", 141.0)])     # board NTC
+row(126.4, [("Q2", 118.5), ("R10", 123.5), ("R11", 128.0), ("C10", 132.5),
+            ("JP1", 137.0)])                                    # 0 R boost bypass, not fitted
 
 # Boost core around U5 at (UX, UY): the dowsy_boost loop, opened up for 0805
 # parts and labels. L1 left of U5 on the SW pin's line; D2 under U5 with its
@@ -246,7 +258,13 @@ put("J8", 177.0, 112.5, 0, "S")
 put("SW1", 168.0, 115.0, 0, "N2")
 put("SW2", 168.0, 124.5, 0, "N2")
 row(133.5, [("U3", 163.5), ("R5", 168.5), ("R6", 173.0)])                 # supervisor, EN pull-up, BOOT pull-up
-row(139.0, [("R7", 168.0), ("R8", 172.5), ("LED2", 177.2)])                # IO8 pull-up, status LED (in line with the battery row)
+row(139.0, [("R8", 168.0), ("R7", 172.5)])                                # status LED resistor (over LED2 anode), IO8 pull-up
+# Both LEDs together in the bottom-right corner (Anish, 2026-12-02): CHRG with
+# its resistor R4, then STAT. Fit different colours to tell them apart. Both
+# turned 180 (anode, pad 2, on the left): LED1's anode faces R4 and its cathode
+# is free for CHRG_N from U1; LED2's anode sits under R8, its cathode under R7.
+row(146.0, [("R4", 160.5)])
+row(146.0, [("LED1", 165.5), ("LED2", 170.5)], rot=180)
 
 # Bottom left, under the module: 3V3 rail.
 row(137.0, [("C9", 102.3), ("C7", 107.0), ("C8", 111.7)])   # EN cap right under U4's EN pin (Espressif); 3V3 bulk + 100n
@@ -254,7 +272,7 @@ row(143.5, [("U2", 108.8), ("C6", 113.2), ("C5", 118.0)])   # LDO with its outpu
 
 # Bottom: solar input J1 with the charger around it.
 put("J1", 125.0, 146.0, 0, "E")
-row(132.0, [("R4", 117.3), ("LED1", 122.0), ("R1", 126.5), ("R2", 131.0), ("R3", 135.5), ("C1", 140.0)])
+row(132.0, [("R1", 126.5), ("R2", 131.0), ("R3", 135.5), ("C1", 140.0)])
 put("D1", 118.7, 139.0, 180, "N")            # cathode (pad 1) right, towards the charger
 put("DZ1", 126.4, 139.0, 180, "N")
 put("U1", 134.5, 139.0, 90, "NS")
@@ -266,6 +284,8 @@ put("J2", 150.0, 146.0, 0, "E")
 row(139.0, [("F1", 146.5), ("Q1", 152.5), ("C3", 158.0), ("C4", 163.5)])
 put("RT1", 143.4, 146.0, 90, "W")
 
+for j in ("J3", "J4"):   # contacts at the edge, pegs behind them: opening faces the edge
+    assert P(j, "5")[1] > P(j, "1")[1] and P(j, "2")[1] - 0.75 >= Y0 + 0.5
 assert P("D2", "1")[0] > P("D2", "2")[0] and P("C12", "1")[1] > P("C12", "2")[1]
 assert P("R13", "1")[1] > P("R13", "2")[1] and P("R12", "2")[1] > P("R12", "1")[1]
 assert abs(P("L1", "2")[1] - P("U5", "1")[1]) < 1e-6 and abs(P("D2", "2")[0] - P("U5", "1")[0]) < 1e-6
@@ -548,8 +568,13 @@ def back_label(s, x, y, rot, just):
 # board flipped over (where the wires go in). JSTs: rotated, running from the
 # pin into the board. Screw terminals: rotated, from the pin upwards. J8: level
 # with each pin.
-PIN_NAMES = {"J3": ("5V", "TRIG", "ECHO", "GND"), "J4": ("5V", "TRIG", "ECHO", "GND"),
-             "J5": ("VSW", "DATA", "GND"), "J1": ("PV+", "PV-"), "J2": ("BAT+", "BAT-")}
+PIN_NAMES = {"J5": ("VSW", "DATA", "GND"), "J7": ("VSW", "IO3", "IO10", "IO2", "GND"), "J1": ("PV+", "PV-"), "J2": ("BAT+", "BAT-")}
+# Probe jacks: contacts on a staggered 1.02 mm pitch, too tight for a label per
+# pin, so a numbered legend just behind the contacts, between the pegs.
+for ref in ("J3", "J4"):
+    jx = pcbnew.ToMM(fps[ref].GetPosition().x)
+    for k, s in enumerate(("1 5V", "2 TRIG", "3 ECHO", "4 GND")):
+        back_label(s, jx, JACK_Y + 1.75 + 1.2 * k, 0, "c")
 for ref, names in PIN_NAMES.items():
     for k, s in enumerate(names, start=1):
         px, py = P(ref, str(k))

@@ -23,6 +23,10 @@ search). Changes from rev A (hardware/atopile-prompt.md):
     Inductor stock 812 (>= 500) and the 75k is a JLC "preferred" part (no
     extended fee), so the swap rule in
     the spec does not trigger.
+  - J3, J4 JST B4B-XH-A -> Connfly DS1133-S40BPX 6P4C jack (C77856, hand
+    soldered; Anish 2026-12-02, todo #37: sturdier, latching probe cables).
+  - TP1/TP2 (IO3/IO10 test pads) -> J7 AUX, JST B5B-XH-A (C157991): VSW,
+    IO3, IO10, IO2, GND for an extra sensor or a motor controller (todo #37).
 
 ESP32-C3-WROOM-02 vs -02U (checked from JLC's vendored footprints, since the
 Espressif PDFs would not download): pins 1-18 sit at the same 1.5 mm pitch,
@@ -107,8 +111,10 @@ PARTS = {
     "C13": ("Device:C", C0805, "22uF 25V", "C45783"),
     "JP1": ("Device:R", "jlcpcb:R0805", "0R BYPASS", "C17477"),
     # ---- ultrasonic ports
-    "J3": ("Connector_Generic:Conn_01x04", "dowsy:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "PROBE A", "C144395"),
-    "J4": ("Connector_Generic:Conn_01x04", "dowsy:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical", "PROBE B", "C144395"),
+    # 6P4C modular jacks (RJ11 plug, 4 contacts): latching, strain-relieved
+    # probe cables (todo #37). Fitted at the top edge, opening outwards.
+    "J3": ("Connector_Generic:Conn_01x04", "dowsy:RJ11_DS1133-S40BPX", "PROBE A", "C77856"),
+    "J4": ("Connector_Generic:Conn_01x04", "dowsy:RJ11_DS1133-S40BPX", "PROBE B", "C77856"),
     "R14": ("Device:R", R0805, "1k", "C17513"),
     "R15": ("Device:R", R0805, "1k", "C17513"),
     "R16": ("Device:R", R0805, "10k", "C17414"),
@@ -126,8 +132,8 @@ PARTS = {
     "C15": ("Device:C", C0805, "10nF", "C1710"),
     # ---- programming and test
     "J8": ("Connector_Generic:Conn_01x06", "dowsy:PinHeader_1x06_P2.54mm_Vertical", "PROG", "C492405"),
-    "TP1": ("Connector:TestPoint", "dowsy:TestPoint_Pad_D1.0mm", "IO3", None),
-    "TP2": ("Connector:TestPoint", "dowsy:TestPoint_Pad_D1.0mm", "IO10", None),
+    # ---- AUX: spare GPIOs + switched supply (todo #37)
+    "J7": ("Connector_Generic:Conn_01x05", "dowsy:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical", "AUX", "C157991"),
 }
 
 # Manufacturer part numbers, by LCSC number (from JLC's catalogue, 2026-12-01).
@@ -161,7 +167,8 @@ MPN = {
     "C8598": "B5819W",
     "C45783": "CL21A226MAQNNNE",
     "C17477": "0805W8F0000T5E",
-    "C144395": "B4B-XH-A(LF)(SN)",
+    "C77856": "DS1133-S40BPX",
+    "C157991": "B5B-XH-A(LF)(SN)",
     "C144394": "B3B-XH-A(LF)(SN)",
     "C492405": "PZ254V-11-06P",
     "C269118": "SMD1206B075TF/16",
@@ -172,10 +179,10 @@ MPN = {
 DNP = {"JP1"}
 
 # Hand-soldered through-hole parts (not in the JLC BOM/CPL; listed in the README).
-HAND_FITTED = {"J1", "J2", "J3", "J4", "J5", "J8"}
+HAND_FITTED = {"J1", "J2", "J3", "J4", "J5", "J7", "J8"}
 
 # Copper only, nothing to buy.
-BOARD_ONLY = {"TP1", "TP2"}
+BOARD_ONLY = set()
 
 # Nets routed in the 0.5 mm "Power" net class.
 POWER_NETS = ("PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "VSW", "V5", "3V3", "SW", "GND")
@@ -185,7 +192,7 @@ def short_value(ref):
     """The value as printed beside the part: '10uF 25V' -> '10u', '75k 1%' -> '75k'."""
     special = {"RT1": "NTC", "RT2": "NTC", "F1": "0.75A", "DZ1": "5V6", "LED1": "CHRG", "LED2": "STAT",
                "JP1": "BYPASS", "U4": "ESP32-C3", "U2": "RT9080", "U3": "TPV803", "D2": "B5819",
-               "J1": "SOLAR", "J2": "BAT", "J8": "PROG", "J3": "PROBE A", "J4": "PROBE B",
+               "J1": "SOLAR", "J2": "BAT", "J8": "PROG", "J3": "PROBE A", "J4": "PROBE B", "J7": "AUX",
                "Q1": "AO3401", "Q2": "AO3401", "SW1": "RESET", "SW2": "BOOT"}
     if ref in special:
         return special[ref]

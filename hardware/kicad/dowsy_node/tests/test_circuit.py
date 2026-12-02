@@ -192,9 +192,9 @@ def test_strapping_pullups(N, C):
 
 
 def test_gpio_map(N):
-    want = {18: "VBAT_ADC", 17: "ONEWIRE", 16: "IO2_STRAP", 15: "IO3_TP", 3: "NTC_ADC",
+    want = {18: "VBAT_ADC", 17: "ONEWIRE", 16: "AUX_IO2", 15: "AUX_IO3", 3: "NTC_ADC",
             4: "SENSE_EN_N", 5: "TRIG_A", 6: "ECHO_A_IO", 7: "LED_N", 8: "BOOT",
-            10: "IO10_TP", 13: "TRIG_B", 14: "ECHO_B_IO", 11: "U0RXD", 12: "U0TXD"}
+            10: "AUX_IO10", 13: "TRIG_B", 14: "ECHO_B_IO", 11: "U0RXD", 12: "U0TXD"}
     for pin, net in want.items():
         assert net_of(N, "U4", pin) == net, f"U4 pin {pin}"
 
@@ -266,5 +266,6 @@ def test_sensing(N):
     assert other_net(N, "C15", "VBAT_ADC") == "GND"
 
 
-def test_test_points(N):
-    assert net_of(N, "TP1", 1) == "IO3_TP" and net_of(N, "TP2", 1) == "IO10_TP"
+def test_aux_port(N):
+    aux = ("VSW", "AUX_IO3", "AUX_IO10", "AUX_IO2", "GND")
+    assert [net_of(N, "J7", p) for p in range(1, 6)] == list(aux)

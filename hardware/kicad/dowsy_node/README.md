@@ -26,9 +26,10 @@
 | 1 | 0.75A hold | F1 | R1206 | [C269118](https://www.lcsc.com/product-detail/C269118.html), SMD1206B075TF/16 |
 | 1 | SOLAR | J1 | CONN-TH_P3.50_KF350-3.5-2P | [C474892](https://www.lcsc.com/product-detail/C474892.html), KF350-3.5-2P |
 | 1 | BATTERY | J2 | CONN-TH_P3.50_KF350-3.5-2P | [C474892](https://www.lcsc.com/product-detail/C474892.html), KF350-3.5-2P |
-| 1 | PROBE A | J3 | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | [C144395](https://www.lcsc.com/product-detail/C144395.html), B4B-XH-A(LF)(SN) |
-| 1 | PROBE B | J4 | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | [C144395](https://www.lcsc.com/product-detail/C144395.html), B4B-XH-A(LF)(SN) |
+| 1 | PROBE A | J3 | RJ11_DS1133-S40BPX | [C77856](https://www.lcsc.com/product-detail/C77856.html), DS1133-S40BPX |
+| 1 | PROBE B | J4 | RJ11_DS1133-S40BPX | [C77856](https://www.lcsc.com/product-detail/C77856.html), DS1133-S40BPX |
 | 1 | DS18B20 | J5 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | [C144394](https://www.lcsc.com/product-detail/C144394.html), B3B-XH-A(LF)(SN) |
+| 1 | AUX | J7 | JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical | [C157991](https://www.lcsc.com/product-detail/C157991.html), B5B-XH-A(LF)(SN) |
 | 1 | PROG | J8 | PinHeader_1x06_P2.54mm_Vertical | [C492405](https://www.lcsc.com/product-detail/C492405.html), PZ254V-11-06P |
 | 1 | 22uH 1A | L1 | IND-SMD_L4.0-W4.0 | [C431278](https://www.lcsc.com/product-detail/C431278.html), CMLW4030S220MST |
 | 1 | CHRG red | LED1 | LED0805-RD | [C84256](https://www.lcsc.com/product-detail/C84256.html), NCD0805R1 |
@@ -70,6 +71,19 @@ is rev A with these changes:
 - **5.1 V probe supply from the reviewed `dowsy_boost` circuit** (MT3608),
   behind the sensor load switch Q2 with its soft-start (R11/C10). A 0 R link
   (JP1, not fitted) bypasses it, see below.
+- **Probe ports are 6P4C modular jacks** (J3, J4: Connfly DS1133-S40BPX,
+  C77856), which take a standard RJ11 4-wire plug. They latch and are sturdier
+  than JST-XH (todo #37). They sit on the top edge with the plug opening
+  facing out; the jack front overhangs the edge by ~4 mm.
+- **AUX port J7** (JST B5B-XH-A, C157991): 1 VSW (switched, off in sleep),
+  2 IO3, 3 IO10, 4 IO2, 5 GND. It carries the spare GPIOs, for an extra sensor or a motor
+  controller's logic inputs (todo #37). IO3 is also ADC1_CH3, and IO3/IO10 can
+  be an I2C pair. IO2 is a strapping pin with a 10k pull-up (R9): nothing on J7
+  may pull it low at reset. The pins are 3.3 V logic, straight to the module.
+  It replaces test pads TP1/TP2.
+- **Both LEDs in the bottom-right corner:** LED1 CHRG and LED2 STAT side by
+  side, with R4. Fit different colours to tell them apart (both are red
+  0805s in the BOM).
 - **Only the red "charging" LED** on the charger (the green "done" LED is gone).
 - **Two parts swapped for stock:** F1 SMD1206B075TF/16 (C269118) replaces the
   out-of-stock SMD1206P075TF; U3 TPV803S-3STR (C2842356, 2.93 V, open-drain,
@@ -82,7 +96,8 @@ is rev A with these changes:
   swap: ESP32-C3-WROOM-02U-N4, C2926676.
 
 Layout: each block sits by the connector it serves.
-- **Top edge:** the probe and DS18B20 connectors, each with its resistors in a row below.
+- **Top edge:** the AUX port, the two probe jacks and the DS18B20 connector, each with its resistors below. The probe resistors stand upright, with labels beside them.
+- **Bottom-right corner:** both LEDs (CHRG, STAT) and R4.
 - **Left edge:** the module, with the 3V3 regulator and its caps under it.
 - **Bottom edge:** the solar input J1 with the charger around it, and the battery J2 with its fuse, FET, bulk caps and the charge-temperature NTC.
 - **Right edge:** the programming header and buttons with the reset/boot parts.
@@ -93,10 +108,11 @@ and value on the silkscreen (`tests/test_board.py::test_silk_labels`).
 
 The back silkscreen labels every connector pin beside the pin, for wiring with the board flipped
 over (`test_back_pin_labels`):
-- probes: 5V, TRIG, ECHO, GND;
+- probe jacks: a numbered legend beside the contacts, "1 5V, 2 TRIG, 3 ECHO, 4 GND" (pin 1 is the square pad);
 - DS18B20: VSW, DATA, GND;
 - solar: PV+, PV-;
 - battery: BAT+, BAT-;
+- AUX: VSW, IO3, IO10, IO2, GND;
 - J8: GND, 3V3, TX, RX, EN, IO9.
 
 It also carries the panel and cell notes, the Starstuck Lab mark (7.5 mm) and
@@ -104,7 +120,7 @@ dowsy.starstucklab.com.
 
 Board facts: 2 layers, 1.6 mm, JLC standard rules. The antenna end of U4
 overhangs the left edge (Espressif's preferred placement; no copper beyond the
-pad field). Four M3 holes, 4 mm from the corners, for heat-set inserts in the
+pad field). The probe jacks overhang the top edge by ~4 mm. Four M3 holes, 4 mm from the corners, for heat-set inserts in the
 printed box. The CN3058E's exposed pad has six GND vias. GND is poured on both
 layers.
 
@@ -116,12 +132,12 @@ JLC assembles the 56 SMD parts (BOM/CPL in `build/`). Solder these yourself:
 | --- | --- | --- | --- |
 | J1 | KF350-3.5-2P screw terminal | C474892 | SOLAR: pin 1 (left, "+") panel +, pin 2 GND. Wires enter from the board edge. **Use a 5 V 0.5 W panel** (review H1: with a full cell the panel's whole short-circuit current goes into DZ1). |
 | J2 | KF350-3.5-2P screw terminal | C474892 | BAT: pin 1 (left, "+") cell +, pin 2 GND |
-| J3, J4 | JST B4B-XH-A (4-pin) | C144395 | Probe A, B: 1 5V, 2 TRIG, 3 ECHO, 4 GND |
+| J3, J4 | Connfly DS1133-S40BPX 6P4C jack (RJ11 plug) | C77856 | Probe A, B: 1 5V, 2 TRIG, 3 ECHO, 4 GND. One plug per cable, at the board end; hand-wire the probe end. Phone cords are often wired reversed (pin 1 to 4), so buzz each cable out with a meter before powering: a reversed cable puts 5 V on the probe's GND. |
 | J5 | JST B3B-XH-A (3-pin) | C144394 | DS18B20: 1 VSW (switched 3.2-3.6 V), 2 DATA, 3 GND |
+| J7 | JST B5B-XH-A (5-pin) | C157991 | AUX: 1 VSW (switched), 2 IO3, 3 IO10, 4 IO2 (strap: keep high at reset), 5 GND |
 | J8 | 1x6 2.54 mm header | C492405 | Programming: GND, 3V3, TX, RX, EN, IO9 (BOOT) |
 
-Fitted parts: **62** (56 SMD by JLC + 6 connectors by hand). JP1 is not fitted;
-TP1/TP2 are bare pads.
+Fitted parts: **63** (56 SMD by JLC + 7 connectors by hand). JP1 is not fitted.
 
 ## Bypass build (no 5.1 V boost)
 
@@ -138,12 +154,32 @@ The default (boost) build divides the 5.1 V echo with 10k/15k to 3.06 V. That
 stays under the ESP32's VIH maximum (VDD + 0.3 V) even when the LDO is in
 dropout and 3V3 sits near 2.9 V.
 
+## Ordering at JLC
+
+Economic PCBA, top side, 56 SMD parts. The connectors (J1-J5, J8) are left out
+of the BOM and CPL; order them with the boards and solder them by hand.
+
+- **Edge rails: required.** JLC wants component bodies at least 2.5 mm from
+  the edges the machine grips. On the bare 80 x 50 board, U4's antenna
+  overhangs the left edge, C9 sits 0.6 mm from it and RT1 is 2.2 mm from the
+  bottom edge. Choose "Edge rails: added by JLCPCB", on the two 80 mm edges
+  (top and bottom). All three parts then clear the clamped edges.
+- Everything else is within Economic limits: top side only, SMD only,
+  smallest part 0805, nothing finer than the ESP32 module's pads.
+- Board options: 2 layers, 1.6 mm, HASL, any colour. Board-level DFM is
+  checked by `make drc` against `dowsy_node.kicad_dru` (JLC standard:
+  0.127 mm clearance, 0.25 mm annular ring, 0.3 mm vias) and by `check_silk.py`.
+
 ## Review
 
 `reviews/2026-12-01-kicad-happy.md`: ready to order. One decision is open: use a 0.5 W panel (H1).
 In this pass, vias in SMD pads were fixed, and GND stitching vias and MPNs were added.
 2026-12-02: passives moved to 0805 and the board re-laid out on 80 x 50 mm with every part
 labelled (addendum in the review).
+2026-12-02: J3/J4 changed from JST-XH to 6P4C (RJ11) jacks, AUX port J7 added in place of
+TP1/TP2, and both LEDs moved to the bottom-right corner (todo #37). Pads grown to JLC's 0.25 mm
+annular ring (`make_footprints.py`), and `route.py`'s stub cleanup now keeps traces that tee
+into a hand-routed track.
 
 ## Flashing and wiring notes
 
@@ -162,7 +198,8 @@ labelled (addendum in the review).
   Never drive it high: at VBAT 3.6 V a 3.3 V high leaves Q2 slightly on.
 - Soft-start makes turn-off slow (~10 ms, R10 x C10): stop the probes before
   releasing SENSE_EN_N.
-- IO2 and IO3 are free (IO2 has a 10k pull-up; IO3 is TP1); IO10 is TP2.
+- IO2, IO3 and IO10 go to the AUX port J7, with switched VSW: turn VSW on
+  (SENSE_EN_N low) before talking to anything there.
 
 ## How it is built
 

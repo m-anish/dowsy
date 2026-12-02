@@ -51,7 +51,7 @@ def part(ref):
 N = {name: Net(name) for name in (  # noqa: F405
     "PANEL_IN", "VIN_CHG", "BAT_IN", "BAT_F", "VBAT", "3V3", "VSW", "V5", "GND",
     "TEMP", "ISET", "CHRG_N", "CHRG_LED_A",
-    "EN", "BOOT", "LED_N", "LED2_A", "IO2_STRAP", "U0RXD", "U0TXD", "IO3_TP", "IO10_TP",
+    "EN", "BOOT", "LED_N", "LED2_A", "AUX_IO2", "U0RXD", "U0TXD", "AUX_IO3", "AUX_IO10",
     "SENSE_EN_N", "Q2_GATE", "SW", "FB",
     "TRIG_A", "TRIG_B", "PROBE_A_TRIG", "PROBE_B_TRIG",
     "ECHO_A", "ECHO_B", "ECHO_A_IO", "ECHO_B_IO",
@@ -128,8 +128,8 @@ u3[3] += N["VBAT"]
 # ---------------------------------------------------------------- MCU
 u4 = part("U4")
 gpio = {1: "3V3", 2: "EN", 3: "NTC_ADC", 4: "SENSE_EN_N", 5: "TRIG_A", 6: "ECHO_A_IO",
-        7: "LED_N", 8: "BOOT", 9: "GND", 10: "IO10_TP", 11: "U0RXD", 12: "U0TXD",
-        13: "TRIG_B", 14: "ECHO_B_IO", 15: "IO3_TP", 16: "IO2_STRAP", 17: "ONEWIRE",
+        7: "LED_N", 8: "BOOT", 9: "GND", 10: "AUX_IO10", 11: "U0RXD", 12: "U0TXD",
+        13: "TRIG_B", 14: "ECHO_B_IO", 15: "AUX_IO3", 16: "AUX_IO2", 17: "ONEWIRE",
         18: "VBAT_ADC", 19: "GND"}
 for pin, net in gpio.items():
     u4[pin] += N[net]
@@ -149,14 +149,16 @@ two("R8", "3V3", "LED2_A")
 led2 = part("LED2")
 led2["A"] += N["LED2_A"]
 led2["K"] += N["LED_N"]
-two("R9", "3V3", "IO2_STRAP")         # IO2 strapping: unused, held high
+two("R9", "3V3", "AUX_IO2")           # IO2 strapping: held high (also on J7: must not be pulled low at reset)
 j8 = part("J8")
 for pin, net in enumerate(("GND", "3V3", "U0TXD", "U0RXD", "EN", "BOOT"), start=1):
     j8[pin] += N[net]
-tp1 = part("TP1")
-tp1[1] += N["IO3_TP"]
-tp2 = part("TP2")
-tp2[1] += N["IO10_TP"]
+# AUX port (todo #37): the three spare GPIOs for an extra sensor or a motor
+# controller's logic inputs, with switched VSW (off in sleep) and GND. IO3 is
+# also ADC1_CH3; IO3/IO10 can be an I2C pair. Direct to the module, 3.3 V logic.
+j7 = part("J7")
+for pin, net in enumerate(("VSW", "AUX_IO3", "AUX_IO10", "AUX_IO2", "GND"), start=1):
+    j7[pin] += N[net]
 
 # ---------------------------------------------------------------- sensor switch
 # P-FET high side, off by default (R10). Firmware drives SENSE_EN_N open-drain:

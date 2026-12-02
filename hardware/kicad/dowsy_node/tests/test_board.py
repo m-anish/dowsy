@@ -250,8 +250,10 @@ def test_back_pin_labels(pcb, fps):
     texts = [(_xy(_find(t, "at")[0]), t[1]) for t in _find(pcb, "gr_text")
              if _find(t, "layer") and _find(t, "layer")[0][1] == "B.SilkS"]
     missing = []
-    for ref in ("J1", "J2", "J3", "J4", "J5", "J8"):
+    for ref in ("J1", "J2", "J3", "J4", "J5", "J7", "J8"):
         for p in fps[ref].pads():
+            if ref in ("J3", "J4") and p["num"] in ("5", "6"):
+                continue    # the jacks' locating pegs: mechanical, no net
             px, py = p["xy"]
             near = [s for (x, y), s in texts if math.hypot(x - px, y - py) < 4.5]
             if not near:
@@ -309,10 +311,10 @@ def test_connector_edges(fps, outline):
         return {"top": b[1] - outline[1], "bottom": outline[3] - b[3]}[side]
 
     bottom = [gap(r, "bottom") for r in ("J1", "J2")]
-    top = [gap(r, "top") for r in ("J3", "J4", "J5")]
+    top = [gap(r, "top") for r in ("J3", "J4", "J5", "J7")]
     if max(bottom) > 3:  # the screw terminals may be on either long edge, the JSTs opposite
         bottom = [gap(r, "top") for r in ("J1", "J2")]
-        top = [gap(r, "bottom") for r in ("J3", "J4", "J5")]
+        top = [gap(r, "bottom") for r in ("J3", "J4", "J5", "J7")]
     assert max(bottom) <= 3 and max(top) <= 3, (bottom, top)
 
 

@@ -239,15 +239,22 @@ def dangling_uuids():
     vias = {(v.GetPosition().x, v.GetPosition().y, v.GetNetCode()) for v in board.GetTracks()
             if v.GetClass() == "PCB_VIA"}
     pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
+    tracks = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK"]
     gone = []
     for tr in board.GetTracks():
         if tr.GetClass() != "PCB_TRACK" or tr.IsLocked():
             continue
         for p in (tr.GetStart(), tr.GetEnd()):
             key = (p.x, p.y, tr.GetLayer(), tr.GetNetCode())
+            # Joined: another track ends here, a via or own-net pad is here, or
+            # the end tees into the middle of an own-net track (Freerouting
+            # does that onto the locked hand-routed boost tracks).
             joined = (len(ends.get(key, [])) > 1 or (p.x, p.y, tr.GetNetCode()) in vias
                       or any(pd.GetNetCode() == tr.GetNetCode() and pd.IsOnLayer(tr.GetLayer())
-                             and pd.HitTest(p) for pd in pads))
+                             and pd.HitTest(p) for pd in pads)
+                      or any(o.m_Uuid.AsString() != tr.m_Uuid.AsString()
+                             and o.GetNetCode() == tr.GetNetCode() and o.GetLayer() == tr.GetLayer()
+                             and o.HitTest(p) for o in tracks))
             if not joined:
                 gone.append(tr.m_Uuid.AsString())
                 break
