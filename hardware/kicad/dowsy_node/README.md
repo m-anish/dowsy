@@ -156,7 +156,7 @@ dropout and 3V3 sits near 2.9 V.
 
 ## Ordering at JLC
 
-Economic PCBA, top side, 56 SMD parts. The connectors (J1-J5, J8) are left out
+Economic PCBA, top side, 56 SMD parts. The connectors (J1-J5, J7, J8) are left out
 of the BOM and CPL; order them with the boards and solder them by hand.
 
 - **Edge rails: required.** JLC wants component bodies at least 2.5 mm from
@@ -169,6 +169,9 @@ of the BOM and CPL; order them with the boards and solder them by hand.
 - Board options: 2 layers, 1.6 mm, HASL, any colour. Board-level DFM is
   checked by `make drc` against `dowsy_node.kicad_dru` (JLC standard:
   0.127 mm clearance, 0.25 mm annular ring, 0.3 mm vias) and by `check_silk.py`.
+- JLC assembly vs hand-soldering the SMD parts yourself (Indian part prices, skill per
+  part, and which Extended parts are worth fitting by hand to save fees):
+  [`assembly-options.md`](assembly-options.md).
 
 ## Review
 
