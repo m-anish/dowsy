@@ -1,0 +1,667 @@
+# kifab.lock: vendored parts and their file hashes. Written by kifab; do not edit.
+
+version = 2
+
+[[part]]
+id = "C112011"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CN3058E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3.kicad_mod",
+]
+
+[[part]]
+id = "C149504"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F1003T5E_C149504"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C15008"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CL31A107MQHNNNE"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/C1206_L3.2-W1.6-H1.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/C1206_L3.2-W1.6-H1.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/C1206.kicad_mod",
+]
+
+[[part]]
+id = "C15127"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["AO3401A"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SOT-23_L2.9-W1.3-P1.90-LS2.4-BR.kicad_mod",
+]
+
+[[part]]
+id = "C15850"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CL21A106KAYNNNE"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/C0805.kicad_mod",
+]
+
+[[part]]
+id = "C1710"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CL21B103KBANNNC"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/C0805.kicad_mod",
+]
+
+[[part]]
+id = "C17414"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F1002T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17475"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F1502T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17513"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F1001T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17614"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F3901T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17621"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F3002T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17673"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F4701T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17709"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F4703T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C17819"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["0805W8F7502T5E"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C20555"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["1SMA5919BT3G"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SMA_L4.3-W2.6-LS5.2-RD.kicad_mod",
+]
+
+[[part]]
+id = "C269118"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["SMD1206B075TF_16"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R1206_L3.2-W1.6-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R1206_L3.2-W1.6-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R1206.kicad_mod",
+]
+
+[[part]]
+id = "C28323"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CL21B105KBFNNNE"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/C0805.kicad_mod",
+]
+
+[[part]]
+id = "C2842356"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["TPV803S-3STR"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR.kicad_mod",
+]
+
+[[part]]
+id = "C2934560"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["ESP32-C3-WROOM-02-N4"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB.kicad_mod",
+]
+
+[[part]]
+id = "C318884"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["TS-1187A-B-A-B"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.kicad_mod",
+]
+
+[[part]]
+id = "C431278"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CMLW4030S220MST"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/IND-SMD_L4.0-W4.0-H1.9.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/IND-SMD_L4.0-W4.0-H1.9.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/IND-SMD_L4.0-W4.0.kicad_mod",
+]
+
+[[part]]
+id = "C45783"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CL21A226MAQNNNE"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/C0805.kicad_mod",
+]
+
+[[part]]
+id = "C474892"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["KF350-3.5-2P"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/CONN-TH_P3.50_KF350-3.5-2P.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/CONN-TH_P3.50_KF350-3.5-2P.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/CONN-TH_P3.50_KF350-3.5-2P.kicad_mod",
+]
+
+[[part]]
+id = "C49678"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CC0805KRX7R9BB104"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/C0805.kicad_mod",
+]
+
+[[part]]
+id = "C51597"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["CMFB103F3950FANT"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod",
+]
+
+[[part]]
+id = "C841192"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["RT9080-33GJ5"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/TSOT-23-5_L2.9-W1.6-H1.00-LS2.8-P0.95.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/TSOT-23-5_L2.9-W1.6-H1.00-LS2.8-P0.95.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL.kicad_mod",
+]
+
+[[part]]
+id = "C84256"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["FC-2012HRK-620D"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/LED0805-RD.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/LED0805-RD.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/LED0805-RD.kicad_mod",
+]
+
+[[part]]
+id = "C84817"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["MT3608"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL.kicad_mod",
+]
+
+[[part]]
+id = "C8598"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["B5819W_C8598"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SOD-123_L2.7-W1.6-LS3.7-RD-1.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SOD-123_L2.7-W1.6-LS3.7-RD-1.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SOD-123_L2.7-W1.6-LS3.7-RD-1.kicad_mod",
+]
+
+[[part]]
+id = "C8678"
+library_source = "easyeda"
+source = "easyeda2kicad 1.0.1"
+symbols = ["SS34_C8678"]
+files = [
+    "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.step",
+    "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.wrl",
+    "lib/jlcpcb/jlcpcb.pretty/SMA_L4.3-W2.6-LS5.2-RD.kicad_mod",
+]
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB.step"
+sha256 = "a425a87c3e093670e66a853e58bc522f9df6b5be65637c75dfbb789787cdb4e6"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB.wrl"
+sha256 = "c662577df52837807eea19261812bd6322ab9229217931aef19904a121b22a3d"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.step"
+sha256 = "99acc6b12df8e17000d6e7529bddac9ea44e1240f5635482742aae256f49b5df"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/C0805_L2.0-W1.3-H1.3.wrl"
+sha256 = "31b2ac9a40994188ebd20202214e75f004b604b0068b3dea50d8cf7940cadb1a"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/C1206_L3.2-W1.6-H1.3.step"
+sha256 = "8c99630f2bb86b653b57c467d723383db2a61971d491692b1eb2a5768df02cef"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/C1206_L3.2-W1.6-H1.3.wrl"
+sha256 = "1641b0be48933142193f9b658497e2ca292dbe52afd2b1083770c3012d1d4d02"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/CONN-TH_P3.50_KF350-3.5-2P.step"
+sha256 = "9880ca076134240d02d4985dadca7466eee66ffb144e3f52e32901cc1632d07b"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/CONN-TH_P3.50_KF350-3.5-2P.wrl"
+sha256 = "4ac7b7f995dfeb4af6ce7ad481dd6a625efe4535c747e07531d55f46fa15d537"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/IND-SMD_L4.0-W4.0-H1.9.step"
+sha256 = "2fea655bdf2e7558c64e45b196447145aa25695be01b52d278a24db3755d8baf"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/IND-SMD_L4.0-W4.0-H1.9.wrl"
+sha256 = "3eb732ddf40a2bd47e12878dc62b7264b2131cb38a31dd666e821458278bd0be"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/LED0805-RD.step"
+sha256 = "89d580ddc53ffa44f7228a06e4f387af3aec4fd8d97aba082caee27cd20eb8e9"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/LED0805-RD.wrl"
+sha256 = "a9f9131c7ea6c37e4332402d8c9c53bc8fd7e378d16b4b4fb4bcc9482c3c9e4c"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.step"
+sha256 = "001b6970d63e46474aa901afc1d8fe93ed3098f81f79d75f9019f417207be59b"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/R0805_L2.0-W1.3-H0.6.wrl"
+sha256 = "76145163b8ad77c0f68aa2c4b6ced6a1f5008bab9c42bb2043539f815256d6ab"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/R1206_L3.2-W1.6-H0.6.step"
+sha256 = "1fb73ce82b7fcd6e1a05a9684579186658c755baed4c56a47095bed7aed1abb3"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/R1206_L3.2-W1.6-H0.6.wrl"
+sha256 = "08a3740ad0963081be8423936b7d7bd8125bbcd3eacfe12db7c2a2d48bc448fe"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.step"
+sha256 = "285e5b1c2911495b1f1f1dc19ba4f26e027f726117d08aaa565619c17d7230bb"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SMA_L4.3-W2.6-LS5.2-RD.wrl"
+sha256 = "182bdfe16c250365c998a42967078bbe9204d0d7a7092594820fdfbe0465c388"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOD-123_L2.7-W1.6-LS3.7-RD-1.step"
+sha256 = "5026667d41a3720b6c5fdf76487442628aa37ae322451a8c3e299a1e85c07fee"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOD-123_L2.7-W1.6-LS3.7-RD-1.wrl"
+sha256 = "d3ddc29be75150a01be47d76ac0311dc4713929842f4a2c3a8bd860de2578ea9"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3.step"
+sha256 = "e38c25b16f340036094728c149ad57deff8a5f61789474f9b62df4503e927128"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3.wrl"
+sha256 = "721af9fa331c5bea12b257102be981a3758c08d6a94fb62340048573280c66bf"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.step"
+sha256 = "77ba908a82212855f2a6d38b120604e403137808eaba47113ce858f1831017e5"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95.wrl"
+sha256 = "e07719fa926e604c1a91b88904426570afb92f7e51bbca24d40d0e7c4e4c62f8"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.step"
+sha256 = "f24d05dd87ac04518fdaed88a57d135441fe22452089387784c4deda2bc09d61"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
+sha256 = "3da95a191588d286e5c8ef4e2d1f8ea807bca93fb0b1a235252b68e1511ec5cb"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.step"
+sha256 = "2b1a5886304dd712e477739b62a80c5f568d59d1771f5a236c6ebefee5b2f5b1"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.wrl"
+sha256 = "13e20049f53e02cf9f1f562663a79da851fd1d7df3139be1fdf219862bcd8f91"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/TSOT-23-5_L2.9-W1.6-H1.00-LS2.8-P0.95.step"
+sha256 = "97059e3d687fbdcc15f53b7e35bdf0682068de607573cada3eaf9552b57c8ea6"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.3dshapes/TSOT-23-5_L2.9-W1.6-H1.00-LS2.8-P0.95.wrl"
+sha256 = "576856ffd58483b51e2e8f651d079ea4b96e51bb168539a16a61165875fbcdbc"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/BULETM-SMD_ESPRESSIF_ESP32-C3-WROOM-02-N4-4MB.kicad_mod"
+sha256 = "249c52df0a1b4f48b1066e9feb9f9d3534399df3aa1807fc74d60d188c15fbdc"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/C0805.kicad_mod"
+sha256 = "3cf3590302a4f872c51c21f9ee8fe0dc7d5feb4aa6597bbaca9075af218a5337"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/C1206.kicad_mod"
+sha256 = "9377d7009151ae92d88be16b469c7468961e62652bd62f9d0f0dd541ef27a912"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/CONN-TH_P3.50_KF350-3.5-2P.kicad_mod"
+sha256 = "e10a2e4ed2c6b7801fcf011b31a19a1ac8bd699a8b0253c7628512fd98eff8d1"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/IND-SMD_L4.0-W4.0.kicad_mod"
+sha256 = "295e7ca7032e9afc56dc1e6512f260c7ff19570a330e596a1f0a0c82fbec631b"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/LED0805-RD.kicad_mod"
+sha256 = "8c9152d7bb8045e313ed69b7b4535cf1b5fd25e7c8eeaf6e4452732612798e20"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/R0805.kicad_mod"
+sha256 = "350087877cb6d6e9a04a26794f22295e6926979e0d1fc438403ca82bdcf442a0"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/R1206.kicad_mod"
+sha256 = "43dcfa26db2c9f3b67dfdd9d1828d3937b82fe507ed141bf6689d715b7a9333b"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SMA_L4.3-W2.6-LS5.2-RD.kicad_mod"
+sha256 = "8955429ebdfae9ebcbdc9ec86edf431064fb45d5dbe591def835b6d131074903"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SOD-123_L2.7-W1.6-LS3.7-RD-1.kicad_mod"
+sha256 = "1f35ceaa39943c22fe95819b78b5d31993395724179b7119db8d41e727ec45f3"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL-EP3.3.kicad_mod"
+sha256 = "87090a2d2694093bf27802075b9c00569305f2a7b63b4b1b8e9cca204c413a65"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SOT-23-3_L2.9-W1.3-P0.95-LS2.4-BR.kicad_mod"
+sha256 = "598a151fbbb51b2019b74833363569fe4dc3422efb8f1fb94d389692b660bd51"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL.kicad_mod"
+sha256 = "a76ac4f122e30bd5f0c238fc1c26044bb9bdb3534f1279fb6a6d22e978ea6a11"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SOT-23_L2.9-W1.3-P1.90-LS2.4-BR.kicad_mod"
+sha256 = "75265e175ce5c288d0a0ad403c9e0c7a941362879ffd7e58816ca04538d916d1"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.kicad_mod"
+sha256 = "381c976e7af8437303a1eadf50202daa36e1381942cd16241d73490997633865"
+
+[[file]]
+path = "lib/jlcpcb/jlcpcb.pretty/TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL.kicad_mod"
+sha256 = "16c1afb681c7e5fe8b22f000ff03dfb49da66088f2e2a89d79f5c290b7193997"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F1001T5E"
+sha256 = "3cd61157e5b322ba65b2ab264a4fe7aefce5e11fb4c0cb7b51b9634e43d6c6e2"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F1002T5E"
+sha256 = "825a780e29d1e4f08e44ac820f9fef24f8929f018226845785bed9eb499758c8"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F1003T5E_C149504"
+sha256 = "f71a40d600ee3a121181d9c0d27a973d197b15f29c80c051166a8bb5e65aec33"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F1502T5E"
+sha256 = "0fcf40539cb909a2a4cbae25b8594649e9800eb1752238c20cfda6f5127fdc35"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F3002T5E"
+sha256 = "b79b1e28a9912ec263b2c1c2600bace62bc1b2bc88739a0a94bc8eeff89bbc5c"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F3901T5E"
+sha256 = "5c35458ac70bdfee1216c9e4efad0e11132ebf5f0f443e806f292d3a4eafad8d"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F4701T5E"
+sha256 = "99a5b9430411ee98c806e58bf1e835f8e9d6688dcf0cf6811e2f9699aa086a39"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F4703T5E"
+sha256 = "436b9e653db7572a9e5c0731f597c5984a9d365f144264492c5b32e2db85acef"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "0805W8F7502T5E"
+sha256 = "0d7851f9752cebde69b02ffba04566a3390113944206a07da61b6df4ec67e1be"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "1SMA5919BT3G"
+sha256 = "e273cacb003299836ef49f8c182a643469bf332122e9c1f56772e5aa48a04704"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "AO3401A"
+sha256 = "5cbd645589f90c9951f27052b8f41cd09553ca59896ce873d83b0ee0dbe2251a"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "B5819W_C8598"
+sha256 = "193035dc908b122f9eda2d517f3c4a3a70cfd306b1d48ba61a3ca4d54be06a46"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CC0805KRX7R9BB104"
+sha256 = "c6930a2a547beb1e8df1d1dc82380dbaaabffbd869220dc00deaded54266771c"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CL21A106KAYNNNE"
+sha256 = "96a8cf5d9183e80d7127c6fd824b08dfd9b8e597543c23645293ed4b7267f774"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CL21A226MAQNNNE"
+sha256 = "f9d986bb19db0d7037c027df38e7e01c93004aada196b737b36b210cd263934b"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CL21B103KBANNNC"
+sha256 = "9d090281cb7b529913c942ff9c62b0adbf8b56903b5f889c3e20b43abb536d7e"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CL21B105KBFNNNE"
+sha256 = "b1e7da8b8b9cb9302468833d6d43febb06cb353eaa1d4e6321c76aedc29c3a71"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CL31A107MQHNNNE"
+sha256 = "4ab447d4089d6e58b61071552827b047a6e84ab53dcea302219d7b0f57e117b9"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CMFB103F3950FANT"
+sha256 = "def36239382bbbb3bf5be6cb1ef2fdc1d63d44dac516abc3eb9ab0bed4cd9652"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CMLW4030S220MST"
+sha256 = "f43a40528aaa57434063b86337252b31f1e418ed8433344f7e443e97d76f3392"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "CN3058E"
+sha256 = "0bca25914c46817ff054f9de2d0f7478064a26052393ef265ffd0625b3489120"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "ESP32-C3-WROOM-02-N4"
+sha256 = "c58c486dd10e5670d128e769083aafe2731e9b3dfdce8da1ddf39d790c99ef4c"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "FC-2012HRK-620D"
+sha256 = "c9467ce4f63de0a6d8d7f5d5857f6b4feb7facc4e3249c6885dcbcc80a2df260"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "KF350-3.5-2P"
+sha256 = "9f19294589430207a9fa67e1b7945b6b7288a1a8656d27130f0e2619125ce802"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "MT3608"
+sha256 = "ef6d399bb31c2eaec5b53b5536e5c2d4a70e04fa83b2b390e5864ab7400e0cf9"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "RT9080-33GJ5"
+sha256 = "b8df442e60e5c3d56d4a98d28176353761d791f71cd5db4ea4ddd9f9a1066682"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "SMD1206B075TF_16"
+sha256 = "8628c609b0796cf1dca1fe0275df9f7f1f9b9e39289ab07c8f33785c916ae581"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "SS34_C8678"
+sha256 = "8204d98b4619430a5b51ee9d81f0e5e14f42adcc773d0c72f7e83c0d47a0e9f9"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "TPV803S-3STR"
+sha256 = "bb22359252db0d52db246650e25de12474b1839c2e0f3646bb6929fd760af780"
+
+[[symbol]]
+library = "lib/jlcpcb/jlcpcb.kicad_sym"
+name = "TS-1187A-B-A-B"
+sha256 = "c0a0c1c036865e0a0c03846bcbf0822d71e3d1bb298a3fc3e01cc629b8187a5a"

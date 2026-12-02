@@ -1,0 +1,196 @@
+{
+  "schematic": "build/mpns.txt",
+  "last_sync": "2026-12-01T17:18:56.199851+00:00",
+  "parts": {
+    "CN3058E": {
+      "file": "CN3058E_Linear_Charging_IC_LiFePO4_Battery_SOP-8-EP.pdf",
+      "manufacturer": "CONSONANCE",
+      "description": "Linear Charging IC LiFePO4 Battery SOP-8-EP",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/c2fba8a9dda740799823fd0325227819.pdf?productCode=C112011",
+      "downloaded_date": "2026-12-01T17:18:21.767262+00:00",
+      "source": "lcsc",
+      "lcsc": "C112011",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 261754,
+      "verification": "verified"
+    },
+    "RT9080-33GJ5": {
+      "file": "RT9080-33GJ5_-40\u2103~+85\u2103@(Ta)_1_2uA_3.3V_320mV@(600mA)_5.5V_50uVrms_600mA_75dB@(1kHz)_Fixed.pdf",
+      "manufacturer": "TECH PUBLIC",
+      "description": "-40\u2103~+85\u2103@(Ta) 1 2uA 3.3V 320mV@(600mA) 5.5V 50uVrms 600mA 75dB@(1kHz) Fixed Over Temperature Protection\u3001Enable Positive SOT-23-5 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/91a3acc894a17078c009bf3c92de16f1.pdf?productCode=C20617299",
+      "downloaded_date": "2026-12-01T17:18:25.660534+00:00",
+      "source": "lcsc",
+      "lcsc": "C20617299",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 3563004,
+      "verification": "wrong",
+      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/23 keywords)"
+    },
+    "TPV803S-3STR": {
+      "file": "TPV803S-3STR_-40\u2103~+125\u2103_1_1V~5.5V_2.2uA_2.93V_200ms_Active_Low_Open-drain_Voltage_monitor.pdf",
+      "manufacturer": "3PEAK",
+      "description": "-40\u2103~+125\u2103 1 1V~5.5V 2.2uA 2.93V 200ms Active Low Open-drain Voltage monitor SOT-23 Supervisor and Reset ICs ROHS",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/d8c0fd14f33a118c640ea7986526f572.pdf?productCode=C2842356",
+      "downloaded_date": "2026-12-01T17:18:29.304258+00:00",
+      "source": "lcsc",
+      "lcsc": "C2842356",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 495003,
+      "verification": "likely"
+    },
+    "MT3608": {
+      "file": "MT3608_-40\u2103~+85\u2103_1_1.2MHz_100uA\u30011.6mA_2A_2V~24V_Adjustable_Boost_Boost_Built-in_No.pdf",
+      "manufacturer": "XI'AN Aerosemi Tech",
+      "description": "-40\u2103~+85\u2103 1 1.2MHz 100uA\u30011.6mA 2A 2V~24V Adjustable Boost Boost Built-in No SOT-23-6 DC-DC Converters ROHS",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/87b648f6991783104e708a12c210cc63.pdf?productCode=C84817",
+      "downloaded_date": "2026-12-01T17:18:32.463372+00:00",
+      "source": "lcsc",
+      "lcsc": "C84817",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 480365,
+      "verification": "verified"
+    },
+    "ESP32-C3-WROOM-02-N4": {
+      "manufacturer": "",
+      "description": "",
+      "value": "",
+      "references": [],
+      "status": "not_found",
+      "error": "No LCSC results for 'ESP32-C3-WROOM-02-N4'",
+      "last_attempt": "2026-12-01T17:18:34.720621+00:00",
+      "failed_providers": [
+        "lcsc"
+      ]
+    },
+    "AO3401A": {
+      "file": "AO3401A_P-Channel_30V_4.2A_1.4W_Surface_Mount_SOT-23.pdf",
+      "manufacturer": "UMW",
+      "description": "P-Channel 30V 4.2A 1.4W Surface Mount SOT-23",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/1c6236190f2ee6c0abcce1c1dc23b6c9.pdf?productCode=C347476",
+      "downloaded_date": "2026-12-01T17:18:36.658337+00:00",
+      "source": "lcsc",
+      "lcsc": "C347476",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 265712,
+      "verification": "verified"
+    },
+    "SS34": {
+      "file": "SS34_Diode_40V_3A_Surface_Mount_SMA.pdf",
+      "manufacturer": "XUMAO",
+      "description": "Diode 40V 3A Surface Mount SMA",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/b1d64cf0d987b75115c09dba9aea47a6.pdf?productCode=C22448055",
+      "downloaded_date": "2026-12-01T17:18:37.994854+00:00",
+      "source": "lcsc",
+      "lcsc": "C22448055",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 8287934,
+      "verification": "verified"
+    },
+    "B5819W": {
+      "manufacturer": "",
+      "description": "",
+      "value": "",
+      "references": [],
+      "status": "not_found",
+      "error": "No matching LCSC result for 'B5819W' (closest: 'B5819WT', a different part)",
+      "last_attempt": "2026-12-01T17:18:41.989258+00:00",
+      "failed_providers": [
+        "lcsc"
+      ]
+    },
+    "1SMA5919BT3G": {
+      "manufacturer": "",
+      "description": "",
+      "value": "",
+      "references": [],
+      "status": "not_found",
+      "error": "No LCSC results for '1SMA5919BT3G'",
+      "last_attempt": "2026-12-01T17:18:43.375519+00:00",
+      "failed_providers": [
+        "lcsc"
+      ]
+    },
+    "KT-0603R": {
+      "file": "KT-0603R_Red_645nm_LED_Indication_-_Discrete_2.4V_0603.pdf",
+      "manufacturer": "Hubei KENTO Elec",
+      "description": "Red 645nm LED Indication - Discrete 2.4V 0603",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286",
+      "downloaded_date": "2026-12-01T17:18:45.324918+00:00",
+      "source": "lcsc",
+      "lcsc": "C2286",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 610865,
+      "verification": "unverified"
+    },
+    "SMD1206B075TF/16": {
+      "file": "SMD1206B075TF_16_Polymeric_PTC_Resettable_Fuse_16V_750mA_Surface_Mount_1206.pdf",
+      "manufacturer": "Brightking",
+      "description": "Polymeric PTC Resettable Fuse 16V 750mA Surface Mount 1206",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/8a605baeacdab5535f2f8f2e17661456.pdf?productCode=C269118",
+      "downloaded_date": "2026-12-01T17:18:46.485693+00:00",
+      "source": "lcsc",
+      "lcsc": "C269118",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 253856,
+      "verification": "verified"
+    },
+    "TS-1187A-B-A-B": {
+      "file": "TS-1187A-B-A-B_Tactile_Switch_SPST_160gf_1.5mm_5.1mm_x_5.1mm_Surface_Mount.pdf",
+      "manufacturer": "XKB Connection",
+      "description": "Tactile Switch SPST 160gf 1.5mm 5.1mm x 5.1mm Surface Mount",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/56c8799ae5193945a16a1ffbe378246a.pdf?productCode=C318884",
+      "downloaded_date": "2026-12-01T17:18:49.426400+00:00",
+      "source": "lcsc",
+      "lcsc": "C318884",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 805305,
+      "verification": "wrong",
+      "verification_details": "No MPN, manufacturer, or description keywords found in PDF (0/9 keywords)"
+    },
+    "CMFB103F3950FANT": {
+      "file": "CMFB103F3950FANT_NTC_Thermistor_10k\u03a9_Surface_Mount_0805.pdf",
+      "manufacturer": "FH",
+      "description": "NTC Thermistor 10k\u03a9 Surface Mount 0805",
+      "value": "",
+      "datasheet_url": "https://datasheet.lcsc.com/datasheet/pdf/f0519e39fa1d4019934d97bec26a2234.pdf?productCode=C51597",
+      "downloaded_date": "2026-12-01T17:18:51.717635+00:00",
+      "source": "lcsc",
+      "lcsc": "C51597",
+      "status": "ok",
+      "references": [],
+      "size_bytes": 744205,
+      "verification": "verified"
+    },
+    "CMLW4030S220MST": {
+      "manufacturer": "",
+      "description": "",
+      "value": "",
+      "references": [],
+      "status": "not_found",
+      "error": "No LCSC results for 'CMLW4030S220MST'",
+      "last_attempt": "2026-12-01T17:18:54.356396+00:00",
+      "failed_providers": [
+        "lcsc"
+      ]
+    }
+  }
+}

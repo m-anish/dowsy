@@ -1,0 +1,32 @@
+# >>> kifab (managed block: kifab rewrites it; add your own lines outside)
+build/
+kifab-backups/
+*-backups/
+~*.lck
+*.lck
+fp-info-cache
+*.kicad_prl
+_autosave-*
+*-bak
+*.bak
+\#auto_saved_files#
+.history/
+*-save.kicad_pcb
+*-save.kicad_sch
+*-drc.json
+*-erc.json
+# <<< kifab
+
+# dowsy: Python environment and SKiDL run logs
+.venv/
+__pycache__/
+.pytest_cache/
+*.erc
+*.log
+*_sklib.py
+
+# kicad-happy: analyzer JSON and downloaded datasheet PDFs (regenerable);
+# the manifest, the deep review and its helper scripts stay tracked.
+analysis/*/
+!analysis/helpers/
+datasheets/*.pdf

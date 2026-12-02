@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "produced_for_run_id": "2026-12-01_2257-2",
+  "produced_at": "2026-12-01T23:05:00+05:30",
+  "findings": [
+    {
+      "detector": "deep_review",
+      "category": "pinout",
+      "severity": "info",
+      "confidence": "high",
+      "summary": "U5 MT3608 EN tied to IN (VSW): the boost runs whenever Q2 switches VSW on, as the datasheet allows",
+      "evidence": {
+        "components": [
+          "U5"
+        ],
+        "nets": [
+          "/VSW"
+        ],
+        "datasheet": [
+          {
+            "mpn": "MT3608",
+            "page": 2,
+            "quote": "connect EN to"
+          }
+        ]
+      },
+      "evidence_checked": "full",
+      "components": [
+        "U5"
+      ],
+      "nets": [
+        "/VSW"
+      ],
+      "finding_id": "deep_review:2240c4a4145b"
+    },
+    {
+      "detector": "deep_review",
+      "category": "pinout",
+      "severity": "info",
+      "confidence": "high",
+      "summary": "U3 TPV803S: pin 1 GND, 2 RESET (open-drain, active low), 3 VCC matches the board; VCC on VBAT, RESET drives EN",
+      "evidence": {
+        "components": [
+          "U3"
+        ],
+        "nets": [
+          "/EN"
+        ],
+        "datasheet": [
+          {
+            "mpn": "TPV803S-3STR",
+            "page": 4,
+            "quote": "TPV803: Open-drain Active Low Logic Output"
+          }
+        ]
+      },
+      "evidence_checked": "full",
+      "components": [
+        "U3"
+      ],
+      "nets": [
+        "/EN"
+      ],
+      "finding_id": "deep_review:569d81492fca"
+    },
+    {
+      "detector": "deep_review",
+      "category": "power",
+      "severity": "info",
+      "confidence": "high",
+      "summary": "CN3058E charge current 81 mA and dissipation <= 0.23 W; six EP vias present",
+      "evidence": {
+        "components": [
+          "U1",
+          "R1"
+        ],
+        "nets": [
+          "/ISET"
+        ],
+        "datasheet": [
+          {
+            "mpn": "CN3058E",
+            "page": 4,
+            "quote": "ICH = (VISET\u00d71011)\uff0fRISET"
+          }
+        ],
+        "computation": {
+          "description": "I = 1011 x 1.205 V / 15 k; P = (5.6 V - VBAT) x I",
+          "script": "analysis/helpers/power_checks.py",
+          "result": "81.2 mA; 162-227 mW for VBAT 3.6-2.8 V"
+        }
+      },
+      "evidence_checked": "partial",
+      "components": [
+        "U1",
+        "R1"
+      ],
+      "nets": [
+        "/ISET"
+      ],
+      "finding_id": "deep_review:1ef30cde6d3e"
+    },
+    {
+      "detector": "deep_review",
+      "category": "power",
+      "severity": "info",
+      "confidence": "medium",
+      "summary": "Sleep current ~14 uA, ~3 uA above the spec's ~11 uA goal: the stock-forced TPV803S draws ~4 uA at 3.3 V",
+      "recommendation": "Accept (0.29 mAh/day), or swap to a lower-Iq open-drain 2.93 V supervisor when stock allows.",
+      "evidence": {
+        "components": [
+          "U3"
+        ],
+        "nets": [
+          "/3V3"
+        ],
+        "datasheet": [
+          {
+            "mpn": "TPV803S-3STR",
+            "page": 8,
+            "quote": "Supply Current"
+          }
+        ],
+        "computation": {
+          "description": "ESP32-C3 deep sleep 5 + RT9080 2 + TPV803S ~4 (2.2 at 1.8 V, 6 at 5 V) + CN3058E BAT 3 uA",
+          "script": "analysis/helpers/power_checks.py",
+          "result": "14.0 uA -> 0.34 mAh/day"
+        }
+      },
+      "evidence_checked": "partial",
+      "components": [
+        "U3"
+      ],
+      "nets": [
+        "/3V3"
+      ],
+      "finding_id": "deep_review:3b5fd57b36af"
+    },
+    {
+      "detector": "deep_review",
+      "category": "reset",
+      "severity": "info",
+      "confidence": "high",
+      "summary": "ESP32-C3 EN has the datasheet's recommended 10 k / 1 uF RC delay (R5, C9), plus the TPV803S supervisor",
+      "evidence": {
+        "components": [
+          "R5",
+          "C9"
+        ],
+        "nets": [
+          "/EN"
+        ],
+        "datasheet": [
+          {
+            "mpn": "ESP32-C3-WROOM-02-N4",
+            "page": 33,
+            "quote": "R = 10 k\u03a9 and"
+          }
+        ]
+      },
+      "evidence_checked": "partial",
+      "components": [
+        "R5",
+        "C9"
+      ],
+      "nets": [
+        "/EN"
+      ],
+      "finding_id": "deep_review:47cff508fe8d"
+    },
+    {
+      "detector": "deep_review",
+      "category": "thermal",
+      "severity": "warning",
+      "confidence": "medium",
+      "summary": "DZ1 (5.6 V clamp) dissipates ~0.6 W with a 0.5 W panel and ~1.2 W with a 1 W panel when the cell is full and the charger idles",
+      "description": "With the cell full the CN3058E stops drawing current, so the panel's short-circuit current flows into DZ1 at ~5.6 V. 1SMA5919 is rated 1.5 W only with generous copper; in a sealed box on a hot roof a 1 W panel can push the junction far above 125 C. Inherited from rev A (its open items list the same check).",
+      "recommendation": "Specify a 0.5 W (Isc <= ~110 mA) panel for rev B, give DZ1's pads more copper if a later rev allows, and bench-measure DZ1's temperature in full sun with a full cell.",
+      "evidence": {
+        "components": [
+          "DZ1"
+        ],
+        "nets": [
+          "/VIN_CHG"
+        ],
+        "computation": {
+          "description": "P = 5.6 V x panel Isc; temperature rise at 60-100 C/W (SMA, small copper)",
+          "script": "analysis/helpers/power_checks.py",
+          "result": "0.5 W panel: 0.62 W, +37..62 C; 1 W panel: 1.23 W, +74..123 C"
+        }
+      },
+      "evidence_checked": "partial",
+      "components": [
+        "DZ1"
+      ],
+      "nets": [
+        "/VIN_CHG"
+      ],
+      "finding_id": "deep_review:6654e2cfdd2c"
+    }
+  ],
+  "quarantined": []
+}

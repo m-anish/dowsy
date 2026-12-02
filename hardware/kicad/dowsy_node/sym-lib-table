@@ -1,0 +1,6 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "kifab")(type "KiCad")(uri "${KIPRJMOD}/lib/kifab/kifab.kicad_sym")(options "")(descr "Basic symbols: power, ground, flags (shipped by kifab)"))
+	(lib (name "jlcpcb")(type "KiCad")(uri "${KIPRJMOD}/lib/jlcpcb/jlcpcb.kicad_sym")(options "")(descr "JLCPCB parts (vendored by kifab)"))
+	(lib (name "dowsy")(type "KiCad")(uri "${KIPRJMOD}/lib/dowsy/dowsy.kicad_sym")(options "")(descr "KiCad library symbols used by this project (vendored)"))
+)

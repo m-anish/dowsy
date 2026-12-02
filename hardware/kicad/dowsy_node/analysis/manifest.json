@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "project": "dowsy_node.kicad_pro",
+  "current": "2026-12-02_0726",
+  "runs": {
+    "2026-12-01_2249": {
+      "source_hashes": {
+        "dowsy_node.kicad_sch": "sha256:c1b36416848e79c55cda206b96748218ae7a27e378bdec1e660da5f286eac16d",
+        "dowsy_node.kicad_pcb": "sha256:8663f844cc47d01f6a6c8cc9a904a13d416b8f78a4d0b145d2bfe02c1e9f43c8",
+        "schematic.json": "sha256:4140dab8042bc28f40cedc6c299bbaeea125ebde867da589414df0f59d6f1cc0",
+        "pcb.json": "sha256:b559cae8d8fc7fadafb081ab3eb2a3f1ccebd2737647356f96046739115cbbb3"
+      },
+      "outputs": {
+        "schematic": "schematic.json",
+        "pcb": "pcb.json",
+        "gerber": "gerber.json",
+        "cross_analysis": "cross_analysis.json",
+        "emc": "emc.json",
+        "thermal": "thermal.json"
+      },
+      "scripts": {
+        "schematic": "analyze_schematic.py dowsy_node.kicad_sch"
+      },
+      "generated": "2026-12-01T22:50:22+05:30",
+      "pinned": false
+    },
+    "2026-12-01_2257": {
+      "source_hashes": {
+        "dowsy_node.kicad_sch": "sha256:6ccf921367804cc48726fe77bd2c6e7fba90b3facb8b965c8971299bf932eee1",
+        "dowsy_node.kicad_pcb": "sha256:8663f844cc47d01f6a6c8cc9a904a13d416b8f78a4d0b145d2bfe02c1e9f43c8"
+      },
+      "outputs": {
+        "schematic": "schematic.json",
+        "pcb": "pcb.json",
+        "gerber": "gerber.json"
+      },
+      "scripts": {
+        "schematic": "analyze_schematic.py dowsy_node.kicad_sch"
+      },
+      "generated": "2026-12-01T22:57:51+05:30",
+      "pinned": false
+    },
+    "2026-12-01_2257-2": {
+      "source_hashes": {
+        "dowsy_node.kicad_sch": "sha256:6ccf921367804cc48726fe77bd2c6e7fba90b3facb8b965c8971299bf932eee1",
+        "dowsy_node.kicad_pcb": "sha256:b95351c10628d6ad4992fc76b000cd915a899bd67a703003b47424723c4e80bc",
+        "schematic.json": "sha256:b1178d360ac1830a57a90765743360eb880bab94f19134c5e2d874e7e0c17c37",
+        "pcb.json": "sha256:b559cae8d8fc7fadafb081ab3eb2a3f1ccebd2737647356f96046739115cbbb3"
+      },
+      "outputs": {
+        "schematic": "schematic.json",
+        "pcb": "pcb.json",
+        "gerber": "gerber.json",
+        "cross_analysis": "cross_analysis.json",
+        "emc": "emc.json",
+        "thermal": "thermal.json"
+      },
+      "scripts": {
+        "pcb": "analyze_pcb.py dowsy_node.kicad_pcb"
+      },
+      "generated": "2026-12-01T22:57:53+05:30",
+      "pinned": false
+    },
+    "2026-12-02_0724": {
+      "source_hashes": {
+        "dowsy_node.kicad_sch": "sha256:e5d5e92065526ead9faeb07a7f73eb3b2db98122441dd7bf42e7b17e59b287fd",
+        "dowsy_node.kicad_pcb": "sha256:b95351c10628d6ad4992fc76b000cd915a899bd67a703003b47424723c4e80bc"
+      },
+      "outputs": {
+        "schematic": "schematic.json",
+        "pcb": "pcb.json",
+        "gerber": "gerber.json"
+      },
+      "scripts": {
+        "schematic": "analyze_schematic.py dowsy_node.kicad_sch"
+      },
+      "generated": "2026-12-02T07:24:07+05:30",
+      "pinned": false
+    },
+    "2026-12-02_0724-2": {
+      "source_hashes": {
+        "dowsy_node.kicad_sch": "sha256:e5d5e92065526ead9faeb07a7f73eb3b2db98122441dd7bf42e7b17e59b287fd",
+        "dowsy_node.kicad_pcb": "sha256:512779d33cf41f2f506c8271090e7928d2037a1c4b3a2b70e3f4e66947861cbc",
+        "schematic.json": "sha256:7d8e7e84e30b8202f34fd72ece0e2d2db33b36418805cfc6f64c0d6c04ce3d88",
+        "pcb.json": "sha256:8035aa0dd788a8db577b2a657d4fcc93a1449e9f63f2470eb5d167feeb03bc9a"
+      },
+      "outputs": {
+        "schematic": "schematic.json",
+        "pcb": "pcb.json",
+        "gerber": "gerber.json",
+        "cross_analysis": "cross_analysis.json",
+        "emc": "emc.json",
+        "thermal": "thermal.json"
+      },
+      "scripts": {
+        "pcb": "analyze_pcb.py dowsy_node.kicad_pcb"
+      },
+      "generated": "2026-12-02T07:24:09+05:30",
+      "pinned": false
+    },
+    "2026-12-02_0726": {
+      "source_hashes": {
+        "dowsy_node.kicad_sch": "sha256:e5d5e92065526ead9faeb07a7f73eb3b2db98122441dd7bf42e7b17e59b287fd",
+        "dowsy_node.kicad_pcb": "sha256:f41ec3daf21a9adaa9999132936255beaaed9981b6ef0f81da739d694a292f40"
+      },
+      "outputs": {
+        "schematic": "schematic.json",
+        "pcb": "pcb.json",
+        "gerber": "gerber.json"
+      },
+      "scripts": {
+        "pcb": "analyze_pcb.py dowsy_node.kicad_pcb"
+      },
+      "generated": "2026-12-02T07:26:53+05:30",
+      "pinned": false
+    }
+  }
+}
