@@ -38,6 +38,7 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from back_art import place_back_art  # noqa: E402
 from netlist import _find, _sexp  # noqa: E402
 from parts import ANTENNA_KEEPOUT, HOLES, POWER_NETS, RJ_PORT_PADS, SUPPLY_NETS, H, W, X0, Y0, short_value  # noqa: E402
 
@@ -46,7 +47,6 @@ KICAD_CLI = f"{KICAD}/MacOS/kicad-cli"
 FP_LIBS = {"jlcpcb": os.path.join(HERE, "lib/jlcpcb/jlcpcb.pretty"),
            "dowsy": os.path.join(HERE, "lib/dowsy/dowsy.pretty")}
 FP_SHARE = f"{KICAD}/SharedSupport/footprints"
-LOGO = "Logo_StarstuckLab_7.5mm"
 
 BOARD = os.path.join(HERE, "dowsy_node.kicad_pcb")
 PROJECT = os.path.join(HERE, "dowsy_node.kicad_pro")
@@ -588,12 +588,7 @@ back_label("5-6 V panel or 5 V adapter", P("J1", "1")[0] + 1.75, P("J1", "1")[1]
 back_label("1x LiFePO4 cell", P("J2", "1")[0] + 9.0, P("J2", "1")[1] - 9.6, 0, "c")
 back_label("dowsy · rev D · starstucklab", 150.0, 163.0, 0, "c")
 back_label("dowsy.starstucklab.com", 150.0, 165.2, 0, "c")
-logo = io.FootprintLoad(FP_LIBS["dowsy"], LOGO)
-logo.SetFPID(pcbnew.LIB_ID("dowsy", LOGO))
-logo.SetReference("LOGO1")
-logo.SetPosition(V(165.0, 133.0))
-board.Add(logo)
-logo.Flip(logo.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+place_back_art(board)   # logo at the centre, QR code bottom-right
 
 # Renders show the 8-port build: J4's model is hidden (it is not fitted).
 for m in fps["J4"].Models():

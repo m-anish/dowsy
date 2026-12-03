@@ -152,7 +152,7 @@ def test_silk_labels(fps):
     """Every part shows its reference and its value on the front silkscreen."""
     missing = []
     for ref, f in fps.items():
-        if ref.startswith(("H", "LOGO")):
+        if ref.startswith(("H", "LOGO", "QR")):
             continue
         texts = _silk_texts(f.node)
         has_ref = ("Reference", ref) in texts or ("user", ref) in texts
@@ -245,7 +245,7 @@ OVERLAP_OK = {("J3", "J4")}   # J4, the single-probe build's jack, sits under th
 
 def test_no_part_overlap(fps):
     """No two parts' bodies (pads + outline graphics) overlap."""
-    real = {r: f for r, f in fps.items() if not r.startswith(("H", "LOGO"))}
+    real = {r: f for r, f in fps.items() if not r.startswith(("H", "LOGO", "QR"))}
     boxes = {r: f.body() for r, f in real.items()}
     clash = []
     refs = sorted(boxes)
@@ -260,7 +260,7 @@ def test_no_part_overlap(fps):
 def test_part_spacing(fps):
     """Hand-solderable: at least 0.75 mm between neighbouring parts' outlines
     (pads, fab, courtyard and silkscreen outline), the gap the 4.5 mm rows keep."""
-    real = {r: f for r, f in fps.items() if not r.startswith(("H", "LOGO"))}
+    real = {r: f for r, f in fps.items() if not r.startswith(("H", "LOGO", "QR"))}
     boxes = {r: f.courtyard(layers=("F.CrtYd", "F.Fab", "F.SilkS"), with_pads=True) for r, f in real.items()}
     tight = []
     refs = sorted(boxes)
@@ -497,3 +497,76 @@ def test_port_legends(pcb, fps):
         assert any(s == str(n) and math.hypot(x - r4.x, y - r4.y) <= 6.0 for (x, y), s in front), n
     legends = [s for _, s in back + front if "TRIG" in s and "ECHO" in s]
     assert len(legends) == 1, legends
+
+
+QR_URL = "https://dowsy.starstucklab.com"
+QR_MODULE, QR_QUIET = 0.5, 3     # mm per module; light modules of border
+
+
+def _silk_shapes(f, layer):
+    """Board-coordinate boxes (x0, y0, x1, y1) of a footprint's filled
+    fp_rect / fp_poly graphics on one layer."""
+    out = []
+    for kind in ("fp_rect", "fp_poly"):
+        for g in _find(f.node, kind):
+            if _find(g, "layer")[0][1] != layer:
+                continue
+            if kind == "fp_rect":
+                pts = [_xy(_find(g, "start")[0]), _xy(_find(g, "end")[0])]
+            else:
+                pts = [_xy(p) for p in _find(_find(g, "pts")[0], "xy")]
+            bpts = [f.to_board(x, y) for x, y in pts]
+            xs, ys = [p[0] for p in bpts], [p[1] for p in bpts]
+            out.append((min(xs), min(ys), max(xs), max(ys)))
+    return out
+
+
+def test_back_logo_centred_and_large(fps, outline):
+    """The Starstuck Lab mark sits in the middle of the back, about 20 mm tall."""
+    logo = fps["LOGO1"]
+    assert _find(logo.node, "layer")[0][1] == "B.Cu"
+    boxes = _silk_shapes(logo, "B.SilkS")
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    cx, cy = (outline[0] + outline[2]) / 2, (outline[1] + outline[3]) / 2
+    assert abs((x0 + x1) / 2 - cx) < 0.5 and abs((y0 + y1) / 2 - cy) < 0.5, ((x0 + x1) / 2, (y0 + y1) / 2)
+    assert y1 - y0 >= 19.0, y1 - y0
+
+
+def test_back_qr_code(fps, outline):
+    """A QR code to the project site in a corner of the back, dark modules as
+    bare solder mask inside white silk, and reading correctly from the back."""
+    sys.path.insert(0, "/Applications/KiCad/KiCad.app/Contents/SharedSupport/scripting/plugins")
+    qrcode = pytest.importorskip("kicad_qrcode")
+    qr = qrcode.QRCode()
+    qr.setTypeNumber(3)
+    qr.setErrorCorrectLevel(qrcode.ErrorCorrectLevel.M)
+    qr.addData(QR_URL)
+    qr.make()
+    n = qr.getModuleCount()
+
+    f = fps["QR1"]
+    assert _find(f.node, "layer")[0][1] == "B.Cu"
+    boxes = _silk_shapes(f, "B.SilkS")
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    side = (n + 2 * QR_QUIET) * QR_MODULE
+    assert x1 - x0 == pytest.approx(side, abs=0.01) and y1 - y0 == pytest.approx(side, abs=0.01)
+    # in a corner (the M3 hole takes the very corner): within 10 mm of two
+    # adjacent board edges
+    near = [x0 - outline[0] <= 10, outline[2] - x1 <= 10, y0 - outline[1] <= 10, outline[3] - y1 <= 10]
+    assert (near[0] or near[1]) and (near[2] or near[3]), (x0, y0, x1, y1)
+
+    def light(bx, by):
+        return any(b[0] - 1e-6 <= bx <= b[2] + 1e-6 and b[1] - 1e-6 <= by <= b[3] + 1e-6 for b in boxes)
+
+    wrong = []
+    for r in range(-QR_QUIET, n + QR_QUIET):
+        for c in range(-QR_QUIET, n + QR_QUIET):
+            # seen from the back the board's x runs right to left
+            bx = x1 - (c + QR_QUIET + 0.5) * QR_MODULE
+            by = y0 + (r + QR_QUIET + 0.5) * QR_MODULE
+            dark = 0 <= r < n and 0 <= c < n and qr.isDark(r, c)
+            if light(bx, by) == dark:
+                wrong.append((r, c))
+    assert not wrong, f"{len(wrong)} modules wrong, first {wrong[:5]}"

@@ -6,6 +6,8 @@ Run with KiCad's bundled Python (it ships pcbnew):
 
 - Logo_StarstuckLab_<h>mm: the Starstuck Lab star-and-sapling mark as filled
   silkscreen, traced from lib/dowsy/art/starstucklab_logo_black_white.svg.
+- QR_dowsy_starstucklab_com: a QR code to the project site, white silk on the
+  light modules so the dark ones are bare solder mask.
 - IndieSemiC_ISC-SX1262-B: the LoRa SPI module, castellated, IPEX antenna.
 - SRBI-S09: the probe rail's buck-boost module (drawn from photos: UNVERIFIED).
 - RJ11_8P_MJ5964B: the 8-port probe block, from JLC's footprint.
@@ -40,6 +42,9 @@ def save(fp, name):
 
 # ------------------------------------------------------------ logo
 from logo_svg import logo_polygon  # noqa: E402
+
+QR_URL = "https://dowsy.starstucklab.com"
+QR_MODULE, QR_QUIET = 0.5, 3   # mm per module; light modules of border
 
 
 def logo(height=5.0, layer=pcbnew.F_SilkS):
@@ -360,9 +365,56 @@ def symbols():
     print("wrote lib/src/dowsy_src.kicad_sym")
 
 
+def qr_code(url=QR_URL, module=QR_MODULE, quiet=QR_QUIET, name="QR_dowsy_starstucklab_com"):
+    """A QR code as filled F.SilkS rectangles over the light modules, quiet
+    zone included: on a dark solder mask the bare mask reads as the dark
+    modules, so a phone sees a normal (not inverted) code. One rectangle per
+    horizontal run of light modules. Version 3 at level M holds 42 bytes."""
+    sys.path.insert(0, os.path.join(SHARE, "scripting", "plugins"))
+    import kicad_qrcode as qrcode
+    qr = qrcode.QRCode()
+    qr.setTypeNumber(3)
+    qr.setErrorCorrectLevel(qrcode.ErrorCorrectLevel.M)
+    qr.addData(url)
+    qr.make()
+    n = qr.getModuleCount()
+    side = n + 2 * quiet
+    half = side * module / 2
+    fp = pcbnew.FOOTPRINT(pcbnew.BOARD())
+
+    def dark(r, c):
+        return 0 <= r < n and 0 <= c < n and qr.isDark(r, c)
+
+    for r in range(-quiet, n + quiet):
+        c = -quiet
+        while c < n + quiet:
+            if dark(r, c):
+                c += 1
+                continue
+            c0 = c
+            while c < n + quiet and not dark(r, c):
+                c += 1
+            rect = pcbnew.PCB_SHAPE(fp)
+            rect.SetShape(pcbnew.SHAPE_T_RECT)
+            rect.SetStart(V((c0 + quiet) * module - half, (r + quiet) * module - half))
+            rect.SetEnd(V((c + quiet) * module - half, (r + quiet + 1) * module - half))
+            rect.SetFilled(True); rect.SetWidth(0); rect.SetLayer(pcbnew.F_SilkS)
+            fp.Add(rect)
+    fp.Reference().SetText("QR**"); fp.Reference().SetVisible(False)
+    fp.Value().SetText(url); fp.Value().SetLayer(pcbnew.F_Fab); fp.Value().SetVisible(False)
+    fp.SetLibDescription(f"QR code to {url}: version 3-M, {module:g} mm modules, "
+                         f"{side * module:g} mm square with a {quiet}-module quiet zone")
+    fp.SetKeywords("qr code url")
+    fp.SetAttributes(pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+    save(fp, name)
+    return name
+
+
 if __name__ == "__main__":
     logo(5.0)
     logo(7.5)
+    logo(20.0)
+    qr_code()
     for lib, name in VENDORED:
         vendor(lib, name)
     jack()
