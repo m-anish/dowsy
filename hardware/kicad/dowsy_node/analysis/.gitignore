@@ -1,0 +1,8 @@
+# Analysis output -- regenerable from source files
+*
+!.gitignore
+!manifest.json
+# The deep review and its helper scripts are review evidence, cited by reviews/
+!deep_review.json
+!helpers/
+!helpers/**

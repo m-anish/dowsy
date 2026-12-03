@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "jlcpcb")(type "KiCad")(uri "${KIPRJMOD}/lib/jlcpcb/jlcpcb.pretty")(options "")(descr "JLCPCB footprints (vendored by kifab)"))
+	(lib (name "dowsy")(type "KiCad")(uri "${KIPRJMOD}/lib/dowsy/dowsy.pretty")(options "")(descr "Project footprints: logo (make_footprints.py)"))
+)
